@@ -290,7 +290,7 @@
   /* Light-mode balanced white glow for hero */
   [data-base="white"] .card h1{ text-shadow: 0 1px 0 rgba(255,255,255,1), 0 6.25px 25px rgba(0,0,0,.075), 0 0 34.4px rgba(255,255,255,1); filter: blur(0.15px); }
   [data-base="white"] .card h1 .hero-accent{ text-shadow: 0 1px 0 rgba(255,255,255,1), 0 0 31.25px rgba(255,255,255,1), 0 6.25px 34.4px rgba(0,0,0,.0875); filter: blur(0.15px); }
-  .card .intro{max-width:400px;margin:auto;font-size:14px;line-height:1.75}.card .status{margin-top:24px}
+  .card .intro{max-width:none;margin:auto;font-size:clamp(11px,3.2vw,14px);line-height:1.75;white-space:nowrap;text-wrap:nowrap;overflow:hidden;text-overflow:clip}.card .status{margin-top:24px}
   .links{margin-top:17px;gap:8px}.links a{padding:0 16px;min-height:43px;font-size:12px}.links a:hover{transform:translateY(-2px)}
   .links svg,.project-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
   .projects{max-width:none;padding:21px;margin-top:19px}.projects h2{margin-bottom:5px}.section-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.section-top h2{margin:0}.section-index{font:10px ui-monospace,monospace;color:var(--status-text)}
@@ -401,7 +401,6 @@
     <section class="card" aria-labelledby="hero-title">
       <h1 id="hero-title">Evolving <span class="hero-accent">&amp; Rising.</span></h1>
       <p class="intro">Building things. Exploring possibilities. Never standing still.</p>
-      <div class="status"><span class="pulse"></span> Building in progress</div>
     </section>
     <nav class="links" aria-label="Quick links">
       <a href="#projects" class="accent"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Projects</a>
