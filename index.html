@@ -290,7 +290,7 @@
   /* Light-mode balanced white glow for hero */
   [data-base="white"] .card h1{ text-shadow: 0 1px 0 rgba(255,255,255,1), 0 6.25px 25px rgba(0,0,0,.075), 0 0 34.4px rgba(255,255,255,1); filter: blur(0.15px); }
   [data-base="white"] .card h1 .hero-accent{ text-shadow: 0 1px 0 rgba(255,255,255,1), 0 0 31.25px rgba(255,255,255,1), 0 6.25px 34.4px rgba(0,0,0,.0875); filter: blur(0.15px); }
-  .card .intro{max-width:none;margin:auto;font-size:clamp(11px,3.2vw,14px);line-height:1.75;white-space:nowrap;text-wrap:nowrap;overflow:hidden;text-overflow:clip}.card .status{margin-top:24px}
+  .card .intro{max-width:none;margin:auto;font-size:clamp(8px,2.65vw,14px);line-height:1.75;white-space:nowrap;text-wrap:nowrap;overflow:visible;letter-spacing:-0.01em}.card .status{margin-top:24px}
   .links{margin-top:17px;gap:8px}.links a{padding:0 16px;min-height:43px;font-size:12px}.links a:hover{transform:translateY(-2px)}
   .links svg,.project-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
   .projects{max-width:none;padding:21px;margin-top:19px}.projects h2{margin-bottom:5px}.section-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.section-top h2{margin:0}.section-index{font:10px ui-monospace,monospace;color:var(--status-text)}
@@ -301,6 +301,7 @@
   [data-base="white"] .project-item{background:linear-gradient(150deg,#fff,#f5f5f6)}
   @media(min-width:650px){.wrap{padding-top:55px}.card{padding:48px 40px}.projects{padding:24px}.project-item{padding:15px}.links a{padding:0 20px}}
   @media(max-width:380px){.project-item{grid-template-columns:38px 1fr;gap:10px}.project-icon{width:38px;height:38px}.project-state{grid-column:2;justify-self:start}.theme-dot{width:35px;height:35px}.theme-dot-group{min-width:43px;font-size:8px}.accent-row{gap:4px}.card{padding:30px 17px}.projects{padding:17px}}
+  @media(max-width:340px){.card .intro{font-size:7.9px;letter-spacing:-0.015em}}
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
   html{scroll-behavior:smooth}
 
