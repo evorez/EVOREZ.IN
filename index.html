@@ -234,6 +234,9 @@
   .wrap{display:block;min-height:0;padding:44px 18px 12px}.stack{max-width:660px;margin:auto}
   .card{padding:38px 24px 32px}.eyebrow{font-size:10px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:var(--status-text)}
   .card h1{font-size:clamp(39px,9vw,66px);line-height:1.04;letter-spacing:-.065em;margin:18px 0 15px;font-weight:760}.hero-accent{display:block;color:var(--status-text)}
+  /* Light-mode balanced white glow for hero */
+  [data-base="white"] .card h1{ text-shadow: 0 1px 0 rgba(255,255,255,1), 0 4px 16px rgba(0,0,0,.06), 0 0 22px rgba(255,255,255,.85); }
+  [data-base="white"] .card h1 .hero-accent{ text-shadow: 0 1px 0 rgba(255,255,255,1), 0 0 20px rgba(255,255,255,.92), 0 4px 22px rgba(0,0,0,.07); }
   .card .intro{max-width:400px;margin:auto;font-size:14px;line-height:1.75}.card .status{margin-top:24px}
   .links{margin-top:17px;gap:8px}.links a{padding:0 16px;min-height:43px;font-size:12px}.links a:hover{transform:translateY(-2px)}
   .links svg,.project-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
