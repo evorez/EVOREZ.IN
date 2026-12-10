@@ -5,9 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EVOREZ — Evolving &amp; Rising</title>
 <meta name="description" content="EVOREZ — a personal space for technology, experiments and independent creations.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#000000">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
@@ -239,14 +236,51 @@
   .avatar{display:grid;place-items:center;position:relative;color:#eee;font-size:20px;font-weight:800}.avatar img{position:absolute;inset:0}
   .wrap{display:block;min-height:0;padding:44px 18px 12px}.stack{max-width:660px;margin:auto}
   .card{padding:38px 24px 32px}.eyebrow{font-size:10px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:var(--status-text)}
-  .card h1{font-size:clamp(39px,9vw,66px);line-height:1.04;letter-spacing:-.065em;margin:18px 0 15px;font-weight:760}.hero-accent{display:block;color:var(--status-text)}
+  .card h1{font-size:clamp(34px,8.6vw,56px);line-height:1.16;letter-spacing:0.01em;margin:16px 0 14px;font-weight:500;font-family: Georgia, "Times New Roman", serif;font-kerning:normal;font-stretch:normal;text-wrap:balance;overflow-wrap:normal;word-break:normal}.hero-accent{display:block;color:var(--status-text);font-family: Georgia, "Times New Roman", serif;font-weight:500;letter-spacing:0.01em;line-height:1.16;font-kerning:normal}
 
-  /* Bold serif headers */
-  .card h1, .projects h2, #projects .summary-label, .foot-name{ font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif; }
-  .card h1{ font-family: 'Instrument Serif', Georgia, serif; font-weight:700; letter-spacing:-.04em; line-height:.95; }
-  .projects h2{ font-family: 'Instrument Serif', Georgia, serif; font-weight:700; letter-spacing:.04em; text-transform:none; font-size:17px; }
-  #projects .summary-label{ font-family: 'Instrument Serif', Georgia, serif; font-weight:700; font-size:16px; letter-spacing:-.01em; }
-  .foot-name{ font-family: 'Instrument Serif', Georgia, serif; font-weight:700; letter-spacing:.06em; }
+  /* Refined serif typography — timeless editorial */
+  .card h1, .projects h2, #projects .summary-label, .foot-name{
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    line-height: 1.16;
+    font-kerning: normal;
+    font-stretch: normal;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  .card h1{
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    line-height: 1.16;
+    font-kerning: normal;
+    font-stretch: normal;
+    font-size: clamp(34px, 8.6vw, 56px);
+    text-wrap: balance;
+  }
+  .projects h2{
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    line-height: 1.16;
+    font-kerning: normal;
+    text-transform: none;
+    font-size: clamp(15px, 3.8vw, 18px);
+  }
+  #projects .summary-label{
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 500;
+    font-size: clamp(15px, 3.8vw, 17px);
+    letter-spacing: 0.01em;
+    line-height: 1.16;
+  }
+  .foot-name{
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    line-height: 1.16;
+  }
   /* Bold serif + glow for hero */
   .card h1{ filter: drop-shadow(0 0 10px rgba(255,255,255,.12)); }
   [data-base="black"] .card h1{ text-shadow: 0 2px 12px rgba(0,0,0,.55), 0 0 22px rgba(255,255,255,.18), 0 0 36px rgba(255,255,255,.12); }
