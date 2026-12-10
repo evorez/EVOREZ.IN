@@ -179,7 +179,7 @@
   .status .pulse{ width:6px;height:6px; border-radius:50%; background: var(--status-text); box-shadow:0 0 8px var(--status-border); animation:pulse 1.6s ease-in-out infinite; }
   @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.75)}}
   .links{ position:relative; z-index:3; display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:24px; }
-  .links a{ display:inline-flex; align-items:center; gap:8px; min-height:46px; padding:0 20px; border-radius:999px; background:linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.025)); border:1px solid var(--link-border); backdrop-filter:blur(16px) saturate(150%); -webkit-backdrop-filter:blur(16px) saturate(150%); box-shadow:0 8px 22px rgba(0,0,0,.1), inset 0 1px 0 rgba(255,255,255,.1); color: var(--text); font-size:13.5px; font-weight:600; text-decoration:none; transition:.4s var(--spring); }
+  .links{ gap:10px; } .links a{ display:grid; place-items:center; width:44px; height:44px; min-width:44px; min-height:44px; padding:0; border-radius:50%; background:linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.03)); border:1px solid var(--link-border); backdrop-filter:blur(16px) saturate(150%); -webkit-backdrop-filter:blur(16px) saturate(150%); box-shadow:0 6px 16px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.12); color: var(--text); text-decoration:none; transition: transform .2s var(--spring), box-shadow .2s var(--spring), background .2s ease; } .links a:hover{ transform: translateY(-2px); box-shadow:0 10px 22px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.14); } .links a:active{ transform: translateY(0) scale(.96); } .links a:focus-visible{ outline:2px solid var(--status-text); outline-offset:3px; } .links svg{ width:18px; height:18px; }
   [data-base="white"] .links a{ background: #fff; border-color: rgba(0,0,0,.125); box-shadow: 0 6px 18px rgba(0,0,0,.075), inset 0 1px 0 rgba(255,255,255,1); color:#111; }
   .links a.accent{ background: linear-gradient(180deg, var(--link-accent-bg), rgba(255,255,255,.025)); border-color: var(--link-accent-border); box-shadow:0 8px 22px rgba(0,0,0,.1), 0 0 20px -6px var(--link-accent-glow), inset 0 1px 0 rgba(255,255,255,.1); }
   [data-base="white"] .links a.accent{ background: var(--link-accent-bg); color: var(--status-text); border-color: var(--link-accent-border); box-shadow: 0 6px 18px rgba(0,0,0,.075), 0 0 18px -4px var(--link-accent-glow); }
@@ -234,8 +234,8 @@
   .topbar{max-width:760px;margin:auto;padding-top:20px}
   .brand-wrap{display:flex;flex-direction:column;gap:3px}.brand-sub{font-size:10px;color:var(--card-text);letter-spacing:.025em}
   .avatar{display:grid;place-items:center;position:relative;color:#eee;font-size:20px;font-weight:800}.avatar img{position:absolute;inset:0}
-  .wrap{display:block;min-height:0;padding:44px 18px 12px}.stack{max-width:660px;margin:auto}
-  .card{padding:38px 24px 32px}.eyebrow{font-size:10px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:var(--status-text)}
+  .wrap{display:block;min-height:0;padding:32px 16px 10px}.stack{max-width:660px;margin:auto}
+  .card{padding:30px 22px 26px}.eyebrow{font-size:10px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:var(--status-text)}
   .card h1{font-size:clamp(34px,8.6vw,56px);line-height:1.16;letter-spacing:0.01em;margin:16px 0 14px;font-weight:500;font-family: Georgia, "Times New Roman", serif;font-kerning:normal;font-stretch:normal;text-wrap:balance;overflow-wrap:normal;word-break:normal}.hero-accent{display:block;color:var(--status-text);font-family: Georgia, "Times New Roman", serif;font-weight:500;letter-spacing:0.01em;line-height:1.16;font-kerning:normal}
 
   /* Refined serif typography — timeless editorial */
@@ -291,9 +291,9 @@
   [data-base="white"] .card h1{ text-shadow: 0 1px 0 rgba(255,255,255,1), 0 6.25px 25px rgba(0,0,0,.075), 0 0 34.4px rgba(255,255,255,1); filter: blur(0.15px); }
   [data-base="white"] .card h1 .hero-accent{ text-shadow: 0 1px 0 rgba(255,255,255,1), 0 0 31.25px rgba(255,255,255,1), 0 6.25px 34.4px rgba(0,0,0,.0875); filter: blur(0.15px); }
   .card .intro{max-width:400px;margin:auto;font-size:14px;line-height:1.75}.card .status{margin-top:24px}
-  .links{margin-top:17px;gap:8px}.links a{padding:0 16px;min-height:43px;font-size:12px}.links a:hover{transform:translateY(-2px)}
+  .links{margin-top:14px;gap:8px}.links a{ width:44px; height:44px; }.links a:hover{transform:translateY(-2px)}
   .links svg,.project-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-  .projects{max-width:none;padding:21px;margin-top:19px}.projects h2{margin-bottom:5px}.section-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.section-top h2{margin:0}.section-index{font:10px ui-monospace,monospace;color:var(--status-text)}
+  .projects{max-width:none;padding:20px;margin-top:12px}.projects h2{margin-bottom:5px}.section-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.section-top h2{margin:0}.section-index{font:10px ui-monospace,monospace;color:var(--status-text)}
   .project-list{display:grid;gap:9px}.project-item{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;padding:13px 11px;border:1px solid var(--projects-border);border-radius:14px;background:linear-gradient(150deg,var(--card-bg1),var(--card-bg2));transition:transform .3s var(--spring),border-color .3s}.project-item:hover{transform:translateY(-2px);border-color:var(--link-accent-border)}
   .project-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid var(--link-border);background:var(--status-bg);color:var(--status-text)}.project-icon svg{width:23px;height:23px}.project-copy{min-width:0}.project-copy h3{font-size:14px;font-weight:700;margin-bottom:4px;letter-spacing:-.01em}.project-copy p{font-size:11.5px;line-height:1.5;color:var(--card-text)}.project-state{font-size:9px;font-weight:650;letter-spacing:.035em;color:var(--status-text);white-space:nowrap}.about-copy{font-size:14px;line-height:1.7;color:var(--card-text);margin-bottom:16px}.tags{display:flex;flex-wrap:wrap;gap:7px}.tag{border:1px solid var(--link-border);border-radius:30px;padding:6px 10px;font-size:11px;color:var(--card-text);background:var(--card-bg2)}
   .now-grid{display:grid;gap:10px}.now-row{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding-bottom:10px;border-bottom:1px solid var(--projects-border)}.now-row:last-child{border-bottom:0;padding-bottom:0}.now-row span:first-child{color:var(--card-text)}.now-row span:last-child{text-align:right;font-weight:550}
@@ -394,22 +394,41 @@
 <body>
   <header class="topbar">
     <div class="avatar"><span aria-hidden="true">E.</span><img src="https://raw.githubusercontent.com/evorez/EVOREZ.IN/main/assets/profile.webp" alt="Evorez profile" loading="eager" decoding="async" onerror="this.hidden=true;this.style.display='none'"></div>
-    <div class="brand-wrap"><div class="brand">EVOREZ <span class="dot"></span></div><div class="brand-sub">Personal space / EST. 2026</div></div>
+    <div class="brand-wrap"><div class="brand">EVOREZ <span class="dot"></span></div><div class="brand-sub">Built to Evolve.</div></div>
     <button class="theme-btn" id="themeBtn" aria-label="Appearance settings" aria-expanded="false" aria-haspopup="dialog"></button>
   </header>
   <main class="wrap"><div class="stack">
     <section class="card" aria-labelledby="hero-title">
-      <div class="eyebrow">Student · Builder · Explorer</div>
       <h1 id="hero-title">Evolving <span class="hero-accent">&amp; Rising.</span></h1>
-      <p class="intro">A curious mind, a few ambitious ideas, and an endless fascination with technology. Building things, learning how they work, and evolving along the way.</p>
-      <div class="status"><span class="pulse"></span> Building in progress</div>
-    </section>
-    <nav class="links" aria-label="Quick links">
-      <a href="#projects" class="accent"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Projects</a>
-      <a href="https://t.me/evorezlabs" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 18-7-4 18-6-6-4 3 1-6zM8 12 21 3"/></svg>Telegram</a>
-      <a href="https://github.com/evorez" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2M15 22v-4a4 4 0 0 0-1-3c4-.5 7-2 7-6a5 5 0 0 0-1-3 5 5 0 0 0 0-3s-2 0-4 2a12 12 0 0 0-8 0C6 3 4 3 4 3a5 5 0 0 0 0 3 5 5 0 0 0-1 3c0 4 3 5.5 7 6a4 4 0 0 0-1 3v4"/></svg>GitHub</a>
-      <a href="mailto:evorez.in@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>Email</a>
+      <p class="intro">Building things. Exploring possibilities. Never standing still.</p>
+          </section>
+    <nav class="links" aria-label="Social links">
+      <a href="https://github.com/evorez" target="_blank" rel="noopener noreferrer" aria-label="GitHub — evorez" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2M15 22v-4a4 4 0 0 0-1-3c4-.5 7-2 7-6a5 5 0 0 0-1-3 5 5 0 0 0 0-3s-2 0-4 2a12 12 0 0 0-8 0C6 3 4 3 4 3a5 5 0 0 0 0 3 5 5 0 0 0-1 3c0 4 3 5.5 7 6a4 4 0 0 0-1 3v4"/></svg></a>
+      <a href="https://t.me/evorezlabs" target="_blank" rel="noopener noreferrer" aria-label="Telegram — evorezlabs" title="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 18-7-4 18-6-6-4 3 1-6zM8 12 21 3"/></svg></a>
+      <a href="mailto:evorez.in@gmail.com" aria-label="Email — evorez.in@gmail.com" title="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg></a>
     </nav>
+
+    <!-- NOW — currently building (easy to update via NOW_CONFIG) -->
+    <section class="projects now-card" id="nowCard" aria-labelledby="now-title">
+      <div class="section-top"><h2 id="now-title">Currently building</h2><span class="section-index">NOW</span></div>
+      <a class="project-item project-link" id="nowLink" href="https://ezseed.vercel.app" target="_blank" rel="noopener noreferrer" aria-label="Open EXECUTING — Habit tracker">
+        <div class="project-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m7 12 3 3 7-7"/></svg></div>
+        <div class="project-copy"><h3 id="nowName">EXECUTING</h3><p id="nowDesc">Habit tracker — Habits, discipline and progress.</p></div>
+        <span class="project-state" id="nowStatus">BUILDING</span>
+      </a>
+    </section>
+    <script>
+    // Centralized config for NOW — edit here to update
+    const NOW_CONFIG = {
+      label: "Currently building",
+      name: "EXECUTING",
+      subtitle: "Habit tracker",
+      desc: "Habits, discipline and progress.",
+      status: "BUILDING",
+      href: "https://ezseed.vercel.app"
+    };
+    (function(){ const el=document.getElementById('nowLink'); if(!el) return; try{ document.getElementById('nowName').textContent=NOW_CONFIG.name; document.getElementById('nowDesc').textContent=NOW_CONFIG.subtitle+" — "+NOW_CONFIG.desc; document.getElementById('nowStatus').textContent=NOW_CONFIG.status; el.href=NOW_CONFIG.href; }catch(e){} })();
+    </script>
     <details class="projects" id="projects">
       <summary class="project-summary"><span><span class="summary-label">Projects</span><span class="summary-caption">4 projects · Tap to explore</span></span><span class="summary-end"><span class="section-index">01 / BUILD</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary>
       <div class="project-list">
@@ -419,10 +438,33 @@
       <article class="project-item"><div class="project-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v7L4 19a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2l-6-9V3M7 15h10"/></svg></div><div class="project-copy"><h3>EVOREZ LABS</h3><p>Where technology meets experimentation.</p></div><span class="project-state">LAB</span></article>
       </div>
     </details>
-    <section class="projects" id="about"><div class="section-top"><h2>Behind the screen</h2><span class="section-index">02 / ABOUT</span></div><p class="about-copy">I'm a student and independent builder exploring Android, software and the systems behind them. This is my little corner of the internet to experiment, share and grow.</p><div class="tags"><span class="tag">Android</span><span class="tag">Open source</span><span class="tag">Root &amp; systems</span><span class="tag">AI &amp; automation</span></div></section>
-    <section class="projects"><div class="section-top"><h2>Right now</h2><span class="section-index">03 / NOW</span></div><div class="now-grid"><div class="now-row"><span>Learning</span><span>Python &amp; CS</span></div><div class="now-row"><span>Building</span><span>EVO / EXECUTING</span></div><div class="now-row"><span>Exploring</span><span>Android internals</span></div></div></section>
+    <details class="projects" id="lab">
+      <summary class="project-summary"><span><span class="summary-label">Experiments</span><span class="summary-caption">Lab notes & prototypes · Tap to expand</span></span><span class="summary-end"><span class="section-index">02 / LAB</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+      <div class="project-list" id="labList">
+        <article class="project-item"><div class="project-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z"/></svg></div><div class="project-copy"><h3>EVO Browser</h3><p>Experimental Android browsing — prototype.</p></div><span class="project-state">BETA</span></article>
+        <article class="project-item"><div class="project-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v7L4 19a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2l-6-9V3M7 15h10"/></svg></div><div class="project-copy"><h3>EVOREZ LABS</h3><p>Open experiments — tools, Android mods, web prototypes.</p></div><span class="project-state">LAB</span></article>
+      </div>
+    </details>
+    <details class="projects" id="log">
+      <summary class="project-summary"><span><span class="summary-label">Changelog</span><span class="summary-caption">Build log · Tap to expand</span></span><span class="summary-end"><span class="section-index">03 / LOG</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+      <div class="now-grid" id="logList">
+        <div class="now-row"><span>2026-12-11</span><span>Refined serif typography to Georgia editorial</span></div>
+        <div class="now-row"><span>2026-12-10</span><span>Liquid glass, auto wave & theme system</span></div>
+        <div class="now-row"><span>2026-12-01</span><span>Initial evorez.in launch</span></div>
+      </div>
+    </details>
+    <details class="projects" id="about">
+      <summary class="project-summary"><span><span class="summary-label">Behind the screen</span><span class="summary-caption">About · Tap to expand</span></span><span class="summary-end"><span class="section-index">04 / ABOUT</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+      <div style="padding-top:14px">
+        <p class="about-copy">Builder exploring Android, open software and the systems underneath. Curious about how things work — experimenting, sharing and building useful things in public.</p>
+        <div class="tags"><span class="tag">Android</span><span class="tag">Open source</span><span class="tag">Systems</span><span class="tag">Web</span></div>
+      </div>
+
+    <script>
+    (function(){ const lab=document.getElementById('lab'); const list=document.getElementById('labList'); if(lab && list && list.children.length===0){ lab.style.display='none'; } const log=document.getElementById('log'); const logList=document.getElementById('logList'); if(log && logList && logList.children.length===0) log.style.display='none'; })();
+    </script>
   </div></main>
-  <footer><div class="foot-name">EVOREZ</div><div class="foot-tag">Evolving &amp; Rising</div>© 2026 Evorez</footer>
+  <footer><div class="foot-name">EVOREZ</div><div class="foot-tag">An ongoing experiment.</div><div style="opacity:.7;margin-top:4px">© 2026 EVOREZ — Built to Evolve.</div></footer>
   <div class="theme-menu" id="themeMenu" aria-hidden="true">
     <div class="theme-backdrop" id="themeBackdrop"></div>
     <div class="theme-panel" id="themePanel" role="dialog" aria-modal="true" aria-label="Theme menu">
@@ -540,5 +582,60 @@
   if(location.hash==='#projects') projects.open=true;
 })();
 </script>
+
+  <!-- Secret terminal — triple-tap EVOREZ brand -->
+  <div id="termOverlay" aria-hidden="true" style="display:none">
+    <div class="term-backdrop" id="termBackdrop"></div>
+    <div class="term-panel" role="dialog" aria-modal="true" aria-label="Terminal">
+      <div class="term-head"><span>evorez@in:~</span><button id="termClose" aria-label="Close terminal">✕</button></div>
+      <div id="termOut" class="term-out"></div>
+      <div class="term-in"><span class="term-prompt">❯</span><input id="termIn" type="text" autocomplete="off" spellcheck="false" placeholder="type help" aria-label="Terminal input"></div>
+    </div>
+  </div>
+  <style>
+    #termOverlay{ position:fixed; inset:0; z-index:80; display:none; }
+    #termOverlay.open{ display:block; }
+    .term-backdrop{ position:absolute; inset:0; background:rgba(0,0,0,.45); backdrop-filter: blur(4px); }
+    .term-panel{ position:absolute; left:50%; top:50%; transform:translate(-50%,-48%); width:min(560px, calc(100vw - 24px)); max-height:68vh; background:linear-gradient(180deg, rgba(18,18,18,.96), rgba(10,10,10,.98)); border:1px solid rgba(255,255,255,.14); border-radius:16px; box-shadow:0 24px 64px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08); overflow:hidden; display:flex; flex-direction:column; }
+    .term-head{ display:flex; align-items:center; justify-content:space-between; padding:10px 12px; font:12px ui-monospace,monospace; color:rgba(255,255,255,.7); border-bottom:1px solid rgba(255,255,255,.08); }
+    .term-head button{ background:rgba(255,255,255,.08); border:none; color:#fff; width:26px; height:26px; border-radius:50%; cursor:pointer; }
+    .term-out{ padding:14px 12px; font:12.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; color:#e6e6e6; overflow:auto; max-height:44vh; white-space:pre-wrap; }
+    .term-in{ display:flex; gap:8px; align-items:center; padding:10px 12px; border-top:1px solid rgba(255,255,255,.08); }
+    .term-prompt{ color:var(--status-text); font:13px ui-monospace; }
+    #termIn{ flex:1; background:transparent; border:none; outline:none; color:#fff; font:13px ui-monospace; }
+    .term-line{ margin:2px 0; } .term-muted{ color:rgba(255,255,255,.5); } .term-accent{ color:var(--status-text); }
+  </style>
+
+  <script>
+  (function(){
+    const brand=document.querySelector('.brand'); const overlay=document.getElementById('termOverlay'); const out=document.getElementById('termOut'); const inp=document.getElementById('termIn'); const closeBtn=document.getElementById('termClose'); const backdrop=document.getElementById('termBackdrop');
+    if(!brand || !overlay) return;
+    let taps=0, last=0;
+    brand.style.cursor='pointer'; brand.title='Triple-tap for terminal'; brand.setAttribute('aria-label','EVOREZ — triple-tap to open terminal');
+    brand.addEventListener('click', ()=>{ const now=Date.now(); if(now-last>700) taps=0; taps++; last=now; if(taps>=3){ taps=0; openTerm(); } });
+    // also keyboard: pressing ` key 3 times?
+    function openTerm(){ overlay.classList.add('open'); overlay.style.display='block'; overlay.setAttribute('aria-hidden','false'); inp.value=''; inp.focus(); print('EVOREZ terminal — type help'); }
+    function closeTerm(){ overlay.classList.remove('open'); overlay.style.display='none'; overlay.setAttribute('aria-hidden','true'); }
+    closeBtn && closeBtn.addEventListener('click', closeTerm);
+    backdrop && backdrop.addEventListener('click', closeTerm);
+    document.addEventListener('keydown', (e)=>{ if(e.key==='Escape' && overlay.classList.contains('open')) closeTerm(); });
+    function print(txt, cls){ const d=document.createElement('div'); d.className='term-line'+(cls?' '+cls:''); d.textContent=txt; out.appendChild(d); out.scrollTop=out.scrollHeight; }
+    function handle(cmd){
+      const c=cmd.trim().toLowerCase();
+      if(!c) return;
+      print('❯ '+cmd, 'term-muted');
+      if(c==='help'){ print('commands: help, whoami, projects, status, theme, clear, exit'); }
+      else if(c==='whoami'){ print('evorez — builder. Exploring Android, open software and useful things.'); }
+      else if(c==='projects'){ const items=[...document.querySelectorAll('.project-copy h3')].map(h=>h.textContent.trim()).filter(Boolean); print(items.length? 'projects: '+items.join(', ') : 'no projects'); }
+      else if(c==='status'){ const b=document.documentElement.getAttribute('data-base'); const a=document.documentElement.getAttribute('data-accent'); const l=document.documentElement.hasAttribute('data-lite')||document.body.hasAttribute('data-lite'); print('base: '+b+' | accent: '+a+' | lite: '+(l?'on':'off')+' | auto: '+(document.documentElement.hasAttribute('data-auto-wave')?'on':'off')); }
+      else if(c.startsWith('theme')){ const parts=c.split(' '); if(parts.length===1){ print('current: '+document.documentElement.getAttribute('data-base')+' / '+document.documentElement.getAttribute('data-accent')); print('usage: theme [white|black|red|green|blue|purple|auto|lite]'); } else { const v=parts[1]; if(['white','black'].includes(v)){ document.querySelectorAll('[data-base-opt]').forEach(b=>{ if(b.getAttribute('data-base-opt')===v) b.click(); }); print('switched base to '+v); } else if(['red','green','blue','purple','neutral'].includes(v)){ document.querySelectorAll('[data-accent-opt]').forEach(b=>{ if(b.getAttribute('data-accent-opt')===v) b.click(); }); print('switched accent to '+v); } else if(v==='auto'){ document.getElementById('autoBtn')&&document.getElementById('autoBtn').click(); print('toggled auto'); } else if(v==='lite'){ document.getElementById('liteBtn')&&document.getElementById('liteBtn').click(); print('toggled lite'); } else print('unknown theme: '+v); } }
+      else if(c==='clear'){ out.innerHTML=''; }
+      else if(c==='exit'){ closeTerm(); }
+      else { print('unknown: '+c+' — try help'); }
+    }
+    inp && inp.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ handle(inp.value); inp.value=''; } });
+  })();
+  </script>
+
 </body>
 </html>
