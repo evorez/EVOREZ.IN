@@ -5,9 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EVOREZ — Evolving &amp; Rising</title>
 <meta name="description" content="EVOREZ — a personal space for technology, experiments and independent creations.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#000000">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
@@ -241,15 +238,9 @@
   .card{padding:38px 24px 32px}.eyebrow{font-size:10px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:var(--status-text)}
   .card h1{font-size:clamp(39px,9vw,66px);line-height:1.04;letter-spacing:-.065em;margin:18px 0 15px;font-weight:760}.hero-accent{display:block;color:var(--status-text)}
 
-  /* Serif headers — premium editorial */
-  .card h1, .projects h2, #projects .summary-label, .foot-name{ font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif; }
-  .card h1{ font-family: 'Instrument Serif', Georgia, serif; font-style: normal; font-weight:400; letter-spacing: -.04em; line-height: .95; }
-  .projects h2{ font-family: 'Instrument Serif', Georgia, serif; font-weight:400; letter-spacing:.04em; text-transform:none; font-size:17px; }
-  #projects .summary-label{ font-family: 'Instrument Serif', Georgia, serif; font-weight:400; font-size:16px; letter-spacing: -.01em; }
-  .foot-name{ font-family: 'Instrument Serif', Georgia, serif; font-weight:400; letter-spacing:.06em; }
   /* Light-mode balanced white glow for hero */
-  [data-base="white"] .card h1{ text-shadow: 0 1px 0 rgba(255,255,255,1), 0 5px 20px rgba(0,0,0,.075), 0 0 27.5px rgba(255,255,255,1); }
-  [data-base="white"] .card h1 .hero-accent{ text-shadow: 0 1px 0 rgba(255,255,255,1), 0 0 25px rgba(255,255,255,1), 0 5px 27.5px rgba(0,0,0,.0875); }
+  [data-base="white"] .card h1{ text-shadow: 0 1px 0 rgba(255,255,255,1), 0 6.25px 25px rgba(0,0,0,.075), 0 0 34.4px rgba(255,255,255,1); filter: blur(0.15px); }
+  [data-base="white"] .card h1 .hero-accent{ text-shadow: 0 1px 0 rgba(255,255,255,1), 0 0 31.25px rgba(255,255,255,1), 0 6.25px 34.4px rgba(0,0,0,.0875); filter: blur(0.15px); }
   .card .intro{max-width:400px;margin:auto;font-size:14px;line-height:1.75}.card .status{margin-top:24px}
   .links{margin-top:17px;gap:8px}.links a{padding:0 16px;min-height:43px;font-size:12px}.links a:hover{transform:translateY(-2px)}
   .links svg,.project-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -341,8 +332,8 @@
   [data-lite="true"] .theme-panel{background:var(--bg)!important;box-shadow: 0 8px 24px rgba(0,0,0,.08)!important;transform:none!important;backdrop-filter:none!important}
   [data-lite="true"] .avatar{box-shadow: 0 0 0 2px var(--avatar-ring), 0 4px 12px var(--avatar-glow)!important}
     [data-lite="true"] .card h1,[data-lite="true"] .card h1 .hero-accent{ text-shadow: inherit; }
-  [data-lite="true"][data-base="white"] .card h1{ text-shadow: 0 1px 0 rgba(255,255,255,1), 0 5px 20px rgba(0,0,0,.075), 0 0 27.5px rgba(255,255,255,1)!important; }
-  [data-lite="true"][data-base="white"] .card h1 .hero-accent{ text-shadow: 0 1px 0 rgba(255,255,255,1), 0 0 25px rgba(255,255,255,1), 0 5px 27.5px rgba(0,0,0,.0875)!important; }
+  [data-lite="true"][data-base="white"] .card h1{ text-shadow: 0 1px 0 rgba(255,255,255,1), 0 6.25px 25px rgba(0,0,0,.075), 0 0 34.4px rgba(255,255,255,1)!important; filter: blur(0.15px); }
+  [data-lite="true"][data-base="white"] .card h1 .hero-accent{ text-shadow: 0 1px 0 rgba(255,255,255,1), 0 0 31.25px rgba(255,255,255,1), 0 6.25px 34.4px rgba(0,0,0,.0875)!important; filter: blur(0.15px); }
   [data-lite="true"] .brand .dot,[data-lite="true"] .pulse{animation:none!important}
   [data-lite="true"] .theme-menu .theme-backdrop{backdrop-filter:none!important;background:rgba(0,0,0,.625)!important}
   [data-lite="true"] html[data-auto-wave]{transition:none!important}
