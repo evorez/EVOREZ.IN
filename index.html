@@ -459,8 +459,11 @@
   if(!accent || !validAccent.includes(accent)){
     if(validAccent.includes(legacy)) accent=legacy; else accent='neutral';
   }
-  let auto = storage.getItem(AUTO_KEY)==='1';
+  let auto = storage.getItem(AUTO_KEY)!=='0'; // default auto ON (obsidian+auto are default)
   let lite = storage.getItem(LITE_KEY)==='1';
+  // ensure obsidian+auto defaults are persisted for new visitors
+  if(storage.getItem(AUTO_KEY)===null) storage.setItem(AUTO_KEY,'1');
+  if(storage.getItem(BASE_KEY)===null && !legacy) { base='black'; storage.setItem(BASE_KEY,'black'); }
   let autoTimer=null;
   let isOpen=false;
   // Icons - minimal line icons matching site style (no emojis)
