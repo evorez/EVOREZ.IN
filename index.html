@@ -478,7 +478,8 @@
   if(!accent || !validAccent.includes(accent)){
     if(validAccent.includes(legacy)) accent=legacy; else accent='neutral';
   }
-  let auto = storage.getItem(AUTO_KEY)==='1';
+  let _autoStored = storage.getItem(AUTO_KEY);
+  let auto = _autoStored === null ? true : _autoStored === '1';
   let lite = storage.getItem(LITE_KEY)==='1';
   let autoTimer=null;
   let isOpen=false;
