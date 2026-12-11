@@ -479,7 +479,14 @@
     if(validAccent.includes(legacy)) accent=legacy; else accent='neutral';
   }
   let _autoStored = storage.getItem(AUTO_KEY);
-  let auto = _autoStored === null ? true : _autoStored === '1';
+  let _autoVer = storage.getItem('evorez-auto-ver');
+  // v2: Auto ON by default — migrate old '0' or null to '1' once
+  if (_autoVer !== '2') {
+    _autoStored = '1';
+    storage.setItem(AUTO_KEY, '1');
+    storage.setItem('evorez-auto-ver', '2');
+  }
+  let auto = _autoStored === '1';
   let lite = storage.getItem(LITE_KEY)==='1';
   let autoTimer=null;
   let isOpen=false;
