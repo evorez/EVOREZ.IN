@@ -487,7 +487,15 @@
     storage.setItem('evorez-auto-ver', '2');
   }
   let auto = _autoStored === '1';
-  let lite = storage.getItem(LITE_KEY)==='1';
+  let _liteStored = storage.getItem(LITE_KEY);
+  let _liteVer = storage.getItem('evorez-lite-ver');
+  // v2: Lite ON by default — migrate old '0'/null to '1' once
+  if (_liteVer !== '2') {
+    _liteStored = '1';
+    storage.setItem(LITE_KEY, '1');
+    storage.setItem('evorez-lite-ver', '2');
+  }
+  let lite = _liteStored === '1';
   let autoTimer=null;
   let isOpen=false;
   // Icons - minimal line icons matching site style (no emojis)
