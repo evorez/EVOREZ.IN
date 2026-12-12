@@ -33,6 +33,7 @@ clean();
 copyFile(join(root, "index.html"), join(site, "index.html"));
 copyFile(join(root, "_headers"), join(site, "_headers"));
 copyFile(join(root, "_redirects"), join(site, "_redirects"));
+copyFile(join(root, "favicon.ico"), join(site, "favicon.ico"));
 
 // Assets
 copyDir(join(root, "assets"), join(site, "assets"));
