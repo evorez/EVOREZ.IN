@@ -413,6 +413,41 @@
   [data-lite="true"] .theme-menu .theme-backdrop{backdrop-filter:none!important;background:rgba(0,0,0,.625)!important}
   [data-lite="true"] html[data-auto-wave]{transition:none!important}
 
+  /* ===== Animations: cards / pills / icons ===== */
+  @keyframes cardIn{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:none}}
+  @keyframes pillPop{0%{opacity:0;transform:scale(.92) translateY(6px)}100%{opacity:1;transform:none}}
+  @keyframes iconPop{0%{opacity:0;transform:scale(.85) rotate(-6deg)}100%{opacity:1;transform:none}}
+  @keyframes floatSoft{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+  .card{animation:cardIn .6s var(--spring) both}
+  .projects{animation:cardIn .6s var(--spring) .08s both}
+  .project-item{animation:cardIn .52s var(--spring) both}
+  .project-item:nth-child(1){animation-delay:.12s}
+  .project-item:nth-child(2){animation-delay:.18s}
+  .project-item:nth-child(3){animation-delay:.24s}
+  .project-item:nth-child(4){animation-delay:.30s}
+  .links a{animation:pillPop .45s var(--spring) both}
+  .links a:nth-child(1){animation-delay:.20s}
+  .links a:nth-child(2){animation-delay:.26s}
+  .links a:nth-child(3){animation-delay:.32s}
+  .links a:nth-child(4){animation-delay:.38s}
+  .tag{transition:transform .22s var(--spring), box-shadow .22s ease, border-color .22s ease}
+  .tag:hover{transform:translateY(-2px) scale(1.03)}
+  .links a:hover{transform:translateY(-2px) scale(1.02)}
+  .links a:active, .tag:active{transform:scale(.97)}
+  .project-item:hover{transform:translateY(-3px) scale(1.005)}
+  .project-icon{animation:floatSoft 3.2s ease-in-out infinite; transition:transform .32s var(--spring)}
+  .project-item:hover .project-icon{animation:none; transform:rotate(6deg) scale(1.08)}
+  .theme-dot{animation:iconPop .4s var(--spring) both}
+  .theme-dot:nth-child(1){animation-delay:.05s}
+  .theme-dot:nth-child(2){animation-delay:.10s}
+  .theme-dot:nth-child(3){animation-delay:.15s}
+  .theme-dot:nth-child(4){animation-delay:.20s}
+  .theme-dot:nth-child(5){animation-delay:.25s}
+  .theme-dot:hover{transform:scale(1.08) rotate(4deg)}
+  /* Lite + reduced-motion disables */
+  [data-lite="true"] .card, [data-lite="true"] .projects, [data-lite="true"] .project-item, [data-lite="true"] .links a, [data-lite="true"] .project-icon, [data-lite="true"] .theme-dot{animation:none!important}
+  @media(prefers-reduced-motion:reduce){.card,.projects,.project-item,.links a,.project-icon,.theme-dot{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
