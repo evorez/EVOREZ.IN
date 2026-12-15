@@ -413,6 +413,28 @@
   [data-lite="true"] .theme-menu .theme-backdrop{backdrop-filter:none!important;background:rgba(0,0,0,.625)!important}
   [data-lite="true"] html[data-auto-wave]{transition:none!important}
 
+  /* Project pill 200px up → drop → toot jaye but clickable */
+  .links a.project-pill{position:relative;overflow:visible}
+  @keyframes liftDropBreak{0%{transform:translateY(0) rotate(0deg) scale(1)}
+    18%{transform:translateY(-200px) rotate(-4deg) scale(1.03)}
+    45%{transform:translateY(48px) rotate(6deg) scale(1.04)} /* fast drop */
+    55%{transform:translateY(18px) rotate(-5deg) scale(1.08,.88)} /* impact squash */
+    62%{transform:translateY(24px) rotate(3deg) scale(.96,1.06)} /* crack bounce */
+    100%{transform:translateY(22px) rotate(0deg) scale(1)} } /* settled broken a bit down */
+  .links a.project-pill.dropping{animation:liftDropBreak 1.15s cubic-bezier(0.34,1.2,0.64,1) forwards}
+  .links a.project-pill.cracked{filter:brightness(.98)}
+  .links a.project-pill.cracked::before{content:"";position:absolute;inset:0;border-radius:999px;pointer-events:none;
+    background:
+      linear-gradient(28deg, transparent 46%, rgba(255,255,255,.9) 47%, rgba(0,0,0,.45) 48%, transparent 49%),
+      linear-gradient(112deg, transparent 42%, rgba(255,255,255,.85) 43%, rgba(0,0,0,.5) 44%, transparent 45%),
+      linear-gradient(90deg, transparent 58%, rgba(255,255,255,.7) 59%, rgba(0,0,0,.35) 60%, transparent 61%);
+    opacity:0;animation:crackIn .22s .62s forwards}
+  @keyframes crackIn{to{opacity:1}}
+  .pill-shard{position:absolute;width:14px;height:14px;border-radius:3px;background:inherit;border:1px solid var(--link-border);pointer-events:none;opacity:0}
+  @keyframes shardFall{0%{transform:translate(0,0) rotate(0deg);opacity:1}100%{transform:translate(var(--tx),var(--ty)) rotate(var(--r));opacity:.9}}
+  /* keep clickable — shards ignore pointer */
+  .stack:has(.project-pill) .links{overflow:visible;padding-bottom:28px}
+
 </style>
 </head>
 <body>
@@ -573,6 +595,45 @@
   projects.addEventListener('toggle',()=>{summaryCaption.textContent=projects.open?'4 projects · Tap to collapse':'4 projects · Tap to explore';});
   document.querySelector('a[href="#projects"]').addEventListener('click',()=>{projects.open=true;});
   if(location.hash==='#projects') projects.open=true;
+  // Project pill 200px up → drop → toot jaye but still clickable 😂
+  (function(){
+    const pill=document.querySelector('.links a[href="#projects"]');
+    if(!pill) return;
+    pill.classList.add('project-pill');
+    const mql=window.matchMedia('(prefers-reduced-motion: reduce)');
+    if(mql.matches) return;
+    setTimeout(()=>{
+      pill.classList.add('dropping');
+      // shards + cracks on impact ~600ms
+      setTimeout(()=>{
+        pill.classList.add('cracked');
+        // create 5 shards falling off bottom
+        for(let i=0;i<5;i++){
+          const s=document.createElement('span');
+          s.className='pill-shard';
+          const tx=(Math.random()*40-20)+'px';
+          const ty=(18+Math.random()*16)+'px';
+          const r=(Math.random()*60-30)+'deg';
+          s.style.left=(8+i*14)+'%';
+          s.style.top='60%';
+          s.style.setProperty('--tx', tx);
+          s.style.setProperty('--ty', ty);
+          s.style.setProperty('--r', r);
+          s.style.background=getComputedStyle(pill).backgroundColor||getComputedStyle(pill).background;
+          s.style.animation='shardFall .75s cubic-bezier(0.25,0.8,0.5,1) forwards';
+          s.style.animationDelay=(i*0.05)+'s';
+          s.style.opacity='1';
+          pill.appendChild(s);
+        }
+        // keep link clickable — shards pointer-events none, pill still <a href>
+        pill.title='Toota hua bhi kaam karta hai 😂 — click to see projects';
+      }, 600);
+    }, 800);
+    // allow re-trigger on click if user wants encore
+    pill.addEventListener('click', ()=>{
+      if(pill.classList.contains('cracked')) return;
+    });
+  })();
 })();
 </script>
 </body>
