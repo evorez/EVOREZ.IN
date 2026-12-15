@@ -432,11 +432,12 @@
   .project-item:nth-child(2){animation-delay:.22s}
   .project-item:nth-child(3){animation-delay:.30s}
   .project-item:nth-child(4){animation-delay:.38s}
-  .links a{position:relative;overflow:visible;animation:mojsPillJump 2.6s var(--mojs-elastic) infinite both;transform-origin:center bottom}
+  /* pills 2× slower — 5.2s cycle (was 2.6s) for relaxed bouncy per GH anime.js/motion spring best-practice */
+  .links a{position:relative;overflow:visible;animation:mojsPillJump 5.2s var(--mojs-elastic) infinite both;transform-origin:center bottom;will-change:transform}
   .links a:nth-child(1){animation-delay:0s}
-  .links a:nth-child(2){animation-delay:.35s}
-  .links a:nth-child(3){animation-delay:.70s}
-  .links a:nth-child(4){animation-delay:1.05s}
+  .links a:nth-child(2){animation-delay:.70s}
+  .links a:nth-child(3){animation-delay:1.40s}
+  .links a:nth-child(4){animation-delay:2.10s}
   .tag{transition:transform .24s var(--mojs-elastic), box-shadow .22s ease, border-color .22s ease}
   .tag:hover{transform:translateY(-2px) scale(1.04)}
   .links a:hover{animation-play-state:paused; transform:translateY(-2px) scale(1.04)}
