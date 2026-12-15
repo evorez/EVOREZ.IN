@@ -430,13 +430,15 @@
   @keyframes cardBreathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
   /* 120Hz GPU: only transform/opacity, will-change, translate3d */
   .links a{backface-visibility:hidden;-webkit-backface-visibility:hidden;contain:layout style}
-  /* mojs 3D hero arc — 1 emerges from behind hero (translateZ -60 → +24) over top to front, then bounce */
-  @keyframes mojsHeroArc{0%{transform:perspective(900px) rotateX(18deg) translate3d(0,48px,-56px) scale(.78);opacity:.55;filter:blur(1.5px) brightness(.88)}
-    22%{transform:perspective(900px) rotateX(-10deg) translate3d(0,-42px,28px) scale(1.10);opacity:1;filter:blur(0) brightness(1.06)}
-    38%{transform:perspective(900px) rotateX(8deg) translate3d(0,4px,4px) scale(1.08);filter:blur(0)}
-    52%{transform:perspective(900px) rotateX(-4deg) translate3d(0,-8px,14px) scale(1.02)}
-    68%{transform:perspective(900px) rotateX(4deg) translate3d(0,2px,2px) scale(1.01)}
-    100%{transform:perspective(900px) rotateX(6deg) translate3d(0,0,0) scale(1);opacity:1;filter:blur(0)}}
+  /* TRUE circular arc over hero — 1 loops behind hero (z -80) → up over top edge (-120y, z +30) → front */
+  @keyframes mojsHeroArc{
+    0%{transform:perspective(900px) rotateX(20deg) rotateZ(-6deg) translate3d(28px,56px,-82px) scale(.72);opacity:.45;filter:blur(2px) brightness(.82);z-index:1}
+    18%{transform:perspective(900px) rotateX(14deg) rotateZ(8deg) translate3d(10px,-18px,-46px) scale(.88);opacity:.75;filter:blur(.8px) brightness(.92);z-index:1}
+    35%{transform:perspective(900px) rotateX(-14deg) rotateZ(10deg) translate3d(-6px,-108px,34px) scale(1.14);opacity:1;filter:blur(0) brightness(1.08);z-index:15}
+    50%{transform:perspective(900px) rotateX(-6deg) rotateZ(-4deg) translate3d(-4px,-124px,22px) scale(1.08);opacity:1;filter:blur(0);z-index:15}
+    66%{transform:perspective(900px) rotateX(8deg) rotateZ(-3deg) translate3d(0,-24px,10px) scale(1.06);z-index:15}
+    82%{transform:perspective(900px) rotateX(4deg) translate3d(0,3px,2px) scale(1.01);z-index:10}
+    100%{transform:perspective(900px) rotateX(6deg) translate3d(0,0,0) scale(1);opacity:1;filter:blur(0);z-index:10}}
   /* mojs 3D pop — same family for 2,3,4 + together */
   @keyframes mojsPillJump{0%,70%,100%{transform:perspective(600px) rotateX(6deg) translate3d(0,0,0) scale(1,1)}3.4%{transform:perspective(600px) rotateX(-8deg) translate3d(0,-13px,18px) scale(.93,1.09)}6.9%{transform:perspective(600px) rotateX(10deg) translate3d(0,0,2px) scale(1.12,.88)}9.5%{transform:perspective(600px) rotateX(-4deg) translate3d(0,-6px,10px) scale(.97,1.04)}12%{transform:perspective(600px) rotateX(6deg) translate3d(0,0,0) scale(1.04,.96)}15%{transform:perspective(600px) rotateX(-2deg) translate3d(0,-2.5px,6px) scale(.99,1.02)}18%{transform:perspective(600px) rotateX(6deg) translate3d(0,0,0) scale(1,1)}}
   /* mojs Stagger: sequential bubble pop like mojs stagger — each child springs in */
@@ -453,7 +455,9 @@
   /* pills ping-pong 1,2,3,4,1234,4,3,2,1,4321 + 3D depth — JS sequencer triggers .jumping / .heroArc */
   .links a{position:relative;overflow:visible;transform-origin:center bottom;will-change:transform,opacity,filter;z-index:10;transform:perspective(600px) rotateX(6deg) translateZ(0)}
   .links a.jumping{animation:mojsPillJump .62s var(--mojs-elastic) both}
-  .links a.heroArc{animation:mojsHeroArc .82s var(--mojs-elastic) both}
+  .links a.heroArc{animation:mojsHeroArc 1.05s var(--mojs-elastic) both}
+  /* during hero arc, pill must fly over hero — raise wrap overflow visible */
+  .stack:has(.heroArc){overflow:visible}
   .tag{transition:transform .24s var(--mojs-elastic), box-shadow .22s ease, border-color .22s ease}
   .tag:hover{transform:translateY(-2px) scale(1.04)}
   .links a:hover{animation-play-state:paused; transform:translateY(-2px) scale(1.04)}
@@ -659,7 +663,7 @@
         el.classList.remove('jumping','heroArc'); void el.offsetWidth;
         if(isHero && i===0) el.classList.add('heroArc'); else el.classList.add('jumping');
         el.style.boxShadow='0 2px 4px rgba(0,0,0,.10), 0 10px 0 rgba(0,0,0,.18), 0 16px 24px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.22)';
-        const dur=isHero&&i===0?820:620;
+        const dur=isHero&&i===0?1050:620;
         setTimeout(()=>{ el.style.boxShadow=''; }, dur);
         el.addEventListener('animationend', ()=> el.classList.remove('jumping','heroArc'), {once:true});
       });
