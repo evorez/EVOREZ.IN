@@ -413,31 +413,6 @@
   [data-lite="true"] .theme-menu .theme-backdrop{backdrop-filter:none!important;background:rgba(0,0,0,.625)!important}
   [data-lite="true"] html[data-auto-wave]{transition:none!important}
 
-  /* Project pill already centre — neeche tootega, baki pills side me */
-  .links{justify-content:center;position:relative}
-  .links a.project-pill{position:relative;overflow:visible;z-index:5}
-  @keyframes dropShatter{0%{transform:translateY(0) rotate(0deg) scale(1)}
-    22%{transform:translateY(-8px) rotate(-2deg) scale(1.02)} /* anticipation tip */
-    50%{transform:translateY(68px) rotate(7deg) scale(1.06)} /* slam down 68px */
-    58%{transform:translateY(36px) rotate(-6deg) scale(1.10,.82)} /* squash impact */
-    68%{transform:translateY(46px) rotate(4deg) scale(.97,1.08)}
-    100%{transform:translateY(44px) rotate(0deg) scale(1)} }
-  .links a.project-pill.dropping{animation:dropShatter .95s cubic-bezier(0.55,0,0.9,0.35) forwards}
-  .links.break-side a:not(.project-pill){transform:translateX(var(--side,0))}
-  .links.break-side a:nth-child(2){--side:-28px}
-  .links.break-side a:nth-child(3){--side:0px}
-  .links.break-side a:nth-child(4){--side:28px}
-  .links a.project-pill.shattered{opacity:0;pointer-events:none;transition:opacity .18s}
-  .pill-piece{position:absolute;top:50%;left:50%;width:34px;height:20px;margin:-10px -17px;border-radius:999px;background:inherit;border:1px solid var(--link-border);box-shadow:0 2px 6px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.25);pointer-events:none;display:grid;place-items:center;font-size:8px;font-weight:700;overflow:hidden}
-  .pill-piece .frag-text{font-size:7px;letter-spacing:.02em;white-space:nowrap}
-  @keyframes pieceFall{0%{transform:translate(-50%,-50%) translate(0,0) rotate(0deg);opacity:1}
-    60%{opacity:1}
-    100%{transform:translate(-50%,-50%) translate(var(--tx), var(--ty)) rotate(var(--r));opacity:1}}
-  .pill-piece.landed{pointer-events:auto;cursor:pointer}
-  .stack:has(.project-pill) .links{overflow:visible;padding:8px 2px 42px}
-  .links-ground{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:120px;height:3px;background:linear-gradient(90deg, transparent, rgba(0,0,0,.18), transparent);border-radius:999px;opacity:0;pointer-events:none}
-  .links-ground.show{opacity:1;transition:opacity .3s .55s}
-
 </style>
 </head>
 <body>
@@ -598,51 +573,6 @@
   projects.addEventListener('toggle',()=>{summaryCaption.textContent=projects.open?'4 projects · Tap to collapse':'4 projects · Tap to explore';});
   document.querySelector('a[href="#projects"]').addEventListener('click',()=>{projects.open=true;});
   if(location.hash==='#projects') projects.open=true;
-  // Project pill FORCE fall from centre → real pieces (not scratches) — clickable shards
-  (function(){
-    const pill=document.querySelector('.links a[href="#projects"]');
-    const links=document.querySelector('.links');
-    if(!pill||!links) return;
-    pill.classList.add('project-pill');
-    const mql=window.matchMedia('(prefers-reduced-motion: reduce)');
-    if(mql.matches) return;
-    // ground line
-    const ground=document.createElement('div'); ground.className='links-ground'; links.appendChild(ground);
-    setTimeout(()=>{
-      // baki pills side me
-      links.classList.add('break-side');
-      document.querySelectorAll('.links a:not(.project-pill)').forEach(el=> el.style.transition='transform .35s cubic-bezier(0.34,1.2,0.64,1)');
-      pill.classList.add('dropping');
-      // on impact create real broken pieces — neeche tootega
-      setTimeout(()=>{
-        const style=getComputedStyle(pill);
-        const bg=style.backgroundColor; const border=style.borderColor; const color=style.color;
-        pill.classList.add('shattered');
-        ground.classList.add('show');
-        const frags=[
-          {txt:'▚ Pro', x:-48, y:44, r:'-18deg'},
-          {txt:'jects', x:18, y:52, r:'12deg'},
-          {txt:'◇', x:-22, y:68, r:'-8deg'},
-          {txt:'', x:42, y:62, r:'22deg'},
-          {txt:'', x:2, y:80, r:'-5deg'},
-        ];
-        frags.forEach((f,i)=>{
-          const p=document.createElement('a');
-          p.href='#projects'; p.className='pill-piece';
-          p.style.setProperty('--tx', f.x+'px'); p.style.setProperty('--ty', f.y+'px'); p.style.setProperty('--r', f.r);
-          p.style.background=bg; p.style.borderColor=border; p.style.color=color;
-          p.style.animation='pieceFall .68s cubic-bezier(0.22,0.9,0.4,1) '+(i*0.07)+'s forwards';
-          p.style.left='50%'; p.style.top='50%';
-          if(f.txt) p.innerHTML='<span class="frag-text">'+f.txt+'</span>';
-          p.title='Toota hua — click to open projects';
-          p.addEventListener('click', ()=>{ document.getElementById('projects').open=true; });
-          links.appendChild(p);
-          setTimeout(()=> p.classList.add('landed'), 700);
-        });
-        pill.title='Toota — neeche pieces pe click karo 😂';
-      }, 460);
-    }, 700);
-  })();
 })();
 </script>
 </body>
