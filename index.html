@@ -413,41 +413,52 @@
   [data-lite="true"] .theme-menu .theme-backdrop{backdrop-filter:none!important;background:rgba(0,0,0,.625)!important}
   [data-lite="true"] html[data-auto-wave]{transition:none!important}
 
-  /* ===== Animations: cards / pills / icons — infinite ===== */
-  @keyframes cardIn{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:none}}
+  /* ===== Animations: mojs-inspired bouncy (burst • stagger • elastic) ===== */
+  /* mojs elastic curve: cubic-bezier(0.175,0.885,0.32,1.275) — like mojs Html/shape burst */
+  :root{--mojs-elastic:cubic-bezier(0.175,0.885,0.32,1.275);--mojs-bounce:cubic-bezier(0.68,-0.55,0.265,1.55)}
+  /* mojs Shape: elastic entrance like mojs Shape burst — squash/stretch + overshoot */
+  @keyframes mojsCardIn{0%{opacity:0;transform:translateY(22px) scale(.88,.96) rotate(-0.6deg)}55%{opacity:1;transform:translateY(-6px) scale(1.04,.98) rotate(.4deg)}75%{transform:translateY(2px) scale(.98,1.02)}90%{transform:translateY(-1px) scale(1.01,.99)}100%{opacity:1;transform:none}}
   @keyframes cardBreathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
-  @keyframes pillJump{0%,70%,100%{transform:translateY(0) scale(1)}8%{transform:translateY(-7px) scale(1.04)}16%{transform:translateY(0) scale(1)}22%{transform:translateY(-3px) scale(1.02)}28%{transform:translateY(0) scale(1)}}
-  @keyframes iconPop{0%{opacity:0;transform:scale(.85) rotate(-6deg)}100%{opacity:1;transform:none}}
+  /* mojs Burst + elastic bounce: stretch on jump, squash on land, secondary micro-bounce */
+  @keyframes mojsPillJump{0%,68%,100%{transform:translateY(0) scale(1,1)}7%{transform:translateY(-11px) scale(.93,1.09)}14%{transform:translateY(0) scale(1.12,.88)}19%{transform:translateY(-5.5px) scale(.97,1.04)}25%{transform:translateY(0) scale(1.04,.96)}31%{transform:translateY(-2.5px) scale(.99,1.02)}38%{transform:translateY(0) scale(1,1)}}
+  /* mojs Stagger: sequential bubble pop like mojs stagger — each child springs in */
+  @keyframes mojsPop{0%{opacity:0;transform:scale(.72) translateY(10px) rotate(-1deg)}60%{transform:scale(1.07) translateY(-3px) rotate(.5deg)}80%{transform:scale(.98) translateY(1px)}100%{opacity:1;transform:none}}
   @keyframes floatSoft{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
-  .card{animation:cardIn .6s var(--spring) both, cardBreathe 3.8s ease-in-out 1s infinite}
-  .projects{animation:cardIn .6s var(--spring) .08s both, cardBreathe 4s ease-in-out 1.2s infinite}
-  .project-item{animation:cardIn .52s var(--spring) both}
-  .project-item:nth-child(1){animation-delay:.12s}
-  .project-item:nth-child(2){animation-delay:.18s}
-  .project-item:nth-child(3){animation-delay:.24s}
-  .project-item:nth-child(4){animation-delay:.30s}
-  .links a{animation:pillJump 2.6s ease-in-out infinite both}
+  @keyframes mojsSwirl{0%{transform:rotate(-8deg) scale(.9)}50%{transform:rotate(6deg) scale(1.06)}100%{transform:rotate(-8deg) scale(.9)}}
+  .card{animation:mojsCardIn .75s var(--mojs-elastic) both, cardBreathe 3.8s ease-in-out 1s infinite}
+  .projects{animation:mojsCardIn .75s var(--mojs-elastic) .08s both, cardBreathe 4s ease-in-out 1.2s infinite}
+  .project-item{animation:mojsPop .6s var(--mojs-elastic) both}
+  .project-item:nth-child(1){animation-delay:.14s}
+  .project-item:nth-child(2){animation-delay:.22s}
+  .project-item:nth-child(3){animation-delay:.30s}
+  .project-item:nth-child(4){animation-delay:.38s}
+  .links a{position:relative;overflow:visible;animation:mojsPillJump 2.6s var(--mojs-elastic) infinite both;transform-origin:center bottom}
   .links a:nth-child(1){animation-delay:0s}
   .links a:nth-child(2){animation-delay:.35s}
   .links a:nth-child(3){animation-delay:.70s}
   .links a:nth-child(4){animation-delay:1.05s}
-  .tag{transition:transform .22s var(--spring), box-shadow .22s ease, border-color .22s ease}
-  .tag:hover{transform:translateY(-2px) scale(1.03)}
-  .links a:hover{animation-play-state:paused; transform:translateY(-2px) scale(1.02)}
-  .links a:active, .tag:active{transform:scale(.97)}
-  .project-item:hover{transform:translateY(-3px) scale(1.005)}
-  .project-icon{animation:floatSoft 3.2s ease-in-out infinite; transition:transform .32s var(--spring)}
-  .project-item:hover .project-icon{animation:none; transform:rotate(6deg) scale(1.08)}
-  .theme-dot{animation:iconPop .4s var(--spring) both, floatSoft 3s ease-in-out 1s infinite}
+  .tag{transition:transform .24s var(--mojs-elastic), box-shadow .22s ease, border-color .22s ease}
+  .tag:hover{transform:translateY(-2px) scale(1.04)}
+  .links a:hover{animation-play-state:paused; transform:translateY(-2px) scale(1.04)}
+  .links a:active, .tag:active{transform:scale(.94,.96)}
+  .project-item{transition:transform .32s var(--mojs-elastic)}
+  .project-item:hover{transform:translateY(-4px) scale(1.015)}
+  .project-icon{animation:floatSoft 3.2s ease-in-out infinite; transition:transform .36s var(--mojs-elastic); transform-origin:center}
+  .project-item:hover .project-icon{animation:none; transform:rotate(10deg) scale(1.14)}
+  .theme-dot{animation:mojsPop .5s var(--mojs-elastic) both, floatSoft 3.2s ease-in-out 1s infinite}
   .theme-dot:nth-child(1){animation-delay:.05s, 0s}
   .theme-dot:nth-child(2){animation-delay:.10s, .2s}
   .theme-dot:nth-child(3){animation-delay:.15s, .4s}
   .theme-dot:nth-child(4){animation-delay:.20s, .6s}
   .theme-dot:nth-child(5){animation-delay:.25s, .8s}
-  .theme-dot:hover{transform:scale(1.08) rotate(4deg)}
-  /* Lite keeps pills jumping (lightweight), disables heavy card breathe; reduced-motion disables all */
+  .theme-dot:hover{transform:scale(1.14) rotate(8deg)}
+  /* mojs Burst dots — generated via JS on click, like mojs Burst */
+  .mojs-burst{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;overflow:visible}
+  .mojs-burst i{position:absolute;width:6px;height:6px;margin:-3px;background:var(--accent,#ff3b30);border-radius:50%;opacity:.95}
+  @keyframes burstOut{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--tx),var(--ty)) scale(0);opacity:0}}
+  /* Lite keeps mojs pills jumping (lightweight burst), disables heavy breathe; reduced-motion disables */
   [data-lite="true"] .card, [data-lite="true"] .projects, [data-lite="true"] .project-icon, [data-lite="true"] .theme-dot{animation:none!important}
-  [data-lite="true"] .project-item{animation:cardIn .52s var(--spring) both!important}
+  [data-lite="true"] .project-item{animation:mojsPop .6s var(--mojs-elastic) both!important}
   @media(prefers-reduced-motion:reduce){.card,.projects,.project-item,.links a,.project-icon,.theme-dot{animation:none!important;transition:none!important}}
 
 </style>
@@ -610,6 +621,18 @@
   projects.addEventListener('toggle',()=>{summaryCaption.textContent=projects.open?'4 projects · Tap to collapse':'4 projects · Tap to explore';});
   document.querySelector('a[href="#projects"]').addEventListener('click',()=>{projects.open=true;});
   if(location.hash==='#projects') projects.open=true;
+  // mojs-inspired Burst — like mojs Burst/Stagger on click (pure CSS+JS, no library)
+  function mojsBurst(el, color){
+    const r=el.getBoundingClientRect(); const burst=document.createElement('span'); burst.className='mojs-burst';
+    el.style.position='relative'; burst.style.setProperty('--accent', color||getComputedStyle(el).color||'#ff3b30');
+    for(let i=0;i<8;i++){ const d=document.createElement('i'); const ang=(i/8)*360; const dist=18+Math.random()*6;
+      d.style.setProperty('--tx', (Math.cos(ang*Math.PI/180)*dist)+'px'); d.style.setProperty('--ty', (Math.sin(ang*Math.PI/180)*dist)+'px');
+      d.style.background = color||'currentColor'; d.style.animation='burstOut .6s '+ (i*0.02)+'s var(--mojs-elastic) forwards'; burst.appendChild(d);
+    } el.appendChild(burst); setTimeout(()=>burst.remove(), 700);
+  }
+  document.querySelectorAll('.links a, .project-item, .tag, .card').forEach(el=>{
+    el.addEventListener('click', (e)=>{ if(e.target.closest('a')) {} ; const c=getComputedStyle(document.documentElement).getPropertyValue('--accent')?.trim()||getComputedStyle(el).borderColor||'#ff3b30'; mojsBurst(el, c); });
+  });
 })();
 </script>
 </body>
