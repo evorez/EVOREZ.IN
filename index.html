@@ -413,39 +413,41 @@
   [data-lite="true"] .theme-menu .theme-backdrop{backdrop-filter:none!important;background:rgba(0,0,0,.625)!important}
   [data-lite="true"] html[data-auto-wave]{transition:none!important}
 
-  /* ===== Animations: cards / pills / icons ===== */
+  /* ===== Animations: cards / pills / icons — infinite ===== */
   @keyframes cardIn{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:none}}
-  @keyframes pillPop{0%{opacity:0;transform:scale(.92) translateY(6px)}100%{opacity:1;transform:none}}
+  @keyframes cardBreathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+  @keyframes pillJump{0%,70%,100%{transform:translateY(0) scale(1)}8%{transform:translateY(-7px) scale(1.04)}16%{transform:translateY(0) scale(1)}22%{transform:translateY(-3px) scale(1.02)}28%{transform:translateY(0) scale(1)}}
   @keyframes iconPop{0%{opacity:0;transform:scale(.85) rotate(-6deg)}100%{opacity:1;transform:none}}
   @keyframes floatSoft{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
-  .card{animation:cardIn .6s var(--spring) both}
-  .projects{animation:cardIn .6s var(--spring) .08s both}
+  .card{animation:cardIn .6s var(--spring) both, cardBreathe 3.8s ease-in-out 1s infinite}
+  .projects{animation:cardIn .6s var(--spring) .08s both, cardBreathe 4s ease-in-out 1.2s infinite}
   .project-item{animation:cardIn .52s var(--spring) both}
   .project-item:nth-child(1){animation-delay:.12s}
   .project-item:nth-child(2){animation-delay:.18s}
   .project-item:nth-child(3){animation-delay:.24s}
   .project-item:nth-child(4){animation-delay:.30s}
-  .links a{animation:pillPop .45s var(--spring) both}
-  .links a:nth-child(1){animation-delay:.20s}
-  .links a:nth-child(2){animation-delay:.26s}
-  .links a:nth-child(3){animation-delay:.32s}
-  .links a:nth-child(4){animation-delay:.38s}
+  .links a{animation:pillJump 2.6s ease-in-out infinite both}
+  .links a:nth-child(1){animation-delay:0s}
+  .links a:nth-child(2){animation-delay:.35s}
+  .links a:nth-child(3){animation-delay:.70s}
+  .links a:nth-child(4){animation-delay:1.05s}
   .tag{transition:transform .22s var(--spring), box-shadow .22s ease, border-color .22s ease}
   .tag:hover{transform:translateY(-2px) scale(1.03)}
-  .links a:hover{transform:translateY(-2px) scale(1.02)}
+  .links a:hover{animation-play-state:paused; transform:translateY(-2px) scale(1.02)}
   .links a:active, .tag:active{transform:scale(.97)}
   .project-item:hover{transform:translateY(-3px) scale(1.005)}
   .project-icon{animation:floatSoft 3.2s ease-in-out infinite; transition:transform .32s var(--spring)}
   .project-item:hover .project-icon{animation:none; transform:rotate(6deg) scale(1.08)}
-  .theme-dot{animation:iconPop .4s var(--spring) both}
-  .theme-dot:nth-child(1){animation-delay:.05s}
-  .theme-dot:nth-child(2){animation-delay:.10s}
-  .theme-dot:nth-child(3){animation-delay:.15s}
-  .theme-dot:nth-child(4){animation-delay:.20s}
-  .theme-dot:nth-child(5){animation-delay:.25s}
+  .theme-dot{animation:iconPop .4s var(--spring) both, floatSoft 3s ease-in-out 1s infinite}
+  .theme-dot:nth-child(1){animation-delay:.05s, 0s}
+  .theme-dot:nth-child(2){animation-delay:.10s, .2s}
+  .theme-dot:nth-child(3){animation-delay:.15s, .4s}
+  .theme-dot:nth-child(4){animation-delay:.20s, .6s}
+  .theme-dot:nth-child(5){animation-delay:.25s, .8s}
   .theme-dot:hover{transform:scale(1.08) rotate(4deg)}
-  /* Lite + reduced-motion disables */
-  [data-lite="true"] .card, [data-lite="true"] .projects, [data-lite="true"] .project-item, [data-lite="true"] .links a, [data-lite="true"] .project-icon, [data-lite="true"] .theme-dot{animation:none!important}
+  /* Lite keeps pills jumping (lightweight), disables heavy card breathe; reduced-motion disables all */
+  [data-lite="true"] .card, [data-lite="true"] .projects, [data-lite="true"] .project-icon, [data-lite="true"] .theme-dot{animation:none!important}
+  [data-lite="true"] .project-item{animation:cardIn .52s var(--spring) both!important}
   @media(prefers-reduced-motion:reduce){.card,.projects,.project-item,.links a,.project-icon,.theme-dot{animation:none!important;transition:none!important}}
 
 </style>
