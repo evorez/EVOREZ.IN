@@ -30,6 +30,7 @@ function copyDir(src, dest) {
 clean();
 
 // Core site
+copyDir(join(root, "executing"), join(site, "executing"));
 copyFile(join(root, "index.html"), join(site, "index.html"));
 copyFile(join(root, "_headers"), join(site, "_headers"));
 copyFile(join(root, "_redirects"), join(site, "_redirects"));
