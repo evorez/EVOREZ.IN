@@ -22,7 +22,12 @@ nav a {color:var(--muted)}
 [aria-current] {color:var(--ink); box-shadow:inset 0 -2px var(--accent)}
 main {padding:clamp(38px,7vw,84px) 0}
 body:has(article) {max-width:760px}
-.brand {gap:12px; font-size:.85rem; font-weight:800; letter-spacing:.15em}
+.brand {gap:12px; font-size:1.2rem; font-weight:800; letter-spacing:-.035em}
+.brand-x {color:#ff5056}
+:root[data-base="light"] .brand-x {color:#c01825}
+@media(prefers-color-scheme:light) {
+  :root:not([data-base="dark"]) .brand-x {color:#c01825}
+}
 h1,h2,figcaption {line-height:1.1; letter-spacing:-.045em; margin:0}
 h1 {font-size:clamp(2.1rem,6vw,4.6rem); margin:28px 0 12px}
 h2 {font-size:1.45rem}
