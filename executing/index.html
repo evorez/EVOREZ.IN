@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>EXECUTING — Android habit tracker | Evorez Labs</title>
+  <meta name="description" content="Build daily routines with EXECUTING for Android. Track habits, plan tasks and review your progress with optional Google Drive backup.">
+  <link rel="canonical" href="https://evorez.in/executing/">
+  <link rel="stylesheet" href="/executing/site.css">
+  <script>
+    try {
+      const base = localStorage.getItem('evorez-base');
+      if (base) document.documentElement.dataset.base = base === 'white' ? 'light' : 'dark';
+    } catch {}
+  </script>
+</head>
+<body>
+  <header>
+    <a class="back" href="/#projects"><span aria-hidden="true">←</span> Evorez Labs</a>
+    <nav aria-label="EXECUTING"><a href="/executing/" aria-current="page">Overview</a><a href="/executing/privacy/">Privacy</a><a href="/executing/terms/">Terms</a></nav>
+  </header>
+  <main>
+    <div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#e32543"/><path d="M9 10h16M9 18h8M9 26h7m2-5 4 4 7-11" stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> EXECUTING</div>
+    <section class="hero">
+      <div>
+        <h1>Less intention.<br>More <em>execution.</em></h1>
+        <p>EXECUTING is a habit tracker for Android. Plan your day, finish a focus session and see which routines stick.</p>
+        <a class="action" href="#account">How Google sign-in works <span aria-hidden="true">↓</span></a>
+      </div>
+      <figure aria-label="Example day with two of three habits complete">
+        <figcaption>Today <small>Sample day</small></figcaption>
+        <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="53"/><circle cx="60" cy="60" r="53" pathLength="100" stroke-dasharray="66.67 100" stroke-linecap="round"/></svg>2 / 3</div>
+        <ul>
+          <li><b>✓</b>Morning walk <small>20 min</small></li>
+          <li><b>✓</b>Deep work <small>45 min</small></li>
+          <li><b class="open"></b>Read <small>10 pages</small></li>
+        </ul>
+      </figure>
+    </section>
+    <section class="features" aria-label="Daily tools">
+      <div><h2>Plan</h2><p>Choose your top three tasks and schedule habits around your week.</p></div>
+      <div><h2>Focus</h2><p>Link a countdown or Pomodoro session to the task in front of you.</p></div>
+      <div><h2>Reflect</h2><p>Look back at your habit history and write down what helped in your journal.</p></div>
+    </section>
+    <section id="account">
+      <h2>Your Google account</h2>
+      <p>Sign in with Google to set up your profile. Everyday tracking works offline after setup. You can separately allow EXECUTING to save and restore backups in its private folder in your Google Drive.</p>
+      <p>Read the <a href="/executing/privacy/">Privacy Policy</a> and <a href="/executing/terms/">Terms of Service</a> before connecting your account.</p>
+    </section>
+  </main>
+  <footer>
+    <span>© 2026 Evorez Labs</span>
+    <a href="/executing/privacy/">Privacy Policy</a>
+    <a href="/executing/terms/">Terms of Service</a>
+    <a href="mailto:evorez.in@gmail.com">Contact support</a>
+  </footer>
+</body>
+</html>
