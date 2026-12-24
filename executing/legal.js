@@ -320,7 +320,6 @@
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target.closest('a');
     if (!a || a.target || a.origin !== location.origin) return;
-    if (home && a.hash && a.pathname === '/executing/') return; // Preview anchor -> full navigation
     const index = paths.indexOf(a.pathname);
     if (index < 0 || (home && !index)) return;
     e.preventDefault();
