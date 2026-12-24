@@ -69,7 +69,7 @@ body {isolation:isolate}
 .scene::before,.scene::after {
   content:"";position:absolute;inset:-10% -15%;opacity:.75;
   background:radial-gradient(ellipse 48% 58% at 70% 12%,transparent 45%,color-mix(in srgb,var(--accent) 12%,transparent) 60%,var(--glow) 69%,transparent 86%);
-  transform:rotate(-24deg);animation:aurora 14s ease-in-out infinite alternate paused
+  transform:rotate(-24deg);animation:aurora 14s ease-in-out infinite alternate
 }
 .scene::after {
   background:radial-gradient(ellipse 58% 45% at 42% 102%,transparent 44%,var(--cool) 68%,transparent 98%);
@@ -82,7 +82,7 @@ body {isolation:isolate}
     radial-gradient(circle at 48% 45%,transparent 52%,#ffffff0d 61%,var(--glow) 70%,transparent 72%),
     linear-gradient(145deg,#ffffff26,transparent 47%,#ffffff0f);
   box-shadow:inset 1px 2px 3px #ffffff85,inset -2px -4px 9px var(--glow),0 16px 56px #0001;
-  animation:float-glass 11s ease-in-out infinite alternate paused
+  animation:float-glass 11s ease-in-out infinite alternate
 }
 .scene i:nth-child(2){width:clamp(68px,9vw,140px);right:42%;top:68%;animation-delay:-6s;animation-duration:14s}
 .scene i:nth-child(3){width:56px;right:86%;top:8%;animation-delay:-3s;opacity:.4}
@@ -102,8 +102,9 @@ body {isolation:isolate}
   100%{transform:translate(-12%,17%) rotate(18deg)}
 }
 @media(prefers-reduced-motion:no-preference){
-  [data-playing] .scene::before,[data-playing] .scene::after,[data-playing] .scene i{animation-play-state:running;will-change:transform}
+  html:not([data-lite="true"]) .scene::before,html:not([data-lite="true"]) .scene::after,html:not([data-lite="true"]) .scene i{animation-play-state:running;will-change:transform}
 }
+html[data-lite="true"] .scene::before,html[data-lite="true"] .scene::after,html[data-lite="true"] .scene i{animation-play-state:paused}
 @media(max-width:740px){
   .scene i:first-child{top:48%;right:-6%;width:170px}
   .scene i:nth-child(2){right:78%;top:76%}
@@ -111,17 +112,10 @@ body {isolation:isolate}
 }
 .scene{opacity:.6}
 
-.sky-toggle{display:none}
 .reading-policy header{position:relative}
-.reading-policy .sky-toggle{
-  display:grid;place-items:center;width:44px;height:44px;cursor:pointer;
-  border-radius:50%;color:var(--ink);border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 65%,transparent)
-}
 .reading-policy .exec-tabs{margin-left:auto}
 @media(max-width:580px){
   .reading-policy header{justify-content:center;gap:0}
   .reading-policy header .back{width:100%;justify-content:center}
-  .reading-policy .sky-toggle{position:absolute;right:0;top:12px}
   .reading-policy .exec-tabs{margin-inline:auto}
 }
-@media(prefers-reduced-motion:reduce){.reading-policy .sky-toggle{display:none}}

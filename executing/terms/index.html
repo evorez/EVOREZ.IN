@@ -16,9 +16,8 @@
   </script>
 <link rel="stylesheet" href="/assets/lite.css">
 <script>
-  document.documentElement.dataset.lite = 'true';
   try {
-    if (localStorage.getItem('evorez-lite') === '0') delete document.documentElement.dataset.lite;
+    if (localStorage.getItem('evorez-lite') === '1') document.documentElement.dataset.lite = 'true';
   } catch {}
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('can-reveal');
 </script>

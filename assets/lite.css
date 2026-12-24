@@ -6,7 +6,7 @@ html[data-lite="true"],html[data-lite="true"] *,html[data-lite="true"]::before,h
   -webkit-backdrop-filter:none!important;
   filter:none!important;
 }
-html[data-lite="true"] :is(.sky-toggle,#motion),
+html[data-lite="true"] :is(#motion),
 html[data-lite="true"] body::before,
 html[data-lite="true"] :is(.hero figure,.features>div,.policy-view .policy-block)::before,
 html[data-lite="true"] :is(.hero figure,.features>div,.policy-view .policy-block)::after {display:none!important}
@@ -33,13 +33,16 @@ html[data-lite="true"] #autoBtn:disabled {opacity:.65;cursor:default}
    - Keyframes animate opacity/translate/scale only, so hover
      (transform) and press (scale) always compose cleanly.
    ============================================================ */
+/* iOS motion mapping (research: GetStream/swiftui-spring-animations + emilkowalski/vaul):
+   smooth = non-bouncy easeOutExpo for entrances/sheets/nav; snappy = slight overshoot
+   for presses/pops; vaul cubic-bezier(.32,.72,0,1) for large sheet-like transitions. */
 @keyframes ev-enter {
-  from {opacity:0;translate:var(--ev-rise,0 12px)}
+  from {opacity:0;translate:var(--ev-rise,0 14px);scale:.985}
   to {opacity:1;translate:0 0}
 }
 @keyframes ev-pop {
-  0% {scale:.55}
-  55% {scale:1.14}
+  0% {scale:.6}
+  55% {scale:1.08}
   100% {scale:1}
 }
 @keyframes ev-check {
@@ -61,7 +64,7 @@ html[data-lite="true"] #autoBtn:disabled {opacity:.65;cursor:default}
   76% {scale:.99 1.01}
 }
 @keyframes ev-vt-in {
-  from {opacity:0;translate:0 10px;scale:.998}
+  from {opacity:0;translate:0 14px;scale:.995}
   to {opacity:1;translate:0 0;scale:1}
 }
 @keyframes ev-vt-out {
@@ -76,8 +79,8 @@ html[data-lite="true"] #autoBtn:disabled {opacity:.65;cursor:default}
     opacity:0;
   }
   html.can-reveal :is(.topbar,header,.card h1,.card .intro,.links a,#projects,#about,#about + .projects,.app-preview,.hero figure,.hero .brand,.hero h1,.hero p,.hero .action,.hero .controls,.features > div,#account,article > h1,article > small,.policy-block,footer).in {
-    animation:ev-enter 560ms cubic-bezier(.2,.82,.24,1) both;
-    animation-delay:calc(var(--order,0) * 60ms);
+    animation:ev-enter 500ms var(--ev-settle) both;
+    animation-delay:calc(var(--order,0) * 45ms);
   }
   /* Lite reveals: shorter, nearer — still cheap opacity/translate only. */
   html[data-lite="true"] {
@@ -90,14 +93,14 @@ html[data-lite="true"] #autoBtn:disabled {opacity:.65;cursor:default}
 
   /* Cross-document page transitions (home <-> Executing). */
   @view-transition {navigation:auto}
-  ::view-transition-old(root) {animation:ev-vt-out 240ms ease-in both}
-  ::view-transition-new(root) {animation:ev-vt-in 280ms cubic-bezier(.2,.82,.24,1) both}
+  ::view-transition-old(root) {animation:ev-vt-out 180ms cubic-bezier(.42,0,1,1) both}
+  ::view-transition-new(root) {animation:ev-vt-in 340ms cubic-bezier(.32,.72,0,1) both}
 }
 
 html:not([data-lite="true"]) {
-  --ev-settle:cubic-bezier(.2,.82,.24,1);
-  --ev-spring:cubic-bezier(.22,1.28,.36,1);
-  --ev-out:cubic-bezier(.5,0,.75,0);
+  --ev-settle:cubic-bezier(.16,1,.3,1);
+  --ev-spring:cubic-bezier(.22,1.2,.36,1);
+  --ev-out:cubic-bezier(.42,0,1,1);
 }
 
 @media (prefers-reduced-motion:no-preference) {
@@ -174,12 +177,12 @@ html:not([data-lite="true"]) {
   html:not([data-lite="true"]) .controls button {
     transition:transform .3s var(--ev-spring),scale .24s var(--ev-spring),background-color .25s ease;
   }
-  html:not([data-lite="true"]) :is(.back,.action a,.sky-toggle,.executing-links a) {
+  html:not([data-lite="true"]) :is(.back,.action a,.executing-links a) {
     transition:transform .28s var(--ev-spring),scale .24s var(--ev-spring),color .22s ease,background-color .25s ease,border-color .25s ease;
   }
-  html:not([data-lite="true"]) :is(.links a,.theme-btn,.theme-pill,.theme-dot,.auto-btn,.lite-btn,.controls button,.back,.action a,.menu-close,.sky-toggle,.executing-links a):active,
+  html:not([data-lite="true"]) :is(.links a,.theme-btn,.theme-pill,.theme-dot,.auto-btn,.lite-btn,.controls button,.back,.action a,.menu-close,.executing-links a):active,
   html:not([data-lite="true"]) .project-item:active .project-logo {
-    scale:.94;transition-duration:75ms;
+    scale:.94;transition-duration:90ms;
   }
 
   /* Selected states pop once when applied. */
@@ -210,8 +213,8 @@ html:not([data-lite="true"]) {
   html:not([data-lite="true"]) .theme-btn .theme-icon {animation:ev-icon-in 380ms var(--ev-spring) backwards}
 
   /* Executing tabs pill travels with a stretch; colour cross-fades. */
-  html:not([data-lite="true"]) body nav.exec-tabs::before {transition:transform 360ms cubic-bezier(.22,1.08,.36,1)}
-  html:not([data-lite="true"]) body nav.exec-tabs.travelling::before {animation:ev-stretch 360ms ease-out}
+  html:not([data-lite="true"]) body nav.exec-tabs::before {transition:transform 400ms cubic-bezier(.22,1.08,.36,1)}
+  html:not([data-lite="true"]) body nav.exec-tabs.travelling::before {animation:ev-stretch 400ms ease-out}
   html:not([data-lite="true"]) body nav.exec-tabs a {transition:color 160ms ease}
 
   /* Small-piece hovers (fine pointers only, below). */
@@ -299,7 +302,7 @@ html[data-lite="true"] figure label {
 }
 @media (prefers-reduced-motion:reduce) {
   html,body *,body *::before,body *::after {transition:none!important;animation:none!important;scroll-behavior:auto!important}
-  .scene,#motion,.sky-toggle {display:none!important}
+  .scene,#motion {display:none!important}
   html.can-reveal :is(.topbar,header,.card h1,.card .intro,.links a,#projects,#about,#about + .projects,.app-preview,.hero figure,.hero .brand,.hero h1,.hero p,.hero .action,.hero .controls,.features > div,#account,article > h1,article > small,.policy-block,footer) {opacity:1!important}
 }
 @media print {
