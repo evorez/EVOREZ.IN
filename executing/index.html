@@ -86,167 +86,200 @@
     }
     @media(max-width:410px){header {justify-content:center;gap:0}header .back {width:100%;justify-content:center}main {padding-top:24px}}
 
-    /* App preview (dashboard): greeting banner, week strip, habit tiles, focus arc, stats. */
-    .app-preview{margin-top:clamp(48px,7vw,84px);text-align:center;scroll-margin-top:24px}
+    /* App preview: real Executing light theme — web dashboard + mobile phone screens. */
+    .app-preview{margin-top:clamp(48px,7vw,84px);text-align:center;scroll-margin-top:24px;--xap:#7c3aed;--xap2:#8b5cf6;--xaink:#1d1730;--xamut:#736d87;--xalav:#f2ebff;--xaline:#e9e1ff;--xadark:#21163d}
     .preview-eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
     .app-preview h2{font-size:clamp(1.5rem,3.4vw,2rem)}
-    .preview-sub{color:var(--muted);max-width:52ch;margin:10px auto 0}
-    .dash{max-width:980px;margin:26px auto 0;padding:18px;border-radius:28px;border:1px solid var(--line);background:linear-gradient(180deg,#17171e,#101017);color:#f4f3f8;text-align:left;box-shadow:0 30px 70px #0006,0 4px 18px #0004;overflow-wrap:normal;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-    .dash b{width:auto;height:auto;min-width:0;background:transparent;border-radius:0}
-    .dash-banner{border-radius:20px;padding:18px 20px 14px;background:linear-gradient(120deg,#262050,#6d3560 55%,#c65f43)}
-    .dash-brandrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
-    .dash-brand{display:flex;align-items:center;gap:9px;font-weight:750;font-size:.92rem}
-    .dash-avatar{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--accent);color:#101017;font-weight:800;font-size:.85rem}
-    .dash-streak{display:inline-flex;align-items:center;gap:4px;font-size:.78rem;font-weight:800;color:#ffb35c;background:#0000002e;border-radius:999px;padding:5px 10px}
-    .dash-streak svg{width:14px;height:14px;fill:#ffa53a}
-    .dash-banner-main{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:16px;position:relative;z-index:1}
-    .dash-greet{display:block;font-size:clamp(1.45rem,3.4vw,2.1rem);font-weight:750;letter-spacing:-.02em;line-height:1.1}
-    .dash-date{display:block;margin-top:6px;color:#f6ddd2;font-size:.85rem}
-    .dash-bloomtext{display:block;margin-top:2px;color:#ffd9c9;font-size:.78rem;font-weight:650}
-    .dash-flowers{flex:none;width:150px;height:auto}
-    .dash-flower .stem{fill:none;stroke:#bfe3c6;stroke-width:2.4;stroke-linecap:round;opacity:.85}
-    .dash-flower .leaf{fill:#9fd8a8;opacity:.8}
-    .dash-flower .bud{fill:#ffffff2e;stroke:#ffffff70;stroke-width:1.4;transition:fill .4s ease}
-    .dash-flower.on .bud{fill:#ff8fab;stroke:#ffe0e8}
-    .dash-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:12px}
-    .dash-week>div{display:grid;justify-items:center;gap:2px;padding:10px 2px;border-radius:14px;border:1px solid #ffffff14;background:#ffffff08}
-    .dash-week .dow{font-size:.68rem;font-weight:650;text-transform:uppercase;letter-spacing:.06em;color:#a7a6b4}
-    .dash-week .dnum{font-size:.95rem;font-weight:750;color:#f4f3f8;font-variant-numeric:tabular-nums}
-    .dash-week>div.today{background:#f4f3f8;border-color:#f4f3f8}
-    .dash-week>div.today .dow{color:#8a6870}
-    .dash-week>div.today .dnum{color:#17171e}
-    .dash-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:14px;margin-top:14px}
-    .dash-col{display:grid;gap:14px;align-content:start;min-width:0}
-    .dash-card{padding:16px;border-radius:20px;border:1px solid #ffffff14;background:#ffffff08;min-width:0}
-    .dash-card-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-    .dash-card-title{font-weight:750;font-size:.95rem}
-    .dash-card-sub{color:#a7a6b4;font-size:.76rem;white-space:nowrap}
-    .dash-today{display:flex;align-items:center;gap:18px;margin-top:14px}
-    .dash-ring{position:relative;width:118px;height:118px;flex:none}
-    .dash-ring svg{width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke:#ffffff1f;stroke-width:7}
-    .dash-ring .val{stroke:var(--accent);stroke-dasharray:100;stroke-dashoffset:33.34;transition:stroke-dashoffset .6s cubic-bezier(.26,.8,.25,1);stroke-linecap:round}
-    .dash-ring .pct{position:absolute;inset:0;display:grid;place-items:center;font-size:1.35rem;font-weight:800;font-variant-numeric:tabular-nums}
-    .dash-today-copy{min-width:0;flex:1}
-    .dash-count{display:block;font-size:1.05rem;font-weight:750}
-    .dash-sub{display:block;color:#a7a6b4;font-size:.82rem;margin-top:2px}
-    .dash-break{display:grid;gap:7px;margin-top:13px}
-    .dash-break>div{display:flex;align-items:center;gap:8px;font-size:.82rem;color:#cfced8;min-width:0}
-    .dash-break .dot{width:18px;height:18px;flex:none;border-radius:50%;border:1.5px solid #ffffff59;display:grid;place-items:center}
-    .dash-break .dot::after{content:"";width:9px;height:5px;border:solid #101017;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg);opacity:0}
-    .dash-break>div.done{color:#a7a6b4}
-    .dash-break>div.done .dot{background:var(--accent);border-color:var(--accent)}
-    .dash-break>div.done .dot::after{opacity:1}
-    .dash-habits{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px;margin-top:12px}
-    .dash-habit{padding:14px;border-radius:18px;border:1px solid #ffffff14;min-width:0}
-    .tint-walk{background:linear-gradient(160deg,#1e3d4d,#15242f)}
-    .tint-work{background:linear-gradient(160deg,#3c2c4f,#251a33)}
-    .tint-read{background:linear-gradient(160deg,#4d3722,#2f2113)}
-    .dash-habit-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-    .dash-habit-icon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#ffffff16;color:#fff;flex:none}
-    .dash-habit-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-    .dash-check{width:27px;height:27px;flex:none;border-radius:50%;border:1.5px solid #ffffff59;display:grid;place-items:center;background:transparent;transition:transform .25s cubic-bezier(.22,1.28,.36,1),background-color .25s ease,border-color .25s ease}
-    .dash-check:active{transform:scale(.82)}
-    .dash-check::after{content:"";width:10px;height:6px;border:solid #101017;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg);opacity:0}
-    .dash-habit-name{display:block;margin-top:12px;font-weight:750;font-size:.92rem;line-height:1.25}
-    .dash-habit-meta{display:block;margin-top:3px;color:#bbbac8;font-size:.74rem;line-height:1.35}
-    .dash-habit-time{display:inline-block;margin-top:10px;padding:3px 9px;border-radius:999px;background:#ffffff16;font-size:.7rem;font-weight:700;font-variant-numeric:tabular-nums;color:#fff}
-    .dash-habit.done{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
-    .dash-habit.done .dash-check{background:var(--accent);border-color:var(--accent)}
-    .dash-habit.done .dash-check::after{opacity:1;animation:ev-check .3s cubic-bezier(.22,1.28,.36,1)}
-    .dash-habit.done .dash-habit-name{color:#a7a6b4}
-    .dur-chips{display:flex;gap:8px;justify-content:center;margin-top:14px}
-    .dur-chips button{padding:7px 15px;border-radius:999px;border:1px solid #ffffff24;font-size:.78rem;font-weight:650;color:#a7a6b4;transition:background-color .25s ease,color .25s ease,border-color .25s ease,transform .2s cubic-bezier(.22,1.28,.36,1)}
-    .dur-chips button:active{transform:scale(.92)}
-    .dur-chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#101017}
-    .focus-arc-wrap{position:relative;margin-top:10px}
-    .focus-arc{width:100%;height:auto;display:block}
-    .focus-arc .track{fill:none;stroke:#ffffff1a;stroke-width:10;stroke-linecap:round}
-    .focus-arc .val{fill:none;stroke:var(--accent);stroke-width:10;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:0;transition:stroke-dashoffset .5s linear}
-    .focus-arc .dot{fill:#fff;stroke:var(--accent);stroke-width:3}
-    .focus-time2{position:absolute;left:0;right:0;bottom:4px;text-align:center}
-    .focus-time2 .time{display:block;font-size:1.85rem;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
-    .focus-time2 .left{display:block;margin-top:4px;color:#a7a6b4;font-size:.72rem}
-    .session-dots{display:flex;gap:8px;justify-content:center;margin-top:14px}
-    .session-dots i{width:8px;height:8px;border-radius:50%;background:#ffffff2e}
-    .session-dots i.on{background:var(--accent)}
-    .focus-controls{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px}
-    .focus-play{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#101017;transition:transform .25s cubic-bezier(.22,1.28,.36,1)}
-    .focus-play:active{transform:scale(.9)}
-    .focus-play svg,.focus-reset svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-    .focus-play svg{width:22px;height:22px}
-    .focus-reset{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid #ffffff26;color:#cfced8;background:transparent}
-    .focus-reset svg{width:18px;height:18px}
-    .dash-stats{display:flex;gap:14px;margin-top:14px;align-items:flex-start}
-    .dash-stat{flex:1;min-width:0}
-    .dash-stat .big{display:flex;align-items:center;gap:6px;font-size:1.3rem;font-weight:800;line-height:1.1}
-    .dash-stat .big svg{width:20px;height:20px;fill:#ffa53a;flex:none}
-    .dash-stat small{display:block;color:#a7a6b4;font-size:.74rem;margin-top:3px}
-    .dash-donut{position:relative;width:64px;height:64px;flex:none}
-    .dash-donut svg{width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke:#ffffff1f;stroke-width:4}
-    .dash-donut .val{stroke:#6ee7a0;stroke-dasharray:100;stroke-dashoffset:22;stroke-linecap:round}
-    .dash-donut .pct{position:absolute;inset:0;display:grid;place-items:center;font-size:.8rem;font-weight:800;font-variant-numeric:tabular-nums}
-    .heatmap{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:13px}
-    .heatmap i{aspect-ratio:1;border-radius:5px;background:#ffffff12}
-    .heatmap i.today{box-shadow:inset 0 0 0 2px #f4f3f8}
-    .heatmap-legend{display:flex;justify-content:space-between;color:#8f8ea0;font-size:.66rem;margin-top:7px}
-    /* Mobile view: separate phone-style app screen. Web dashboard hides under 861px. */
-    .mob{display:none;max-width:400px;margin:26px auto 0;padding:10px;border-radius:46px;border:1px solid var(--line);background:#0b0b0f;color:#f4f3f8;text-align:left;box-shadow:0 30px 70px #0006,0 4px 18px #0004;overflow-wrap:normal;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-    .mob b{width:auto;height:auto;min-width:0;background:transparent;border-radius:0}
-    .mob-screen{border-radius:38px;background:linear-gradient(180deg,#17171e,#101017);padding:20px 18px 22px;overflow:hidden}
-    .mob-status{display:flex;justify-content:space-between;align-items:center;font-size:.72rem;font-weight:600;color:#cfced8}
-    .mob-status .picons{display:flex;gap:5px;align-items:center}
-    .mob-status svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-    .mob-appbar{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
-    .mob-brand{display:flex;align-items:center;gap:9px;font-weight:750;font-size:.95rem}
-    .mob-avatar{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--accent);color:#101017;font-weight:800;font-size:.85rem}
-    .mob-streak{display:inline-flex;align-items:center;gap:4px;font-size:.78rem;font-weight:800;color:#ffb35c;background:#ffffff10;border-radius:999px;padding:5px 10px}
-    .mob-streak svg{width:14px;height:14px;fill:#ffa53a}
-    .mob-greet{display:block;margin-top:20px;font-size:1.35rem;font-weight:750;letter-spacing:-.02em;line-height:1.15}
-    .mob-date{display:block;margin-top:3px;color:#a7a6b4;font-size:.8rem}
-    .mob-today{display:flex;align-items:center;gap:16px;margin-top:16px;padding:16px;border-radius:20px;border:1px solid #ffffff14;background:#ffffff08}
-    .mob-ring{position:relative;width:66px;height:66px;flex:none}
-    .mob-ring svg{width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke:#ffffff1f;stroke-width:6}
-    .mob-ring .val{stroke:var(--accent);stroke-dasharray:100;stroke-dashoffset:33.34;transition:stroke-dashoffset .6s cubic-bezier(.26,.8,.25,1);stroke-linecap:round}
-    .mob-ring .pct{position:absolute;inset:0;display:grid;place-items:center;font-size:.95rem;font-weight:800;font-variant-numeric:tabular-nums}
-    .mob-count{display:block;font-size:.95rem;font-weight:750}
-    .mob-sub{display:block;color:#a7a6b4;font-size:.8rem;margin-top:2px}
-    .mob-habits{display:grid;gap:10px;margin-top:14px}
-    .mob-habit{display:grid;grid-template-columns:38px minmax(0,1fr) auto 27px;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;border:1px solid #ffffff14;background:#ffffff08}
-    .mob-habit-tile{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
-    .mob-habit-tile svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-    .mob-name{display:block;font-weight:750;font-size:.9rem;line-height:1.25}
-    .mob-meta{display:block;color:#a7a6b4;font-size:.74rem;line-height:1.35;margin-top:1px}
-    .mob-time{font-size:.74rem;color:#a7a6b4;font-variant-numeric:tabular-nums;white-space:nowrap}
-    .mob-habit.done{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
-    .mob-habit.done .dash-check{background:var(--accent);border-color:var(--accent)}
-    .mob-habit.done .dash-check::after{opacity:1;animation:ev-check .3s cubic-bezier(.22,1.28,.36,1)}
-    .mob-habit.done .mob-name{color:#a7a6b4}
-    .mob-card{margin-top:14px;padding:16px;border-radius:20px;border:1px solid #ffffff14;background:#ffffff08}
-    .mob-card-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-    .mob-card-title{font-weight:750;font-size:.95rem}
-    .mob-card-sub{color:#a7a6b4;font-size:.76rem;white-space:nowrap}
-    .mob-chips{margin-top:12px}
-    .mob-focus-row{display:flex;align-items:center;gap:14px;margin-top:16px}
-    .mob-focus-time{font-size:1.45rem;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
-    .mob-bar{flex:1;height:8px;border-radius:999px;background:#ffffff1a;overflow:hidden;min-width:0}
-    .mob-bar i{display:block;height:100%;width:100%;background:var(--accent);border-radius:999px;transition:width .5s linear}
-    .mob-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-    .mob-stat{padding:13px 14px;border-radius:16px;border:1px solid #ffffff14;background:#ffffff08}
-    .mob-stat .big{display:flex;align-items:center;gap:6px;font-size:1.05rem;font-weight:800}
-    .mob-stat .big svg{width:18px;height:18px;fill:#ffa53a;flex:none}
-    .mob-stat small{display:block;color:#a7a6b4;font-size:.72rem;margin-top:2px}
-    .preview-note{color:var(--muted);font-size:.8rem;margin-top:16px}
+    .preview-sub{color:var(--muted);max-width:56ch;margin:10px auto 0}
+    .app-preview button{font-family:inherit;cursor:pointer}
+    .app-preview svg{flex:none}
     .view-toggle{display:inline-flex;gap:4px;margin-top:18px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
-    .view-toggle button{padding:8px 16px;border-radius:999px;border:0;background:transparent;color:var(--muted);font-size:.82rem;font-weight:650;font-family:system-ui,sans-serif;cursor:pointer;transition:background-color .25s ease,color .25s ease,transform .2s cubic-bezier(.22,1.28,.36,1)}
+    .view-toggle button{padding:8px 16px;border-radius:999px;border:0;background:transparent;color:var(--muted);font-size:.82rem;font-weight:650;transition:background-color .25s ease,color .25s ease,transform .2s cubic-bezier(.22,1.28,.36,1)}
     .view-toggle button:active{transform:scale(.96)}
     .view-toggle button[aria-pressed="true"]{background:var(--accent);color:#101017}
-    .app-preview[data-view="web"] .dash{display:block}
-    .app-preview[data-view="web"] .mob{display:none}
-    .app-preview[data-view="mobile"] .dash{display:none}
-    .app-preview[data-view="mobile"] .mob{display:block}
-    @media(max-width:860px){.dash{display:none}.mob{display:block}.dash-grid{grid-template-columns:1fr}}
-    @media(max-width:560px){.dash-flowers{display:none}}
-    @media(max-width:430px){.dash{padding:12px;border-radius:22px}.dash-card{padding:14px}.dash-ring{width:96px;height:96px}.dash-week{gap:5px}.dash-habits{grid-template-columns:repeat(auto-fit,minmax(132px,1fr))}}
+    .app-preview[data-view="web"] .webapp{display:block}
+    .app-preview[data-view="web"] .mobapp{display:none}
+    .app-preview[data-view="mobile"] .webapp{display:none}
+    .app-preview[data-view="mobile"] .mobapp{display:block}
+    .preview-note{color:var(--muted);font-size:.8rem;margin-top:16px}
+    .xa-card{background:#fff;border:1px solid var(--xaline);border-radius:22px;box-shadow:0 10px 28px rgba(124,58,237,.09)}
+    .xa-ic{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .webapp{max-width:1040px;margin:26px auto 0;padding:24px;border-radius:36px;border:1px solid var(--xaline);color:var(--xaink);text-align:left;background:radial-gradient(640px 280px at 82% -60px,#ffe9d4 0,transparent 55%),linear-gradient(155deg,#f5efff,#fbf7ff 48%,#fff);box-shadow:0 30px 70px rgba(124,58,237,.16);overflow-wrap:normal}
+    .xa-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .xa-logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.06em;font-size:1.02rem}
+    .xa-logomark{width:37px;height:37px;border-radius:50%;background:#14101f;color:#fff;display:grid;place-items:center;font-size:1rem;font-weight:900;font-style:italic}
+    .xa-logomark i{color:#ff5056;font-style:italic}
+    .xa-wordx{color:#e11d2e}
+    .xa-topicons{display:flex;gap:9px;align-items:center}
+    .xa-iconbtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--xaline);background:#fff;color:#6d28d9;display:grid;place-items:center;box-shadow:0 6px 16px rgba(124,58,237,.10);position:relative}
+    .xa-iconbtn svg{width:19px;height:19px}
+    .xa-iconbtn .redd{position:absolute;top:7px;right:9px;width:8px;height:8px;border-radius:50%;background:#ef4444;border:1.5px solid #fff}
+    .xa-gem{color:#2b2540}.xa-gem svg{width:30px;height:30px}
+    .xa-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:16px 12px 12px;margin-top:18px;text-align:center}
+    .xa-day{padding:8px 2px 10px;border-radius:16px;color:var(--xaink)}
+    .xa-dow{display:block;font-size:.74rem;color:var(--xamut);font-weight:600}
+    .xa-dnum{display:block;font-size:1.18rem;font-weight:750;line-height:1.35}
+    .xa-wcir{display:block;width:16px;height:16px;border:2px solid #d9d0ee;border-radius:50%;margin:3px auto 0}
+    .xa-day.today{background:linear-gradient(135deg,var(--xap2),var(--xap));color:#fff;box-shadow:0 10px 20px rgba(124,58,237,.35)}
+    .xa-day.today .xa-dow{color:#e9e2ff}
+    .xa-day.today .xa-wcir{width:8px;height:8px;background:#fff;border-color:#fff;margin-top:7px}
+    .xa-g-ring{display:grid;grid-template-columns:330px 1fr;gap:16px;margin-top:16px}
+    .xa-g-mid{display:grid;grid-template-columns:1.25fr .75fr;gap:16px;margin-top:16px;align-items:stretch}
+    .xa-g-bot{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;align-items:start}
+    .xa-ringcard{display:grid;place-items:center;padding:24px 16px}
+    .xa-ringbig{position:relative;width:172px;height:172px}
+    .xa-ringbig svg{width:100%;height:100%;transform:rotate(-90deg)}
+    .xa-ringtrk{fill:none;stroke:#eadfff;stroke-width:13}
+    .xa-ringval{fill:none;stroke:var(--xap);stroke-width:13;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:50;transition:stroke-dashoffset .6s cubic-bezier(.26,.8,.25,1)}
+    .xa-ringc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--xaink)}
+    .xa-ringc .pct{font-size:2.15rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+    .xa-ringc small{color:var(--xamut);font-size:.85rem;margin-top:4px}
+    .xa-ministack{display:grid;grid-template-rows:1fr 1fr;gap:16px}
+    .xa-minis{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .xa-mini{display:flex;align-items:center;gap:12px;padding:16px 18px;min-width:0}
+    .xa-miniic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none}
+    .xa-miniic svg{width:21px;height:21px}
+    .xa-minibig{display:block;font-weight:800;font-size:1.05rem;line-height:1.25;white-space:nowrap}
+    .xa-minism{display:block;color:var(--xamut);font-size:.78rem;line-height:1.3}
+    .xa-trendcard{padding:16px 18px}
+    .xa-cardhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+    .xa-cardtitle{font-weight:750;font-size:1rem}
+    .xa-cardsub{color:var(--xamut);font-size:.82rem}
+    .xa-spark{width:100%;height:64px;margin-top:8px}
+    .xa-spark path.line{fill:none;stroke:var(--xap);stroke-width:3;stroke-linecap:round}
+    .xa-spark circle{fill:#fff;stroke:var(--xap);stroke-width:3}
+    .xa-nextup{display:flex;align-items:center;gap:14px;padding:16px 18px;margin-top:16px}
+    .xa-playtile{width:44px;height:44px;border-radius:14px;background:var(--xalav);color:var(--xap);display:grid;place-items:center;flex:none}
+    .xa-playtile svg{width:18px;height:18px}
+    .xa-eyebrow{display:block;font-size:.68rem;font-weight:700;letter-spacing:.1em;color:var(--xap);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .xa-nextname{display:block;font-weight:750;font-size:1.02rem;line-height:1.3;margin-top:2px}
+    .xa-btnp{background:linear-gradient(135deg,var(--xap2),var(--xap));color:#fff;border:0;border-radius:999px;padding:12px 20px;font-size:.88rem;font-weight:700;white-space:nowrap;box-shadow:0 10px 22px rgba(124,58,237,.32);transition:transform .2s cubic-bezier(.22,1.28,.36,1)}
+    .xa-btnp:active{transform:scale(.95)}
+    .xa-xbtn{border:0;background:transparent;color:var(--xamut);padding:6px;display:grid;place-items:center}
+    .xa-xbtn svg{width:17px;height:17px}
+    .xa-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+    .xa-chipbtn{display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;background:var(--xalav);color:var(--xaink);border-radius:999px;padding:11px 18px;font-size:.88rem;font-weight:650}
+    .xa-chipbtn svg{width:17px;height:17px;color:var(--xap)}
+    .xa-chipbtn.primary{background:linear-gradient(135deg,var(--xap2),var(--xap));color:#fff;box-shadow:0 10px 22px rgba(124,58,237,.3)}
+    .xa-chipbtn.primary svg{color:#fff}
+    .xa-secthead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:22px}
+    .xa-secttitle{font-size:1.35rem;font-weight:800}
+    .xa-sectmeta{color:var(--xamut);font-size:.88rem}
+    .xa-newbtn{background:linear-gradient(135deg,var(--xap2),var(--xap));color:#fff;border:0;border-radius:999px;padding:9px 16px;font-weight:700;font-size:.85rem}
+    .xa-habitcard{padding:8px 14px 14px;margin-top:12px;background:linear-gradient(180deg,#fbfaff,#fff)}
+    .xa-habit{display:grid;grid-template-columns:40px minmax(0,1fr) auto 34px;align-items:center;gap:12px;background:var(--xalav);border-radius:18px;padding:12px 14px;margin-top:10px}
+    .xa-htile{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:19px;line-height:1}
+    .xa-hname{display:block;font-weight:750;font-size:.94rem;line-height:1.25}
+    .xa-hmeta{display:block;color:var(--xamut);font-size:.78rem;line-height:1.35;margin-top:1px}
+    .xa-fpill{background:#e9e2ff;color:#6d28d9;border:0;border-radius:999px;padding:7px 12px;font-size:.78rem;font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+    .xa-fpill svg{width:11px;height:11px}
+    .xa-check{width:34px;height:34px;border-radius:50%;border:2px solid #cfc4e8;background:#fff;position:relative;flex:none;padding:0;transition:background-color .25s ease,border-color .25s ease,transform .15s ease}
+    .xa-check:active{transform:scale(.9)}
+    .xa-check::after{content:"";position:absolute;left:10px;top:6px;width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) scale(.3);opacity:0;transition:opacity .2s ease,transform .3s cubic-bezier(.22,1.28,.36,1)}
+    .xa-habit.done .xa-check{background:#22c55e;border-color:#22c55e}
+    .xa-habit.done .xa-check::after{opacity:1;transform:rotate(45deg) scale(1)}
+    .xa-habit.done .xa-hname{text-decoration:line-through;color:var(--xamut)}
+    .xa-donehead{display:flex;justify-content:space-between;align-items:center;font-weight:750;font-size:.95rem;padding:16px 4px 2px;color:var(--xaink)}
+    .xa-donehead svg{width:18px;height:18px;color:var(--xamut)}
+    .xa-hide{display:none!important}
+    .xa-focuscard{padding:20px;text-align:center}
+    .xa-fhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;text-align:left}
+    .xa-ftitle{display:block;font-weight:800;font-size:1.08rem;line-height:1.2}
+    .xa-fsub{display:block;color:var(--xamut);font-size:.8rem;margin-top:2px}
+    .xa-modepill{background:var(--xalav);color:var(--xap);border-radius:999px;padding:6px 14px;font-size:.7rem;font-weight:800;letter-spacing:.09em;white-space:nowrap}
+    .xa-modepills{display:flex;gap:9px;margin-top:16px}
+    .xa-modepills button{flex:1;padding:13px 6px;border-radius:999px;border:1px solid var(--xaline);background:#fff;color:var(--xaink);font-size:.88rem;font-weight:650;transition:background-color .25s ease,color .25s ease}
+    .xa-modepills button[aria-pressed="true"]{background:var(--xadark);border-color:var(--xadark);color:#fff}
+    .xa-fring{position:relative;width:216px;height:216px;margin:20px auto 4px}
+    .xa-fring svg{width:100%;height:100%;transform:rotate(-90deg)}
+    .xa-fring .trk{fill:none;stroke:#eadfff;stroke-width:15}
+    .xa-fring .val{fill:none;stroke:var(--xap2);stroke-width:15;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .5s linear}
+    .xa-fringc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+    .xa-ftime{font-size:2.7rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+    .xa-ftarget{color:var(--xamut);font-size:.88rem;max-width:24ch;line-height:1.3}
+    .xa-durrow{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:16px}
+    .xa-durrow button{width:52px;height:52px;border-radius:50%;border:1px solid var(--xaline);background:#fff;color:var(--xaink);font-size:.86rem;font-weight:650;transition:background-color .25s ease,color .25s ease,transform .15s ease}
+    .xa-durrow button:active{transform:scale(.92)}
+    .xa-durrow button[aria-pressed="true"]{background:linear-gradient(135deg,var(--xap2),var(--xap));border-color:transparent;color:#fff}
+    .xa-startbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:18px;padding:16px;border:0;border-radius:999px;background:linear-gradient(135deg,var(--xap2),var(--xap));color:#fff;font-size:1rem;font-weight:750;box-shadow:0 14px 28px rgba(124,58,237,.35);transition:transform .15s ease}
+    .xa-startbtn:active{transform:scale(.98)}
+    .xa-startbtn svg{width:14px;height:14px}
+    .xa-subpills{display:flex;gap:9px;margin-top:14px}
+    .xa-subpills span{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--xalav);border-radius:999px;padding:10px 8px;font-size:.8rem;font-weight:650;color:var(--xaink)}
+    .xa-subpills svg{width:16px;height:16px}
+    .xa-sectlabel{display:block;font-size:.72rem;font-weight:700;letter-spacing:.13em;color:#9a8fc0;text-transform:uppercase;margin-top:16px;text-align:left}
+    .xa-seg{display:flex;gap:4px;background:#fff;border:1px solid var(--xaline);border-radius:999px;padding:4px}
+    .xa-seg button{flex:1;border:0;background:transparent;color:var(--xamut);border-radius:999px;padding:10px 12px;font-size:.88rem;font-weight:650}
+    .xa-seg button[aria-pressed="true"]{background:linear-gradient(135deg,var(--xap2),var(--xap));color:#fff;font-weight:750}
+    .xa-calhead{display:flex;justify-content:space-between;align-items:center}
+    .xa-calnav{display:flex;gap:6px;align-items:center}
+    .xa-calnav .xa-iconbtn{width:30px;height:30px;box-shadow:none}
+    .xa-calnav svg{width:15px;height:15px}
+    .xa-caldows{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px;text-align:center;font-size:.7rem;font-weight:700;color:var(--xamut);letter-spacing:.04em}
+    .xa-calweek{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:6px;text-align:center}
+    .xa-calday{position:relative;padding:11px 0 14px;border-radius:16px;font-weight:700;font-size:1rem}
+    .xa-calday.today{background:linear-gradient(135deg,var(--xap2),var(--xap));color:#fff}
+    .xa-calday .cdot{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:#22c55e;display:none}
+    .xa-calday.hasdot .cdot{display:block}
+    .xa-calday.today .cdot{background:#fff}
+    .xa-journal{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;margin-top:16px}
+    .xa-jtitle{font-weight:750;font-size:1rem}
+    .xa-jmeta{display:flex;align-items:center;gap:7px;color:var(--xamut);font-size:.82rem;margin-top:3px}
+    .xa-jmeta svg{width:15px;height:15px}
+    .xa-openlink{color:var(--xap);font-weight:750;font-size:.9rem;white-space:nowrap}
+    .xa-statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+    .xa-stat4{padding:13px 10px;text-align:center}
+    .xa-stat4 .xa-miniic{margin:0 auto}
+    .xa-stat4 .big{display:block;font-weight:800;margin-top:8px;font-size:.98rem}
+    .xa-stat4 small{display:block;color:var(--xamut);font-size:.7rem;line-height:1.3;margin-top:2px}
+    .xa-champ{display:flex;align-items:center;gap:14px;padding:16px;margin-top:14px}
+    .xa-champbadge{width:62px;height:62px;border-radius:18px;background:linear-gradient(135deg,var(--xap2),var(--xap));color:#fff;display:grid;place-items:center;text-align:center;flex:none;line-height:1.1}
+    .xa-champbadge .n{display:block;font-size:1.3rem;font-weight:800}
+    .xa-champbadge .t{display:block;font-size:.6rem;font-weight:700;letter-spacing:.12em}
+    .xa-champfrac{background:var(--xalav);color:var(--xap);border-radius:999px;padding:6px 12px;font-weight:750;font-size:.85rem;margin-left:auto;flex:none}
+    .xa-breakrow{display:grid;grid-template-columns:minmax(0,1fr) 104px 22px;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #f3efff}
+    .xa-breakrow:first-of-type{border-top:0}
+    .xa-breakname{font-weight:650;font-size:.9rem;line-height:1.35}
+    .xa-breakbar{height:9px;border-radius:999px;background:var(--xalav);overflow:hidden}
+    .xa-breakval{color:var(--xamut);font-size:.85rem;text-align:right}
+    .xa-trendlabels{display:flex;justify-content:space-between;margin-top:12px;color:var(--xamut);font-size:.8rem}
+    .xa-trendlabels span{padding:3px 9px;border-radius:999px}
+    .xa-trendlabels span.today{background:var(--xap);color:#fff;font-weight:750}
+    .xa-collect{background:var(--xalav);color:var(--xamut);border-radius:999px;padding:6px 13px;font-size:.76rem;font-weight:700;white-space:nowrap}
+    .mobapp{display:none;max-width:400px;margin:26px auto 0;padding:10px;border-radius:48px;border:1px solid #2c243f;background:#16121f;box-shadow:0 30px 70px rgba(20,10,40,.35);overflow-wrap:normal}
+    .mobapp-screen{display:flex;flex-direction:column;height:740px;border-radius:40px;overflow:hidden;background:radial-gradient(420px 200px at 85% -40px,#ffe9d4 0,transparent 55%),linear-gradient(170deg,#f3edff,#fbf7ff 45%,#fff);color:var(--xaink);text-align:left}
+    .mobapp-body{flex:1;overflow:hidden;position:relative;min-height:0}
+    .xa-panel{display:none;height:100%;overflow-y:auto;padding:20px 17px 16px;scrollbar-width:none}
+    .xa-panel::-webkit-scrollbar{display:none}
+    .xa-panel.xa-active{display:block}
+    .mobapp-nav{display:flex;gap:2px;margin:2px 14px 15px;padding:8px 8px 7px;background:rgba(255,255,255,.94);border:1px solid var(--xaline);border-radius:999px;box-shadow:0 14px 32px rgba(76,29,149,.16)}
+    .mobapp-nav button{flex:1;border:0;background:transparent;color:var(--xamut);display:flex;flex-direction:column;align-items:center;gap:1px;font-size:.62rem;font-weight:650;padding:2px 0}
+    .xa-navic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;transition:transform .25s cubic-bezier(.22,1.28,.36,1),box-shadow .25s ease,color .25s ease}
+    .xa-navic svg{width:21px;height:21px}
+    .mobapp-nav button[aria-pressed="true"]{color:var(--xap);font-weight:750}
+    .mobapp-nav button[aria-pressed="true"] .xa-navic{box-shadow:inset 0 0 0 2px #c4b5fd,0 6px 14px rgba(124,58,237,.18);transform:translateY(-3px);background:#fff}
+    .xa-title{font-size:1.65rem;font-weight:800;line-height:1.15;letter-spacing:-.01em}
+    .xa-subtitle{color:var(--xamut);font-size:.88rem;margin-top:4px;line-height:1.45}
+    .xa-pillbtn{display:inline-flex;align-items:center;gap:7px;background:var(--xalav);border:1px solid #ddd0ff;color:var(--xap);border-radius:999px;padding:9px 15px;font-size:.85rem;font-weight:750;white-space:nowrap}
+    .xa-pillbtn svg{width:15px;height:15px}
+    .xa-toptabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+    .xa-toptabs button{border:1px solid var(--xaline);background:#fff;color:var(--xaink);border-radius:999px;padding:11px 17px;font-size:.88rem;font-weight:650}
+    .xa-toptabs button[aria-pressed="true"]{background:var(--xadark);border-color:var(--xadark);color:#fff}
+    .mobapp .xa-week{padding:13px 9px 10px;margin-top:14px}
+    .mobapp .xa-dnum{font-size:1.05rem}
+    .mobapp .xa-ringbig{width:128px;height:128px}
+    .mobapp .xa-ringc .pct{font-size:1.55rem}
+    .mobapp .xa-spark{height:44px}
+    .mobapp .xa-habit{padding:11px 12px}
+    .mobapp .xa-hname{font-size:.88rem}
+    .mobapp .xa-fring{width:196px;height:196px}
+    .mobapp .xa-durrow button{width:47px;height:47px}
+    .mobapp .xa-statgrid{grid-template-columns:repeat(4,1fr);gap:8px}
+    .mobapp .xa-breakrow{grid-template-columns:minmax(0,1fr) 74px 20px}
+    @media(max-width:860px){.webapp{padding:16px;border-radius:28px}}
+    @media(max-width:760px){.xa-g-ring,.xa-g-mid,.xa-g-bot{grid-template-columns:1fr}.xa-ministack{grid-template-rows:none}}
+    @media(max-width:480px){.mobapp-screen{height:700px}.xa-nextup .xa-btnp{padding:11px 14px}.xa-stat4 small{font-size:.64rem}}
+
     @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
     @media(forced-colors:active){figure input{appearance:auto}}
   </style>
@@ -297,167 +330,17 @@
       <div><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="100" d="M3 4q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1ZM12 5v15"/></svg><h2>Reflect</h2><p>Look back at your habit history and write down what helped in your journal.</p></div>
     </section>
 
-    <section class="app-preview" id="preview" aria-labelledby="preview-title">
+<section class="app-preview" id="preview" aria-labelledby="preview-title">
       <p class="preview-eyebrow">App preview</p>
       <h2 id="preview-title">Inside E<span class="brand-x">x</span>ecuting</h2>
-      <p class="preview-sub">Your day at a glance — habits, focus and progress. Tap a habit or start the timer.</p>
+      <p class="preview-sub">Your day in Executing — habits, focus and progress in the app's real light theme. Tap a circle to check in, start the timer, and on mobile use the bottom bar to switch screens.</p>
       <div class="view-toggle" role="group" aria-label="Preview view">
         <button type="button" data-view-btn="web" aria-pressed="true">Web view</button>
         <button type="button" data-view-btn="mobile" aria-pressed="false">Mobile view</button>
       </div>
-      <div class="dash">
-        <div class="dash-banner">
-          <div class="dash-brandrow">
-            <span class="dash-brand"><span class="dash-avatar" aria-hidden="true">E</span><span>Executing</span></span>
-            <span class="dash-streak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s5 4.6 5 9.4c0 3-2.2 5.6-5 5.6s-5-2.6-5-5.6c0-2 1-3.9 2-5.1.3 1.1 1 1.9 2 2.3C10.7 7.4 11 4.9 12 3Z"/></svg>12-day streak</span>
-          </div>
-          <div class="dash-banner-main">
-            <div>
-              <span class="dash-greet js-greeting" id="greeting">Good evening</span>
-              <span class="dash-date js-date" id="todayDate">Thursday, Dec 24 · 3 habits planned</span>
-              <span class="dash-bloomtext" id="dashBloomText">2 of 3 in bloom</span>
-            </div>
-            <svg class="dash-flowers" viewBox="0 0 150 74" aria-hidden="true">
-              <path d="M0 66 Q40 54 78 64 T150 62 V74 H0 Z" fill="#00000026"/>
-              <g class="dash-flower on" data-flower="0"><path class="stem" d="M28 68 C28 52 26 40 28 26"/><ellipse class="leaf" cx="21" cy="54" rx="7" ry="3.4" transform="rotate(-28 21 54)"/><circle class="bud" cx="28" cy="18" r="7"/></g>
-              <g class="dash-flower on" data-flower="1"><path class="stem" d="M75 68 C75 48 73 34 75 20"/><ellipse class="leaf" cx="83" cy="50" rx="7" ry="3.4" transform="rotate(24 83 50)"/><circle class="bud" cx="75" cy="11" r="8"/></g>
-              <g class="dash-flower" data-flower="2"><path class="stem" d="M122 68 C122 54 120 44 122 32"/><ellipse class="leaf" cx="115" cy="56" rx="7" ry="3.4" transform="rotate(-24 115 56)"/><circle class="bud" cx="122" cy="24" r="6"/></g>
-            </svg>
-          </div>
-        </div>
-        <div class="dash-week" id="dashWeek" aria-hidden="true">
-          <div><span class="dow">Mon</span><span class="dnum">–</span></div><div><span class="dow">Tue</span><span class="dnum">–</span></div><div><span class="dow">Wed</span><span class="dnum">–</span></div><div><span class="dow">Thu</span><span class="dnum">–</span></div><div><span class="dow">Fri</span><span class="dnum">–</span></div><div><span class="dow">Sat</span><span class="dnum">–</span></div><div><span class="dow">Sun</span><span class="dnum">–</span></div>
-        </div>
-        <div class="dash-grid">
-          <div class="dash-col">
-            <div class="dash-card">
-              <div class="dash-card-head"><span class="dash-card-title">Today</span><span class="dash-card-sub js-count" id="dashHabitCount">2 of 3 done</span></div>
-              <div class="dash-today">
-                <div class="dash-ring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26"/><circle id="todayArc" class="val js-today-arc" cx="32" cy="32" r="26" pathLength="100" stroke-dasharray="100" stroke-dashoffset="33.34"/></svg><span class="pct js-pct" id="todayPct">67%</span></div>
-                <div class="dash-today-copy">
-                  <span class="dash-count js-count" id="todayCount">2 of 3 done</span>
-                  <span class="dash-sub js-sub" id="todaySub">One check-in to go</span>
-                  <div class="dash-break">
-                    <div class="done" data-break><span class="dot" aria-hidden="true"></span><span>Morning walk</span></div>
-                    <div class="done" data-break><span class="dot" aria-hidden="true"></span><span>Deep work</span></div>
-                    <div data-break><span class="dot" aria-hidden="true"></span><span>Read</span></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="dash-card">
-              <div class="dash-card-head"><span class="dash-card-title">Today's habits</span><span class="dash-card-sub">Tap to check in</span></div>
-              <div class="dash-habits">
-                <div class="dash-habit tint-walk done" data-habit="0">
-                  <div class="dash-habit-top"><span class="dash-habit-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4l2.5 2L14 9l3 2-1 4-2.5-2L12 21l-2-4 2-3-2-2z"/><circle cx="13.5" cy="3" r="1.6"/></svg></span><button class="dash-check" data-habit-toggle="0" aria-pressed="true" aria-label="Toggle Morning walk"></button></div>
-                  <span class="dash-habit-name">Morning walk</span>
-                  <span class="dash-habit-meta">20 min · after wake-up</span>
-                  <span class="dash-habit-time">7:00</span>
-                </div>
-                <div class="dash-habit tint-work done" data-habit="1">
-                  <div class="dash-habit-top"><span class="dash-habit-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 3-3v0a3 3 0 0 1 3 3v2M3 13h18"/></svg></span><button class="dash-check" data-habit-toggle="1" aria-pressed="true" aria-label="Toggle Deep work"></button></div>
-                  <span class="dash-habit-name">Deep work</span>
-                  <span class="dash-habit-meta">45 min · focus session</span>
-                  <span class="dash-habit-time">9:30</span>
-                </div>
-                <div class="dash-habit tint-read" data-habit="2">
-                  <div class="dash-habit-top"><span class="dash-habit-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg></span><button class="dash-check" data-habit-toggle="2" aria-pressed="false" aria-label="Toggle Read"></button></div>
-                  <span class="dash-habit-name">Read</span>
-                  <span class="dash-habit-meta">10 pages · before bed</span>
-                  <span class="dash-habit-time">21:00</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="dash-col">
-            <div class="dash-card">
-              <div class="dash-card-head"><span class="dash-card-title">Focus</span><span class="dash-card-sub js-focus-label" id="focusLabel">Deep work</span></div>
-              <div class="dur-chips" role="group" aria-label="Session length">
-                <button data-min="15" aria-pressed="false">15m</button>
-                <button data-min="25" aria-pressed="true">25m</button>
-                <button data-min="45" aria-pressed="false">45m</button>
-              </div>
-              <div class="focus-arc-wrap">
-                <svg class="focus-arc" viewBox="0 0 220 124" aria-hidden="true"><path class="track" d="M25 112 A85 85 0 0 1 195 112"/><path class="val js-focus-arc" id="focusArc" pathLength="100" d="M25 112 A85 85 0 0 1 195 112"/><circle class="dot" id="focusDot" cx="195" cy="112" r="7"/></svg>
-                <div class="focus-time2"><span class="time js-focus-time" id="focusTime">25:00</span><span class="left">left in session</span></div>
-              </div>
-              <div class="session-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></div>
-              <div class="focus-controls">
-                <button class="focus-reset js-focus-reset" id="focusReset" aria-label="Reset timer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4M3 4v5h5"/></svg></button>
-                <button class="focus-play js-focus-play" id="focusPlay" aria-label="Start focus timer"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14m8-14v14" hidden/><path class="play" d="M7 4v16l12-8Z"/></svg></button>
-              </div>
-            </div>
-            <div class="dash-card">
-              <div class="dash-card-head"><span class="dash-card-title">Progress</span><span class="dash-card-sub">Last 5 weeks</span></div>
-              <div class="dash-stats">
-                <div class="dash-stat">
-                  <span class="big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s5 4.6 5 9.4c0 3-2.2 5.6-5 5.6s-5-2.6-5-5.6c0-2 1-3.9 2-5.1.3 1.1 1 1.9 2-2.3C10.7 7.4 11 4.9 12 3Z"/></svg>12-day</span>
-                  <small>current streak</small>
-                </div>
-                <div class="dash-stat">
-                  <div class="dash-donut"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5"/><circle class="val" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="100" stroke-dashoffset="22"/></svg><span class="pct">78%</span></div>
-                  <small>weekly completion</small>
-                </div>
-              </div>
-              <div class="heatmap" id="heatmap" aria-hidden="true"></div>
-              <div class="heatmap-legend"><span>Less</span><span>Consistency</span><span>More</span></div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="mob" aria-label="Executing mobile app preview">
-        <div class="mob-screen">
-          <div class="mob-status"><span>9:41</span><span class="picons"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-5M10 20v-9M15 20v-13"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a10 10 0 0 1 14 0M8.5 15.5a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="8" width="17" height="8" rx="2.5"/><rect x="4" y="10" width="10" height="4" rx="1" fill="currentColor" stroke="none"/></svg></span></div>
-          <div class="mob-appbar">
-            <span class="mob-brand"><span class="mob-avatar" aria-hidden="true">E</span><span>Executing</span></span>
-            <span class="mob-streak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s5 4.6 5 9.4c0 3-2.2 5.6-5 5.6s-5-2.6-5-5.6c0-2 1-3.9 2-5.1.3 1.1 1 1.9 2-2.3C10.7 7.4 11 4.9 12 3Z"/></svg>12</span>
-          </div>
-          <span class="mob-greet js-greeting">Good evening</span>
-          <span class="mob-date js-date">Thursday, Dec 24 · 3 habits planned</span>
-          <div class="mob-today">
-            <div class="mob-ring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26"/><circle class="val js-today-arc" cx="32" cy="32" r="26" pathLength="100" stroke-dasharray="100" stroke-dashoffset="33.34"/></svg><span class="pct js-pct">67%</span></div>
-            <div><span class="mob-count js-count">2 of 3 done</span><span class="mob-sub js-sub">One check-in to go</span></div>
-          </div>
-          <div class="mob-habits">
-            <div class="mob-habit done" data-habit="0">
-              <span class="mob-habit-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4l2.5 2L14 9l3 2-1 4-2.5-2L12 21l-2-4 2-3-2-2z"/><circle cx="13.5" cy="3" r="1.6"/></svg></span>
-              <div><span class="mob-name">Morning walk</span><span class="mob-meta">20 min · after wake-up</span></div>
-              <span class="mob-time">7:00</span>
-              <button class="dash-check" data-habit-toggle="0" aria-pressed="true" aria-label="Toggle Morning walk"></button>
-            </div>
-            <div class="mob-habit done" data-habit="1">
-              <span class="mob-habit-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 3-3v0a3 3 0 0 1 3 3v2M3 13h18"/></svg></span>
-              <div><span class="mob-name">Deep work</span><span class="mob-meta">45 min · focus session</span></div>
-              <span class="mob-time">9:30</span>
-              <button class="dash-check" data-habit-toggle="1" aria-pressed="true" aria-label="Toggle Deep work"></button>
-            </div>
-            <div class="mob-habit" data-habit="2">
-              <span class="mob-habit-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg></span>
-              <div><span class="mob-name">Read</span><span class="mob-meta">10 pages · before bed</span></div>
-              <span class="mob-time">21:00</span>
-              <button class="dash-check" data-habit-toggle="2" aria-pressed="false" aria-label="Toggle Read"></button>
-            </div>
-          </div>
-          <div class="mob-card">
-            <div class="mob-card-head"><span class="mob-card-title">Focus</span><span class="mob-card-sub js-focus-label">Deep work</span></div>
-            <div class="dur-chips mob-chips" role="group" aria-label="Session length">
-              <button data-min="15" aria-pressed="false">15m</button>
-              <button data-min="25" aria-pressed="true">25m</button>
-              <button data-min="45" aria-pressed="false">45m</button>
-            </div>
-            <div class="mob-focus-row">
-              <span class="mob-focus-time js-focus-time">25:00</span>
-              <span class="mob-bar" aria-hidden="true"><i class="js-focus-bar-fill"></i></span>
-              <button class="focus-reset js-focus-reset" aria-label="Reset timer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4M3 4v5h5"/></svg></button>
-              <button class="focus-play js-focus-play" aria-label="Start focus timer"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14m8-14v14" hidden/><path class="play" d="M7 4v16l12-8Z"/></svg></button>
-            </div>
-          </div>
-          <div class="mob-stats">
-            <div class="mob-stat"><span class="big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s5 4.6 5 9.4c0 3-2.2 5.6-5 5.6s-5-2.6-5-5.6c0-2 1-3.9 2-5.1.3 1.1 1 1.9 2-2.3C10.7 7.4 11 4.9 12 3Z"/></svg>12-day</span><small>current streak</small></div>
-            <div class="mob-stat"><span class="big">78%</span><small>weekly completion</small></div>
-          </div>
-        </div>
-      </div>
+      <div class="webapp"><div class="xa-top"><span class="xa-logo"><span class="xa-logomark" aria-hidden="true">E<i>/</i></span><span>E<span class="xa-wordx">X</span>ECUTING</span></span><span class="xa-gem" aria-hidden="true"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20 7v10l-8 4.5L4 17V7l8-4.5Z"/><path d="M12 7.5 16 12l-4 7-4-7 4-4.5Z"/></svg></span><span class="xa-topicons"><span class="xa-iconbtn"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14a8 8 0 1 1-10-10 6.5 6.5 0 0 0 10 10Z"/></svg></span><span class="xa-iconbtn"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.7 3H4.3L6 16Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg><span class="redd"></span></span><span class="xa-iconbtn"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.4-3.8 4.3-5.5 7.5-5.5s6.1 1.7 7.5 5.5"/></svg></span></span></div><div class="xa-card xa-week" data-weekstrip><div class="xa-day"><span class="xa-dow">Mon</span><span class="xa-dnum">21</span><span class="xa-wcir"></span></div><div class="xa-day"><span class="xa-dow">Mon</span><span class="xa-dnum">21</span><span class="xa-wcir"></span></div><div class="xa-day"><span class="xa-dow">Mon</span><span class="xa-dnum">21</span><span class="xa-wcir"></span></div><div class="xa-day"><span class="xa-dow">Mon</span><span class="xa-dnum">21</span><span class="xa-wcir"></span></div><div class="xa-day"><span class="xa-dow">Mon</span><span class="xa-dnum">21</span><span class="xa-wcir"></span></div><div class="xa-day"><span class="xa-dow">Mon</span><span class="xa-dnum">21</span><span class="xa-wcir"></span></div><div class="xa-day"><span class="xa-dow">Mon</span><span class="xa-dnum">21</span><span class="xa-wcir"></span></div></div><div class="xa-g-ring"><div class="xa-card xa-ringcard"><div class="xa-ringbig"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="xa-ringtrk" cx="60" cy="60" r="52"/><circle class="xa-ringval js-ringval" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="100" stroke-dashoffset="50"/></svg><div class="xa-ringc"><span class="pct js-pct">50%</span><small>Complete</small></div></div></div><div class="xa-ministack"><div class="xa-minis"><div class="xa-card xa-mini"><span class="xa-miniic" style="background:#ffedd5;color:#ea580c"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><path d="M12 3s5 4.6 5 9.3c0 2.9-2.2 5.2-5 5.2s-5-2.3-5-5.2c0-1.9 1-3.7 2-4.9.3 1 1 1.8 1.9 2C10.6 7.3 11 5 12 3Z"/></svg></span><span><span class="xa-minibig">1 days</span><span class="xa-minism">Current</span></span></div><div class="xa-card xa-mini"><span class="xa-miniic" style="background:#e0f2fe;color:#0284c7"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><path d="M13 2 4.5 13.5H11L9.8 22 19 10h-6.5L13 2Z"/></svg></span><span><span class="xa-minibig">—</span><span class="xa-minism">Energy</span></span></div></div><div class="xa-card xa-trendcard"><div class="xa-cardhead"><span class="xa-cardtitle">Weekly Trend</span><span class="xa-cardsub">—</span></div><svg class="xa-spark" viewBox="0 0 320 72" preserveAspectRatio="none" aria-hidden="true"><path class="line" d="M4 52 C60 52 90 54 140 48 C190 42 210 14 260 20 C285 23 300 30 316 34"/><circle cx="316" cy="34" r="5"/></svg></div></div></div><div class="xa-card xa-nextup"><span class="xa-playtile"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4"/></svg></span><div style="min-width:0;flex:1"><span class="xa-eyebrow">Next up · Top 3 · Target</span><span class="xa-nextname">Morning Breath &amp; Stillness</span></div><button type="button" class="xa-btnp" data-quick-min="10" data-quick-target="Morning Breath &amp; Stillness">Focus 10m</button><span class="xa-xbtn" aria-hidden="true"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></span></div><div class="xa-actions"><span class="xa-chipbtn primary"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Quick Capture</span><span class="xa-chipbtn"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 13 6 5h12l2.5 8v6h-17v-6Z"/><path d="M3.5 13H9l1.2 2.2h3.6L15 13h5.5"/></svg>Inbox</span><span class="xa-chipbtn"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Timetable</span></div><div class="xa-g-mid"><div><div class="xa-secthead"><span class="xa-secttitle">Today</span><span class="xa-sectmeta js-count">2 of 4 completed</span><span class="xa-newbtn">+ New</span></div><div class="xa-card xa-habitcard"><div class="xa-habits" data-habit-list><div class="xa-habit" data-habit="0"><span class="xa-htile" style="background:#dcf2e3" aria-hidden="true">🌸</span><div><span class="xa-hname">Morning Breath & Stillness</span><span class="xa-hmeta">10 min · Anytime today</span></div><button type="button" class="xa-fpill" data-quick-min="10" data-quick-target="Morning Breath &amp; Stillness" aria-label="Start 10 minute focus for Morning Breath and Stillness"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 9.5v4l2.6 2M9 2.5h6M12 2.5v4"/></svg><span>10m</span></button><button type="button" class="xa-check" data-habit-toggle="0" aria-pressed="false" aria-label="Toggle Morning Breath & Stillness"></button></div><div class="xa-habit" data-habit="1"><span class="xa-htile" style="background:#eadfff" aria-hidden="true">🌸</span><div><span class="xa-hname">Evening Gratitude & Unwind</span><span class="xa-hmeta">Mindfulness</span></div><button type="button" class="xa-check" data-habit-toggle="1" aria-pressed="false" aria-label="Toggle Evening Gratitude & Unwind"></button></div><div class="xa-habit done" data-habit="2"><span class="xa-htile" style="background:#ffeeda" aria-hidden="true">💪</span><div><span class="xa-hname">Screen-Free Outdoor Walk</span><span class="xa-hmeta">20 min · Focus session</span></div><button type="button" class="xa-check" data-habit-toggle="2" aria-pressed="true" aria-label="Toggle Screen-Free Outdoor Walk"></button></div><div class="xa-habit done" data-habit="3"><span class="xa-htile" style="background:#ffe3ee" aria-hidden="true">🌸</span><div><span class="xa-hname">Unhurried Screen-Free Meal</span><span class="xa-hmeta">Anytime today</span></div><button type="button" class="xa-check" data-habit-toggle="3" aria-pressed="true" aria-label="Toggle Unhurried Screen-Free Meal"></button></div><div class="xa-donehead" data-done-head><span>Completed (2)</span><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></div></div></div></div><div class="xa-card xa-focuscard"><div class="xa-fhead"><div><span class="xa-ftitle">Lumina Focus</span><span class="xa-fsub">Radiant clarity · Calm momentum</span></div><span class="xa-modepill js-mode-label">COUNTDOWN</span></div><div class="xa-modepills" role="group" aria-label="Timer mode"><button type="button" data-mode="stopwatch" aria-pressed="false">Stopwatch</button><button type="button" data-mode="countdown" aria-pressed="true">Countdown</button><button type="button" data-mode="pomodoro" aria-pressed="false">Pomodoro</button></div><div class="xa-fring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="trk" cx="100" cy="100" r="84"/><circle class="val js-focus-ring" cx="100" cy="100" r="84" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><div class="xa-fringc"><span class="xa-ftime js-focus-time">20:00</span><span class="xa-ftarget js-focus-target">Screen-Free Outdoor Walk</span></div></div><div class="xa-durrow" role="group" aria-label="Session length"><button type="button" data-min="15" aria-pressed="false">15m</button><button type="button" data-min="25" aria-pressed="false">25m</button><button type="button" data-min="45" aria-pressed="false">45m</button><button type="button" data-min="60" aria-pressed="false">60m</button><button type="button" data-min="90" aria-pressed="false">90m</button></div><button type="button" class="xa-startbtn js-focus-toggle" aria-label="Start focus timer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path class="js-ic-play" d="M7 4v16l12-8Z"/><path class="js-ic-pause" d="M7 4h3.4v16H7zM13.6 4H17v16h-3.4z" hidden/></svg><span class="js-start-label">Start Focus</span></button><div class="xa-subpills"><span><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>Silent</span><span><span style="color:#d97706;display:inline-flex"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3Z"/></svg></span>Setup Needed</span></div></div></div><div class="xa-g-bot"><div><div class="xa-card" style="padding:18px" data-cal><div class="xa-calhead"><span class="xa-cardtitle js-cal-title">December 2026</span><span class="xa-calnav"><span class="xa-iconbtn"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span><span class="xa-iconbtn"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6"/></svg></span><span class="xa-iconbtn" style="color:var(--xap)"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></span></div><div class="xa-caldows"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div><div class="xa-calweek" data-calweek><div class="xa-calday"><span class="dnum">21</span><span class="cdot"></span></div><div class="xa-calday"><span class="dnum">21</span><span class="cdot"></span></div><div class="xa-calday"><span class="dnum">21</span><span class="cdot"></span></div><div class="xa-calday"><span class="dnum">21</span><span class="cdot"></span></div><div class="xa-calday"><span class="dnum">21</span><span class="cdot"></span></div><div class="xa-calday"><span class="dnum">21</span><span class="cdot"></span></div><div class="xa-calday"><span class="dnum">21</span><span class="cdot"></span></div></div></div><div class="xa-card xa-journal"><div><span class="xa-jtitle">Journal (1)</span><span class="xa-jmeta"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>1 journal entry · Tap Open to read</span></div><span class="xa-openlink">Open →</span></div><div class="xa-card xa-champ"><span class="xa-champbadge"><span><span class="n">7</span><span class="t">DAYS</span></span></span><span><span class="xa-cardtitle" style="display:block">Consistency Champion</span><span class="xa-cardsub" style="display:block;margin-top:2px">Reach a 7-day streak (1/7 days so far).</span></span><span class="xa-champfrac">1/7</span></div></div><div style="display:grid;gap:16px"><div class="xa-card xa-trendcard"><div class="xa-cardhead"><span class="xa-cardtitle">Completion Trend</span><span class="xa-collect">Collecting data</span></div><div class="xa-trendlabels" data-trendlabels><span>Mon</span><span>Mon</span><span>Mon</span><span>Mon</span><span>Mon</span><span>Mon</span><span>Mon</span></div><svg class="xa-spark" viewBox="0 0 320 84" aria-hidden="true"><path d="M8 68 H200 C232 68 244 38 268 24 L306 16 L306 68 Z" fill="rgba(124,58,237,.10)"/><path class="line" d="M8 68 H200 C232 68 244 38 268 24 L306 16"/><circle cx="306" cy="16" r="5"/></svg></div><div class="xa-card" style="padding:18px"><span class="xa-cardtitle">Habit Breakdown</span><div class="xa-breakrow"><span class="xa-breakname">Morning Breath & Stillness</span><span class="xa-breakbar"></span><span class="xa-breakval">—</span></div><div class="xa-breakrow"><span class="xa-breakname">Evening Gratitude & Unwind</span><span class="xa-breakbar"></span><span class="xa-breakval">—</span></div><div class="xa-breakrow"><span class="xa-breakname">Screen-Free Outdoor Walk</span><span class="xa-breakbar"></span><span class="xa-breakval">—</span></div><div class="xa-breakrow"><span class="xa-breakname">Unhurried Screen-Free Meal</span><span class="xa-breakbar"></span><span class="xa-breakval">—</span></div></div></div></div></div>
+      <div class="mobapp" aria-label="Executing mobile app preview"><div class="mobapp-screen"><div class="mobapp-body"><section class="xa-panel xa-active" data-panel="today"><div class="xa-top"><span class="xa-logo"><span class="xa-logomark" aria-hidden="true">E<i>/</i></span><span>E<span class="xa-wordx">X</span>ECUTING</span></span><span class="xa-gem" aria-hidden="true"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20 7v10l-8 4.5L4 17V7l8-4.5Z"/><path d="M12 7.5 16 12l-4 7-4-7 4-4.5Z"/></svg></span><span class="xa-topicons"><span class="xa-iconbtn"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14a8 8 0 1 1-10-10 6.5 6.5 0 0 0 10 10Z"/></svg></span><span class="xa-iconbtn"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.7 3H4.3L6 16Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg><span class="redd"></span></span><span class="xa-iconbtn"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.4-3.8 4.3-5.5 7.5-5.5s6.1 1.7 7.5 5.5"/></svg></span></span></div><div class="xa-card xa-week" data-weekstrip><div class="xa-day"><span class="xa-dow">Mon</span><span class="xa-dnum">21</span><span class="xa-wcir"></span></div><div class="xa-day"><span class="xa-dow">Mon</span><span class="xa-dnum">21</span><span class="xa-wcir"></span></div><div class="xa-day"><span class="xa-dow">Mon</span><span class="xa-dnum">21</span><span class="xa-wcir"></span></div><div class="xa-day"><span class="xa-dow">Mon</span><span class="xa-dnum">21</span><span class="xa-wcir"></span></div><div class="xa-day"><span class="xa-dow">Mon</span><span class="xa-dnum">21</span><span class="xa-wcir"></span></div><div class="xa-day"><span class="xa-dow">Mon</span><span class="xa-dnum">21</span><span class="xa-wcir"></span></div><div class="xa-day"><span class="xa-dow">Mon</span><span class="xa-dnum">21</span><span class="xa-wcir"></span></div></div><div style="display:grid;grid-template-columns:150px 1fr;gap:12px;margin-top:14px;align-items:stretch"><div class="xa-card xa-ringcard" style="padding:14px 6px"><div class="xa-ringbig"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="xa-ringtrk" cx="60" cy="60" r="52"/><circle class="xa-ringval js-ringval" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="100" stroke-dashoffset="50"/></svg><div class="xa-ringc"><span class="pct js-pct">50%</span><small>Complete</small></div></div></div><div style="display:grid;gap:12px"><div class="xa-card xa-mini"><span class="xa-miniic" style="background:#ffedd5;color:#ea580c"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><path d="M12 3s5 4.6 5 9.3c0 2.9-2.2 5.2-5 5.2s-5-2.3-5-5.2c0-1.9 1-3.7 2-4.9.3 1 1 1.8 1.9 2C10.6 7.3 11 5 12 3Z"/></svg></span><span><span class="xa-minibig">1 days</span><span class="xa-minism">Current</span></span></div><div class="xa-card xa-trendcard" style="padding:12px 14px"><div class="xa-cardhead"><span class="xa-cardtitle" style="font-size:.9rem">Weekly Trend</span><span class="xa-cardsub">—</span></div><svg class="xa-spark" viewBox="0 0 320 72" preserveAspectRatio="none" aria-hidden="true"><path class="line" d="M4 52 C60 52 90 54 140 48 C190 42 210 14 260 20 C285 23 300 30 316 34"/><circle cx="316" cy="34" r="5"/></svg></div></div></div><div class="xa-card xa-nextup"><span class="xa-playtile"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4"/></svg></span><div style="min-width:0;flex:1"><span class="xa-eyebrow">Next up · Top 3 · Target</span><span class="xa-nextname">Morning Breath &amp; Stillness</span></div><button type="button" class="xa-btnp" data-quick-min="10" data-quick-target="Morning Breath &amp; Stillness">Focus 10m</button><span class="xa-xbtn" aria-hidden="true"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></span></div><div class="xa-actions"><span class="xa-chipbtn primary"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Quick Capture</span><span class="xa-chipbtn"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 13 6 5h12l2.5 8v6h-17v-6Z"/><path d="M3.5 13H9l1.2 2.2h3.6L15 13h5.5"/></svg>Inbox</span><span class="xa-chipbtn"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Timetable</span></div><div class="xa-secthead"><span class="xa-secttitle" style="font-size:1.25rem">Today</span><span class="xa-sectmeta js-count">2 of 4 completed</span><span class="xa-newbtn">+ New</span></div><div class="xa-card xa-habitcard"><div class="xa-habits" data-habit-list><div class="xa-habit" data-habit="0"><span class="xa-htile" style="background:#dcf2e3" aria-hidden="true">🌸</span><div><span class="xa-hname">Morning Breath & Stillness</span><span class="xa-hmeta">10 min · Anytime today</span></div><button type="button" class="xa-fpill" data-quick-min="10" data-quick-target="Morning Breath &amp; Stillness" aria-label="Start 10 minute focus for Morning Breath and Stillness"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 9.5v4l2.6 2M9 2.5h6M12 2.5v4"/></svg><span>10m</span></button><button type="button" class="xa-check" data-habit-toggle="0" aria-pressed="false" aria-label="Toggle Morning Breath & Stillness"></button></div><div class="xa-habit" data-habit="1"><span class="xa-htile" style="background:#eadfff" aria-hidden="true">🌸</span><div><span class="xa-hname">Evening Gratitude & Unwind</span><span class="xa-hmeta">Mindfulness</span></div><button type="button" class="xa-check" data-habit-toggle="1" aria-pressed="false" aria-label="Toggle Evening Gratitude & Unwind"></button></div><div class="xa-habit done" data-habit="2"><span class="xa-htile" style="background:#ffeeda" aria-hidden="true">💪</span><div><span class="xa-hname">Screen-Free Outdoor Walk</span><span class="xa-hmeta">20 min · Focus session</span></div><button type="button" class="xa-check" data-habit-toggle="2" aria-pressed="true" aria-label="Toggle Screen-Free Outdoor Walk"></button></div><div class="xa-habit done" data-habit="3"><span class="xa-htile" style="background:#ffe3ee" aria-hidden="true">🌸</span><div><span class="xa-hname">Unhurried Screen-Free Meal</span><span class="xa-hmeta">Anytime today</span></div><button type="button" class="xa-check" data-habit-toggle="3" aria-pressed="true" aria-label="Toggle Unhurried Screen-Free Meal"></button></div><div class="xa-donehead" data-done-head><span>Completed (2)</span><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></div></div></div></section><section class="xa-panel" data-panel="tasks"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><span class="xa-title">Tasks</span><span class="xa-subtitle" style="display:block">Build consistency and grow your streaks over time.</span></div><span class="xa-pillbtn"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>Journal</span></div><div class="xa-seg" style="margin-top:16px"><button type="button" data-taskseg aria-pressed="true">All Tasks</button><button type="button" data-taskseg aria-pressed="false">Timeline</button></div><div style="margin-top:16px"><div class="xa-card" style="padding:18px" data-cal><div class="xa-calhead"><span class="xa-cardtitle js-cal-title">December 2026</span><span class="xa-calnav"><span class="xa-iconbtn"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span><span class="xa-iconbtn"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6"/></svg></span><span class="xa-iconbtn" style="color:var(--xap)"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></span></div><div class="xa-caldows"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div><div class="xa-calweek" data-calweek><div class="xa-calday"><span class="dnum">21</span><span class="cdot"></span></div><div class="xa-calday"><span class="dnum">21</span><span class="cdot"></span></div><div class="xa-calday"><span class="dnum">21</span><span class="cdot"></span></div><div class="xa-calday"><span class="dnum">21</span><span class="cdot"></span></div><div class="xa-calday"><span class="dnum">21</span><span class="cdot"></span></div><div class="xa-calday"><span class="dnum">21</span><span class="cdot"></span></div><div class="xa-calday"><span class="dnum">21</span><span class="cdot"></span></div></div></div></div><div class="xa-card xa-journal"><div><span class="xa-jtitle">Journal (1)</span><span class="xa-jmeta"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>1 journal entry · Tap Open to read</span></div><span class="xa-openlink">Open →</span></div><div class="xa-secthead"><span><span class="xa-secttitle" style="font-size:1.15rem;display:block" data-todaydate>Today · 24 Dec</span><span class="xa-cardsub">4 scheduled</span></span><span style="display:flex;gap:8px;align-items:center"><span class="xa-iconbtn" style="width:36px;height:36px"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9 19 19M19 5l-2.1 2.1M7.1 16.9 5 19"/></svg></span><span class="xa-pillbtn"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add Habit</span></span></div><div class="xa-card xa-habitcard"><div class="xa-habits" data-habit-list><div class="xa-habit" data-habit="0"><span class="xa-htile" style="background:#dcf2e3" aria-hidden="true">🌸</span><div><span class="xa-hname">Morning Breath & Stillness</span><span class="xa-hmeta">10 min · Anytime today</span></div><button type="button" class="xa-check" data-habit-toggle="0" aria-pressed="false" aria-label="Toggle Morning Breath & Stillness"></button></div><div class="xa-habit" data-habit="1"><span class="xa-htile" style="background:#eadfff" aria-hidden="true">🌸</span><div><span class="xa-hname">Evening Gratitude & Unwind</span><span class="xa-hmeta">Mindfulness</span></div><button type="button" class="xa-check" data-habit-toggle="1" aria-pressed="false" aria-label="Toggle Evening Gratitude & Unwind"></button></div><div class="xa-habit done" data-habit="2"><span class="xa-htile" style="background:#ffeeda" aria-hidden="true">💪</span><div><span class="xa-hname">Screen-Free Outdoor Walk</span><span class="xa-hmeta">20 min · Focus session</span></div><button type="button" class="xa-check" data-habit-toggle="2" aria-pressed="true" aria-label="Toggle Screen-Free Outdoor Walk"></button></div><div class="xa-habit done" data-habit="3"><span class="xa-htile" style="background:#ffe3ee" aria-hidden="true">🌸</span><div><span class="xa-hname">Unhurried Screen-Free Meal</span><span class="xa-hmeta">Anytime today</span></div><button type="button" class="xa-check" data-habit-toggle="3" aria-pressed="true" aria-label="Toggle Unhurried Screen-Free Meal"></button></div><div class="xa-donehead" data-done-head><span>Completed (2)</span><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></div></div></div><div class="xa-statgrid"><div class="xa-card xa-stat4"><span class="xa-miniic" style="background:#ffedd5;color:#ea580c"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><path d="M12 3s5 4.6 5 9.3c0 2.9-2.2 5.2-5 5.2s-5-2.3-5-5.2c0-1.9 1-3.7 2-4.9.3 1 1 1.8 1.9 2C10.6 7.3 11 5 12 3Z"/></svg></span><span class="big">1 days</span><small>Current Streak</small></div><div class="xa-card xa-stat4"><span class="xa-miniic" style="background:#e0f2fe;color:#0284c7"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 5H5.2A2.8 2.8 0 0 0 8 9.2M16 5h2.8A2.8 2.8 0 0 1 16 9.2M12 13v3M8.5 20h7M12 16v4"/></svg></span><span class="big">1 days</span><small>Best Streak</small></div><div class="xa-card xa-stat4"><span class="xa-miniic" style="background:#ede9fe;color:#7c3aed"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4"/></svg></span><span class="big"><span class="js-pct">50%</span></span><small>Completion Rate</small></div><div class="xa-card xa-stat4"><span class="xa-miniic" style="background:#e0e7ff;color:#4f46e5"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="big">1 days</span><small>Total Days Active</small></div></div><div class="xa-card xa-champ"><span class="xa-champbadge"><span><span class="n">7</span><span class="t">DAYS</span></span></span><span><span class="xa-cardtitle" style="display:block">Consistency Champion</span><span class="xa-cardsub" style="display:block;margin-top:2px">Reach a 7-day streak (1/7 days so far).</span></span><span class="xa-champfrac">1/7</span></div></section><section class="xa-panel" data-panel="insights"><span class="xa-title">Insights</span><span class="xa-subtitle" style="display:block">Discover your patterns, track your progress, and fuel your growth.</span><div style="display:flex;gap:10px;margin-top:16px;align-items:center"><div class="xa-seg" style="flex:1"><button type="button" data-insightseg="Weekly" aria-pressed="true">Weekly</button><button type="button" data-insightseg="Monthly" aria-pressed="false">Monthly</button></div><span class="xa-iconbtn"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span></div><div style="display:grid;grid-template-columns:150px 1fr;gap:12px;margin-top:14px"><div class="xa-card xa-ringcard" style="padding:18px 8px"><div class="xa-ringbig" style="width:118px;height:118px"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="xa-ringtrk" cx="60" cy="60" r="52"/></svg><div class="xa-ringc"><span class="pct">—</span><small>No tasks yet</small></div></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="xa-card xa-mini"><span class="xa-miniic" style="background:#ffedd5;color:#ea580c"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><path d="M12 3s5 4.6 5 9.3c0 2.9-2.2 5.2-5 5.2s-5-2.3-5-5.2c0-1.9 1-3.7 2-4.9.3 1 1 1.8 1.9 2C10.6 7.3 11 5 12 3Z"/></svg></span><span><span class="xa-minibig">1 days</span><span class="xa-minism">Current</span></span></div><div class="xa-card xa-mini"><span class="xa-miniic" style="background:#e0f2fe;color:#0284c7"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 5H5.2A2.8 2.8 0 0 0 8 9.2M16 5h2.8A2.8 2.8 0 0 1 16 9.2M12 13v3M8.5 20h7M12 16v4"/></svg></span><span><span class="xa-minibig">1 days</span><span class="xa-minism">Best</span></span></div><div class="xa-card xa-mini"><span class="xa-miniic" style="background:#ede9fe;color:#7c3aed"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span><span class="xa-minibig js-total">2</span><span class="xa-minism">Total</span></span></div><div class="xa-card xa-mini"><span class="xa-miniic" style="background:#dcfce7;color:#16a34a"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C5 11 11 5 20 4c0 9-6 15-14 15"/><path d="M5 19c3-6 7-9.5 11.5-11.5"/></svg></span><span><span class="xa-minibig">—</span><span class="xa-minism">Energy</span></span></div></div></div><div style="margin-top:14px"><div class="xa-card xa-trendcard"><div class="xa-cardhead"><span class="xa-cardtitle">Completion Trend</span><span class="xa-collect">Collecting data</span></div><div class="xa-trendlabels" data-trendlabels><span>Mon</span><span>Mon</span><span>Mon</span><span>Mon</span><span>Mon</span><span>Mon</span><span>Mon</span></div><svg class="xa-spark" viewBox="0 0 320 84" aria-hidden="true"><path d="M8 68 H200 C232 68 244 38 268 24 L306 16 L306 68 Z" fill="rgba(124,58,237,.10)"/><path class="line" d="M8 68 H200 C232 68 244 38 268 24 L306 16"/><circle cx="306" cy="16" r="5"/></svg></div></div><div style="margin-top:14px"><div class="xa-card" style="padding:18px"><span class="xa-cardtitle">Habit Breakdown</span><div class="xa-breakrow"><span class="xa-breakname">Morning Breath & Stillness</span><span class="xa-breakbar"></span><span class="xa-breakval">—</span></div><div class="xa-breakrow"><span class="xa-breakname">Evening Gratitude & Unwind</span><span class="xa-breakbar"></span><span class="xa-breakval">—</span></div><div class="xa-breakrow"><span class="xa-breakname">Screen-Free Outdoor Walk</span><span class="xa-breakbar"></span><span class="xa-breakval">—</span></div><div class="xa-breakrow"><span class="xa-breakname">Unhurried Screen-Free Meal</span><span class="xa-breakbar"></span><span class="xa-breakval">—</span></div></div></div><div class="xa-card" style="padding:18px;margin-top:14px"><div class="xa-cardhead"><span><span class="xa-eyebrow">VS Past You</span><span class="xa-cardtitle" style="display:block;margin-top:4px">Personal Trajectory</span></span><span class="xa-collect" style="color:var(--xap)">Flex Card</span></div><p style="color:var(--xamut);font-size:.85rem;margin:10px 0 0;line-height:1.5">Need at least 3 scheduled days in the previous window to compare fairly.</p></div></section><section class="xa-panel" data-panel="focus"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><span class="xa-title" style="font-size:1.45rem">Lumina Focus</span><span class="xa-subtitle" style="display:block">Radiant clarity · Calm momentum</span></div><span style="display:flex;gap:8px"><span class="xa-iconbtn"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 9.5v4l2.6 2M9 2.5h6M12 2.5v4"/></svg></span><span class="xa-iconbtn"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3Z"/></svg></span></span></div><div class="xa-toptabs" role="group" aria-label="Focus sections"><button type="button" data-screenbtn="focus" aria-pressed="true">Focus</button><button type="button" data-screenbtn="insights" aria-pressed="false">Insights</button><button type="button" data-screenbtn="profile" aria-pressed="false">Profiles</button><button type="button" data-screenbtn="tasks" aria-pressed="false">Schedule</button></div><div class="xa-modepills" role="group" aria-label="Timer mode"><button type="button" data-mode="stopwatch" aria-pressed="false">Stopwatch</button><button type="button" data-mode="countdown" aria-pressed="true">Countdown</button><button type="button" data-mode="pomodoro" aria-pressed="false">Pomodoro</button></div><div class="xa-card xa-focuscard" style="margin-top:16px"><span class="xa-modepill js-mode-label">COUNTDOWN</span><div class="xa-fring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="trk" cx="100" cy="100" r="84"/><circle class="val js-focus-ring" cx="100" cy="100" r="84" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><div class="xa-fringc"><span class="xa-ftime js-focus-time">20:00</span><span class="xa-ftarget js-focus-target">Screen-Free Outdoor Walk</span></div></div><div class="xa-durrow" role="group" aria-label="Session length"><button type="button" data-min="15" aria-pressed="false">15m</button><button type="button" data-min="25" aria-pressed="false">25m</button><button type="button" data-min="45" aria-pressed="false">45m</button><button type="button" data-min="60" aria-pressed="false">60m</button><button type="button" data-min="90" aria-pressed="false">90m</button></div><button type="button" class="xa-startbtn js-focus-toggle" aria-label="Start focus timer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path class="js-ic-play" d="M7 4v16l12-8Z"/><path class="js-ic-pause" d="M7 4h3.4v16H7zM13.6 4H17v16h-3.4z" hidden/></svg><span class="js-start-label">Start Focus</span></button><div class="xa-subpills"><span><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>Silent</span><span><span style="color:#d97706;display:inline-flex"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3Z"/></svg></span>Setup Needed</span></div></div><span class="xa-sectlabel">Link execution target</span><div class="xa-card" style="padding:16px;margin-top:10px"><span class="xa-cardtitle">Recurring Tasks</span><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="xa-btnp" style="padding:10px 16px" data-quick-min="20" data-quick-target="Screen-Free Outdoor Walk">Screen-Free Outdoor Walk</button><button type="button" class="xa-pillbtn" data-quick-min="10" data-quick-target="Morning Breath &amp; Stillness">Morning Breath &amp; Stillness</button></div></div></section><section class="xa-panel" data-panel="profile"><span class="xa-title">Profile</span><span class="xa-subtitle" style="display:block">Habits, discipline and progress.</span><div class="xa-card" style="padding:20px;margin-top:16px;display:flex;align-items:center;gap:14px"><span class="xa-logomark" style="width:54px;height:54px;font-size:1.3rem" aria-hidden="true">E<i>/</i></span><span><span class="xa-cardtitle" style="display:block">E<span class="xa-wordx">X</span>ECUTING</span><span class="xa-cardsub" style="display:block;margin-top:2px">Your day, one execution at a time.</span></span></div><div style="display:grid;gap:12px;margin-top:14px"><div class="xa-card xa-mini"><span class="xa-miniic" style="background:#ffedd5;color:#ea580c"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><path d="M12 3s5 4.6 5 9.3c0 2.9-2.2 5.2-5 5.2s-5-2.3-5-5.2c0-1.9 1-3.7 2-4.9.3 1 1 1.8 1.9 2C10.6 7.3 11 5 12 3Z"/></svg></span><span><span class="xa-minibig">1 days</span><span class="xa-minism">Current streak</span></span></div><div class="xa-card xa-mini"><span class="xa-miniic" style="background:#ede9fe;color:#7c3aed"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4"/></svg></span><span><span class="xa-minibig"><span class="js-pct">50%</span> complete</span><span class="xa-minism"><span class="js-count">2 of 4 completed</span></span></span></div><div class="xa-card xa-mini"><span class="xa-miniic" style="background:#e0f2fe;color:#0284c7"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 5H5.2A2.8 2.8 0 0 0 8 9.2M16 5h2.8A2.8 2.8 0 0 1 16 9.2M12 13v3M8.5 20h7M12 16v4"/></svg></span><span><span class="xa-minibig">1 days</span><span class="xa-minism">Best streak</span></span></div></div><div class="xa-card xa-champ"><span class="xa-champbadge"><span><span class="n">7</span><span class="t">DAYS</span></span></span><span><span class="xa-cardtitle" style="display:block">Consistency Champion</span><span class="xa-cardsub" style="display:block;margin-top:2px">Reach a 7-day streak (1/7 days so far).</span></span><span class="xa-champfrac">1/7</span></div></section></div><nav class="mobapp-nav" aria-label="Executing app"><button type="button" data-screenbtn="today" aria-pressed="true"><span class="xa-navic"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h14V9.5"/></svg></span><span>Today</span></button><button type="button" data-screenbtn="tasks" aria-pressed="false"><span class="xa-navic"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span>Tasks</span></button><button type="button" data-screenbtn="insights" aria-pressed="false"><span class="xa-navic"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20v-6M12 20V6M18 20v-9M4 20h16"/></svg></span><span>Insights</span></button><button type="button" data-screenbtn="focus" aria-pressed="false"><span class="xa-navic"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4"/></svg></span><span>Focus</span></button><button type="button" data-screenbtn="profile" aria-pressed="false"><span class="xa-navic"><svg class="xa-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.4-3.8 4.3-5.5 7.5-5.5s6.1 1.7 7.5 5.5"/></svg></span><span>Profile</span></button></nav></div></div>
+    </section>
       <p class="preview-note">Illustrative preview — habit checks and the focus timer actually work.</p>
     </section>
     <section id="account">
@@ -589,7 +472,7 @@
     requestAnimationFrame(()=>requestAnimationFrame(()=>update()));
     window.addEventListener('pageshow',()=>update());
 
-    // App preview: web dashboard + mobile phone views share one synced state.
+    // App preview: real-app light theme. Web + mobile share habit + focus state; mobile screens switch via bottom nav.
     const preview=document.querySelector('.app-preview');
     if(preview){
       const viewBtns=[...preview.querySelectorAll('[data-view-btn]')];
@@ -605,98 +488,134 @@
       const onNarrow=()=>{ if(!viewTouched) setView(narrow.matches?'mobile':'web',false); };
       if(narrow.addEventListener) narrow.addEventListener('change',onNarrow);
       else if(narrow.addListener) narrow.addListener(onNarrow);
-      const now=new Date(), hr=now.getHours();
-      const greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
-      preview.querySelectorAll('.js-greeting').forEach(el=>{ el.textContent=greet; });
-      const dateText=now.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})+' \u00b7 3 habits planned';
-      preview.querySelectorAll('.js-date').forEach(el=>{ el.textContent=dateText; });
-      const weekEl=document.getElementById('dashWeek');
-      if(weekEl){
-        const todayIdx=(now.getDay()+6)%7;
-        const monday=new Date(now); monday.setDate(now.getDate()-todayIdx);
-        [...weekEl.children].forEach((cell,i)=>{
+
+      // Week strips + calendars + trend labels (real dates, today highlighted).
+      const now=new Date(), todayIdx=(now.getDay()+6)%7;
+      const monday=new Date(now); monday.setDate(now.getDate()-todayIdx);
+      const dows=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+      preview.querySelectorAll('[data-weekstrip]').forEach(strip=>{
+        [...strip.children].forEach((cell,i)=>{
+          const d=new Date(monday); d.setDate(monday.getDate()+i);
+          const dow=cell.querySelector('.xa-dow'), num=cell.querySelector('.xa-dnum');
+          if(dow) dow.textContent=dows[i];
+          if(num) num.textContent=d.getDate();
+          cell.classList.toggle('today',i===todayIdx);
+        });
+      });
+      preview.querySelectorAll('[data-cal]').forEach(cal=>{
+        const title=cal.querySelector('.js-cal-title');
+        if(title) title.textContent=monday.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+        const week=cal.querySelector('[data-calweek]');
+        if(week) [...week.children].forEach((cell,i)=>{
           const d=new Date(monday); d.setDate(monday.getDate()+i);
           const num=cell.querySelector('.dnum'); if(num) num.textContent=d.getDate();
-          cell.classList.toggle('today', i===todayIdx);
+          cell.classList.toggle('today',i===todayIdx);
+          cell.classList.toggle('hasdot',i>=todayIdx);
         });
-      }
-      const habitState=[...preview.querySelectorAll('.dash-habit')].map(h=>h.classList.contains('done'));
-      const breaks=[...preview.querySelectorAll('[data-break]')];
-      const flowers=[...preview.querySelectorAll('[data-flower]')];
-      const dashBloomText=document.getElementById('dashBloomText');
+      });
+      preview.querySelectorAll('[data-trendlabels]').forEach(row=>{
+        [...row.children].forEach((el,i)=>{ el.textContent=dows[i]; el.classList.toggle('today',i===todayIdx); });
+      });
+      const todayText='Today · '+now.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][now.getMonth()];
+      preview.querySelectorAll('[data-todaydate]').forEach(el=>{ el.textContent=todayText; });
+
+      // Habits: one shared state for web + mobile (+ tasks screen copies).
+      const habitState=[false,false,true,true];
       function syncHabits(){
         const done=habitState.filter(Boolean).length, total=habitState.length;
         const pct=Math.round(done*100/total);
-        const countText=done+' of '+total+' done';
-        const subText=done===total?'All done for today':done===0?'Start with one small win':(total-done)+' check-in'+(total-done>1?'s':'')+' to go';
-        preview.querySelectorAll('.js-today-arc').forEach(a=>{ a.style.strokeDashoffset=100-done*100/total; });
         preview.querySelectorAll('.js-pct').forEach(el=>{ el.textContent=pct+'%'; });
-        preview.querySelectorAll('.js-count').forEach(el=>{ el.textContent=countText; });
-        preview.querySelectorAll('.js-sub').forEach(el=>{ el.textContent=subText; });
-        if(dashBloomText) dashBloomText.textContent=done+' of '+total+' in bloom';
-        preview.querySelectorAll('[data-habit]').forEach(el=>{ el.classList.toggle('done', !!habitState[+el.dataset.habit]); });
-        preview.querySelectorAll('[data-habit-toggle]').forEach(btn=>{ btn.setAttribute('aria-pressed', String(!!habitState[+btn.dataset.habitToggle])); });
-        breaks.forEach((b,i)=>{ b.classList.toggle('done', !!habitState[i]); });
-        flowers.forEach((f,i)=>{ f.classList.toggle('on', !!habitState[i]); });
+        preview.querySelectorAll('.js-ringval').forEach(a=>{ a.style.strokeDashoffset=100-pct; });
+        preview.querySelectorAll('.js-count').forEach(el=>{ el.textContent=done+' of '+total+' completed'; });
+        preview.querySelectorAll('.js-total').forEach(el=>{ el.textContent=done; });
+        preview.querySelectorAll('[data-habit]').forEach(el=>{ el.classList.toggle('done',!!habitState[+el.dataset.habit]); });
+        preview.querySelectorAll('[data-habit-toggle]').forEach(btn=>{ btn.setAttribute('aria-pressed',String(!!habitState[+btn.dataset.habitToggle])); });
+        preview.querySelectorAll('[data-done-head]').forEach(h=>{
+          const label=h.querySelector('span'); if(label) label.textContent='Completed ('+done+')';
+          h.classList.toggle('xa-hide',done===0);
+        });
+        preview.querySelectorAll('[data-habit-list]').forEach(list=>{
+          const rows=[...list.querySelectorAll(':scope > [data-habit]')];
+          const sorted=[...rows].sort((a,b)=>(habitState[+a.dataset.habit]?1:0)-(habitState[+b.dataset.habit]?1:0));
+          sorted.forEach(r=>list.appendChild(r));
+          const head=list.querySelector(':scope > [data-done-head]');
+          const firstDone=sorted.find(r=>habitState[+r.dataset.habit]);
+          if(head && firstDone) list.insertBefore(head,firstDone);
+        });
       }
       preview.querySelectorAll('[data-habit-toggle]').forEach(btn=>{
-        btn.addEventListener('click',()=>{
-          const i=+btn.dataset.habitToggle;
-          habitState[i]=!habitState[i];
-          syncHabits();
-        });
+        btn.addEventListener('click',()=>{ const i=+btn.dataset.habitToggle; habitState[i]=!habitState[i]; syncHabits(); });
       });
       syncHabits();
-      const focusArc=document.getElementById('focusArc'), focusDot=document.getElementById('focusDot');
-      let total=25*60, remaining=total, playing=false;
-      function setFocusLabel(t){ preview.querySelectorAll('.js-focus-label').forEach(el=>{ el.textContent=t; }); }
-      function paintFocus(){
-        const label=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
-        preview.querySelectorAll('.js-focus-time').forEach(el=>{ el.textContent=label; });
-        const r=remaining/total;
-        preview.querySelectorAll('.js-focus-arc').forEach(a=>{ a.style.strokeDashoffset=100-r*100; });
-        preview.querySelectorAll('.js-focus-bar-fill').forEach(a=>{ a.style.width=(r*100)+'%'; });
-        if(focusDot){
-          const theta=Math.PI*(1-r);
-          focusDot.setAttribute('cx',String(110+85*Math.cos(theta)));
-          focusDot.setAttribute('cy',String(112-85*Math.sin(theta)));
-        }
+
+      // Mobile screen switching (bottom nav + focus top tabs).
+      function setScreen(name){
+        preview.querySelectorAll('[data-panel]').forEach(pan=>pan.classList.toggle('xa-active',pan.dataset.panel===name));
+        preview.querySelectorAll('[data-screenbtn]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.screenbtn===name)));
       }
-      function syncPlayIcon(){
-        preview.querySelectorAll('.js-focus-play').forEach(btn=>{
-          btn.querySelector('.pause')?.toggleAttribute('hidden',!playing);
-          btn.querySelector('.play')?.toggleAttribute('hidden',playing);
-          btn.setAttribute('aria-label',playing?'Pause focus timer':'Start focus timer');
-        });
-      }
-      preview.querySelectorAll('.js-focus-play').forEach(btn=>btn.addEventListener('click',()=>{ playing=!playing; syncPlayIcon(); }));
-      preview.querySelectorAll('.js-focus-reset').forEach(btn=>btn.addEventListener('click',()=>{
-        remaining=total; playing=false; setFocusLabel('Deep work'); syncPlayIcon(); paintFocus();
-      }));
-      preview.querySelectorAll('[data-min]').forEach(ch=>{
-        ch.addEventListener('click',()=>{
-          total=+ch.dataset.min*60; remaining=total; playing=false;
-          setFocusLabel('Deep work'); syncPlayIcon(); paintFocus();
-          preview.querySelectorAll('[data-min]').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.min===ch.dataset.min)));
-        });
+      preview.querySelectorAll('[data-screenbtn]').forEach(b=>b.addEventListener('click',()=>setScreen(b.dataset.screenbtn)));
+
+      // Segmented controls (Insights Weekly/Monthly, Tasks All/Timeline) toggle locally.
+      [['[data-insightseg]','insightseg'],['[data-taskseg]','taskseg']].forEach(([sel,key])=>{
+        preview.querySelectorAll(sel).forEach(btn=>btn.addEventListener('click',()=>{
+          preview.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+        }));
       });
-      setInterval(()=>{
-        if(!playing || document.hidden || remaining<=0) return;
-        remaining--; paintFocus();
-        if(remaining===0){ playing=false; setFocusLabel('Session complete'); syncPlayIcon(); }
-      },1000);
-      paintFocus(); syncPlayIcon();
-      const heat=document.getElementById('heatmap');
-      if(heat){
-        const seq=[2,3,1,4,2,0,3, 4,2,3,1,2,4,3, 1,2,4,3,0,2,4, 3,4,2,1,3,2,4, 2,3,4,2,3,1,3];
-        const alphas=[0,14,32,58,88];
-        seq.forEach((v,i)=>{
-          const cell=document.createElement('i');
-          if(v) cell.style.background='color-mix(in srgb,var(--accent) '+alphas[v]+'%,transparent)';
-          if(i===seq.length-1) cell.classList.add('today');
-          heat.appendChild(cell);
+
+      // Focus timer: countdown / stopwatch / pomodoro, shared across both views.
+      const DEFAULT_TARGET='Screen-Free Outdoor Walk';
+      let mode='countdown', total=20*60, remaining=total, elapsed=0, playing=false, target=DEFAULT_TARGET;
+      function fmt(sec){ return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'); }
+      function syncPlay(){
+        preview.querySelectorAll('.js-focus-toggle').forEach(btn=>{
+          btn.setAttribute('aria-label',playing?'Pause focus timer':'Start focus timer');
+          btn.querySelector('.js-ic-play')?.toggleAttribute('hidden',playing);
+          btn.querySelector('.js-ic-pause')?.toggleAttribute('hidden',!playing);
         });
+        preview.querySelectorAll('.js-start-label').forEach(el=>{ el.textContent=playing?'Pause Focus':'Start Focus'; });
       }
+      function paintFocus(){
+        const label=mode==='stopwatch'?fmt(elapsed):fmt(Math.max(0,remaining));
+        preview.querySelectorAll('.js-focus-time').forEach(el=>{ el.textContent=label; });
+        preview.querySelectorAll('.js-focus-target').forEach(el=>{ el.textContent=target; });
+        const frac=mode==='stopwatch'?((elapsed%1800)/1800):(total?1-remaining/total:0);
+        preview.querySelectorAll('.js-focus-ring').forEach(a=>{ a.style.strokeDashoffset=100-Math.min(1,Math.max(0,frac))*100; });
+        preview.querySelectorAll('.js-mode-label').forEach(el=>{ el.textContent=mode.toUpperCase(); });
+        preview.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+      }
+      function setCountdown(minutes,newTarget){
+        mode='countdown'; total=minutes*60; remaining=total; elapsed=0; playing=false;
+        if(newTarget) target=newTarget;
+        preview.querySelectorAll('[data-min]').forEach(c=>c.setAttribute('aria-pressed',String(+c.dataset.min===minutes)));
+        syncPlay(); paintFocus();
+      }
+      preview.querySelectorAll('[data-min]').forEach(ch=>ch.addEventListener('click',()=>setCountdown(+ch.dataset.min,DEFAULT_TARGET)));
+      preview.querySelectorAll('[data-mode]').forEach(btn=>btn.addEventListener('click',()=>{
+        const m=btn.dataset.mode; mode=m; playing=false; elapsed=0; target=DEFAULT_TARGET;
+        if(m==='pomodoro'){ total=25*60; remaining=total; }
+        else if(m==='countdown'){ remaining=total; }
+        preview.querySelectorAll('[data-min]').forEach(c=>c.setAttribute('aria-pressed',String(m==='countdown' && +c.dataset.min===Math.round(total/60))));
+        syncPlay(); paintFocus();
+      }));
+      preview.querySelectorAll('.js-focus-toggle').forEach(btn=>btn.addEventListener('click',()=>{
+        if(mode!=='stopwatch' && remaining<=0) remaining=total;
+        playing=!playing; syncPlay();
+      }));
+      preview.querySelectorAll('[data-quick-min]').forEach(btn=>btn.addEventListener('click',()=>{
+        setCountdown(+btn.dataset.quickMin,btn.dataset.quickTarget||DEFAULT_TARGET);
+        playing=true; syncPlay();
+        setScreen('focus');
+      }));
+      setInterval(()=>{
+        if(!playing || document.hidden) return;
+        if(mode==='stopwatch'){ elapsed++; }
+        else{
+          if(remaining>0) remaining--;
+          if(remaining===0){ playing=false; target='Session complete'; syncPlay(); }
+        }
+        paintFocus();
+      },1000);
+      paintFocus(); syncPlay();
     }
   })();
   </script>
