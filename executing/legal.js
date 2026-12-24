@@ -33,6 +33,8 @@
       font:650 13px system-ui;background:transparent;box-shadow:none;color:var(--fg)
     }
     nav.exec-tabs a[aria-current]{color:var(--bg)}
+    @property --px {syntax:"<length>";inherits:true;initial-value:0px}
+    @property --py {syntax:"<length>";inherits:true;initial-value:0px}
     .policy-preview{grid-column:1/-1;min-width:0;max-height:58vh;overflow:auto;scrollbar-width:thin;scroll-padding:8px}
     .policy-preview[hidden],main[hidden]{display:none}
     .policy-view {
@@ -87,7 +89,7 @@
     }
     body :is(.hero figure,.features>div,.policy-view .policy-block)::after{
       background:radial-gradient(210px circle at var(--px,20%) var(--py,0%),#ffffff23,transparent 85%);
-      opacity:0;transition:opacity .45s ease-out
+      opacity:0;transition:--px .18s ease-out,--py .18s ease-out,opacity .45s ease-out
     }
     body .policy-view .policy-block{--surface:var(--panel,var(--bg));background-color:color-mix(in srgb,var(--surface) 78%,transparent)}
     body .exec-tabs{box-shadow:inset 0 1px 1px #ffffff42,0 6px 24px #0001;-webkit-backdrop-filter:blur(20px) saturate(160%)}
@@ -104,7 +106,7 @@
   `;
   document.head.append(style);
   nav.classList.add('exec-tabs');
-  if (!home && !lite() && !document.querySelector('.scene')) {
+  if (!home && !document.querySelector('.scene')) {
     const sky = document.createElement('div');
     sky.className = 'scene';
     sky.setAttribute('aria-hidden','true');
@@ -195,7 +197,7 @@
     for (const el of Array.from(article.children)) {
       if (el.matches('h2')) {
         block = document.createElement('section');
-        block.className = 'policy-block in';
+        block.className = 'policy-block';
         block.style.setProperty('--order', Math.min(n, 5));
         el.before(block);
         el.dataset.number = String(++n).padStart(2,'0');
@@ -226,6 +228,7 @@
     if (index) {
       const article = cache.get(index).article;
       reader.replaceChildren(...(brand ? [brand] : []), article);
+      reader.querySelectorAll('.policy-block').forEach(b => b.classList.add('in'));
       reader.scrollTop = 0;
     }
     if (!home) {
@@ -243,8 +246,8 @@
       const items = index ? reader.querySelectorAll('h1,.policy-block') : overview?.querySelectorAll('.hero > *, .features > div') || [];
       Array.from(items).slice(0,6).forEach((el,i) => {
         const animation = el.animate([
-          {opacity:0,translate:(direction*10)+'px 6px',scale:.985},
-          {opacity:1,translate:'0 0',scale:1}
+          {opacity:0,filter:'blur(4px)',translate:(direction*10)+'px 6px',scale:.985},
+          {opacity:1,filter:'blur(0px)',translate:'0 0',scale:1}
         ],{duration:330,delay:i*42,easing:'cubic-bezier(.2,.82,.24,1)',fill:'backwards'});
         entrances.add(animation);
         animation.onfinish = () => entrances.delete(animation);
@@ -268,7 +271,7 @@
   // Keep this selector list in sync with the reveal list in lite.css.
   try {
     const targets = Array.from(document.querySelectorAll(
-      '.topbar,.card h1,.card .intro,.links a,#projects,#about,#about + .projects,header:not(.topbar),.hero > *,.features > div,#account,article > h1,article > small,footer'
+      '.topbar,.card h1,.card .intro,.links a,#projects,#about,#about + .projects,header:not(.topbar),.hero figure,.hero .brand,.hero h1,.hero p,.hero .action,.hero .controls,figure li,.features > div,#account,article > h1,article > small,.policy-block,footer'
     )).filter(el => !el.closest('.policy-preview'));
     const perParent = new Map();
     targets.forEach(el => {

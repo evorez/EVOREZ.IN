@@ -130,9 +130,9 @@
       </figure>
     </section>
     <section class="features" aria-label="Daily tools">
-      <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M2 5l1 1 2-2M2 11l1 1 2-2M2 17l1 1 2-2"/></svg><h2>Plan</h2><p>Choose your top three tasks and schedule habits around your week.</p></div>
-      <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13a8 8 0 1 1-16 0 8 8 0 1 1 16 0M10 2h4m-2 11 3-4M18 7l2-2"/></svg><h2>Focus</h2><p>Link a countdown or Pomodoro session to the task in front of you.</p></div>
-      <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1ZM12 5v15"/></svg><h2>Reflect</h2><p>Look back at your habit history and write down what helped in your journal.</p></div>
+      <div><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="100" d="M9 6h12M9 12h12M9 18h12M2 5l1 1 2-2M2 11l1 1 2-2M2 17l1 1 2-2"/></svg><h2>Plan</h2><p>Choose your top three tasks and schedule habits around your week.</p></div>
+      <div><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="100" d="M20 13a8 8 0 1 1-16 0 8 8 0 1 1 16 0M10 2h4m-2 11 3-4M18 7l2-2"/></svg><h2>Focus</h2><p>Link a countdown or Pomodoro session to the task in front of you.</p></div>
+      <div><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="100" d="M3 4q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1ZM12 5v15"/></svg><h2>Reflect</h2><p>Look back at your habit history and write down what helped in your journal.</p></div>
     </section>
     <section id="account">
       <h2>Your Google account</h2>
@@ -215,11 +215,30 @@
     const tasks=document.querySelectorAll('figure input');
     const arc=document.querySelector('#arc');
     const ring=document.querySelector('.ring');
+    let shownDone=0, countFrame;
+    function paintCount(){
+      document.querySelector('.ring output').innerHTML=Math.round(shownDone*100/tasks.length)+'%<small>'+Math.round(shownDone)+' of '+tasks.length+' done</small>';
+    }
+    function tweenCount(target){
+      const out=document.querySelector('.ring output');
+      cancelAnimationFrame(countFrame);
+      if(reduce.matches){ shownDone=target; paintCount(); return; }
+      out.setAttribute('aria-live','off');
+      const from=shownDone, start=performance.now();
+      const step=now=>{
+        const p=Math.min((now-start)/650,1), e=1-Math.pow(1-p,3);
+        shownDone=from+(target-from)*e;
+        paintCount();
+        if(p<1) countFrame=requestAnimationFrame(step);
+        else out.setAttribute('aria-live','polite');
+      };
+      countFrame=requestAnimationFrame(step);
+    }
     function update(event){
       const count=Array.from(tasks).filter(task=>task.checked).length;
       arc.style.strokeDashoffset=100-count*100/tasks.length;
       arc.style.opacity=count?1:0;
-      document.querySelector('output').innerHTML=Math.round(count*100/tasks.length)+'%<small>'+count+' of '+tasks.length+' done</small>';
+      tweenCount(count);
       if(!lite && event && !reduce.matches){
         const out=document.querySelector('output');
         if(out && count && out.animate) out.animate([
@@ -236,7 +255,8 @@
       }
     }
     tasks.forEach(task=>task.onchange=update);
-    update();
+    // Delay the first paint a frame so the ring sweep + count-up actually run.
+    requestAnimationFrame(()=>requestAnimationFrame(()=>update()));
     window.addEventListener('pageshow',()=>update());
   })();
   </script>
