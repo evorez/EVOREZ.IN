@@ -111,10 +111,6 @@
     sky.setAttribute('aria-hidden','true');
     sky.innerHTML = '<i></i><i></i><i></i>';
     document.body.prepend(sky);
-    try {
-      const base = localStorage.getItem('executing-base');
-      if (base) document.documentElement.dataset.base = base;
-    } catch {}
   }
   // No play/pause button: motion follows the lite (theme) base only - lite pauses all, otherwise it plays.
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
