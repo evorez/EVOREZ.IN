@@ -189,8 +189,62 @@
     .heatmap i{aspect-ratio:1;border-radius:5px;background:#ffffff12}
     .heatmap i.today{box-shadow:inset 0 0 0 2px #f4f3f8}
     .heatmap-legend{display:flex;justify-content:space-between;color:#8f8ea0;font-size:.66rem;margin-top:7px}
+    /* Mobile view: separate phone-style app screen. Web dashboard hides under 861px. */
+    .mob{display:none;max-width:400px;margin:26px auto 0;padding:10px;border-radius:46px;border:1px solid var(--line);background:#0b0b0f;color:#f4f3f8;text-align:left;box-shadow:0 30px 70px #0006,0 4px 18px #0004;overflow-wrap:normal;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+    .mob b{width:auto;height:auto;min-width:0;background:transparent;border-radius:0}
+    .mob-screen{border-radius:38px;background:linear-gradient(180deg,#17171e,#101017);padding:20px 18px 22px;overflow:hidden}
+    .mob-status{display:flex;justify-content:space-between;align-items:center;font-size:.72rem;font-weight:600;color:#cfced8}
+    .mob-status .picons{display:flex;gap:5px;align-items:center}
+    .mob-status svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .mob-appbar{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+    .mob-brand{display:flex;align-items:center;gap:9px;font-weight:750;font-size:.95rem}
+    .mob-avatar{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--accent);color:#101017;font-weight:800;font-size:.85rem}
+    .mob-streak{display:inline-flex;align-items:center;gap:4px;font-size:.78rem;font-weight:800;color:#ffb35c;background:#ffffff10;border-radius:999px;padding:5px 10px}
+    .mob-streak svg{width:14px;height:14px;fill:#ffa53a}
+    .mob-greet{display:block;margin-top:20px;font-size:1.35rem;font-weight:750;letter-spacing:-.02em;line-height:1.15}
+    .mob-date{display:block;margin-top:3px;color:#a7a6b4;font-size:.8rem}
+    .mob-today{display:flex;align-items:center;gap:16px;margin-top:16px;padding:16px;border-radius:20px;border:1px solid #ffffff14;background:#ffffff08}
+    .mob-ring{position:relative;width:66px;height:66px;flex:none}
+    .mob-ring svg{width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke:#ffffff1f;stroke-width:6}
+    .mob-ring .val{stroke:var(--accent);stroke-dasharray:100;stroke-dashoffset:33.34;transition:stroke-dashoffset .6s cubic-bezier(.26,.8,.25,1);stroke-linecap:round}
+    .mob-ring .pct{position:absolute;inset:0;display:grid;place-items:center;font-size:.95rem;font-weight:800;font-variant-numeric:tabular-nums}
+    .mob-count{display:block;font-size:.95rem;font-weight:750}
+    .mob-sub{display:block;color:#a7a6b4;font-size:.8rem;margin-top:2px}
+    .mob-habits{display:grid;gap:10px;margin-top:14px}
+    .mob-habit{display:grid;grid-template-columns:38px minmax(0,1fr) auto 27px;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;border:1px solid #ffffff14;background:#ffffff08}
+    .mob-habit-tile{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+    .mob-habit-tile svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .mob-name{display:block;font-weight:750;font-size:.9rem;line-height:1.25}
+    .mob-meta{display:block;color:#a7a6b4;font-size:.74rem;line-height:1.35;margin-top:1px}
+    .mob-time{font-size:.74rem;color:#a7a6b4;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .mob-habit.done{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+    .mob-habit.done .dash-check{background:var(--accent);border-color:var(--accent)}
+    .mob-habit.done .dash-check::after{opacity:1;animation:ev-check .3s cubic-bezier(.22,1.28,.36,1)}
+    .mob-habit.done .mob-name{color:#a7a6b4}
+    .mob-card{margin-top:14px;padding:16px;border-radius:20px;border:1px solid #ffffff14;background:#ffffff08}
+    .mob-card-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+    .mob-card-title{font-weight:750;font-size:.95rem}
+    .mob-card-sub{color:#a7a6b4;font-size:.76rem;white-space:nowrap}
+    .mob-chips{margin-top:12px}
+    .mob-focus-row{display:flex;align-items:center;gap:14px;margin-top:16px}
+    .mob-focus-time{font-size:1.45rem;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .mob-bar{flex:1;height:8px;border-radius:999px;background:#ffffff1a;overflow:hidden;min-width:0}
+    .mob-bar i{display:block;height:100%;width:100%;background:var(--accent);border-radius:999px;transition:width .5s linear}
+    .mob-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+    .mob-stat{padding:13px 14px;border-radius:16px;border:1px solid #ffffff14;background:#ffffff08}
+    .mob-stat .big{display:flex;align-items:center;gap:6px;font-size:1.05rem;font-weight:800}
+    .mob-stat .big svg{width:18px;height:18px;fill:#ffa53a;flex:none}
+    .mob-stat small{display:block;color:#a7a6b4;font-size:.72rem;margin-top:2px}
     .preview-note{color:var(--muted);font-size:.8rem;margin-top:16px}
-    @media(max-width:760px){.dash-grid{grid-template-columns:1fr}}
+    .view-toggle{display:inline-flex;gap:4px;margin-top:18px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+    .view-toggle button{padding:8px 16px;border-radius:999px;border:0;background:transparent;color:var(--muted);font-size:.82rem;font-weight:650;font-family:system-ui,sans-serif;cursor:pointer;transition:background-color .25s ease,color .25s ease,transform .2s cubic-bezier(.22,1.28,.36,1)}
+    .view-toggle button:active{transform:scale(.96)}
+    .view-toggle button[aria-pressed="true"]{background:var(--accent);color:#101017}
+    .app-preview[data-view="web"] .dash{display:block}
+    .app-preview[data-view="web"] .mob{display:none}
+    .app-preview[data-view="mobile"] .dash{display:none}
+    .app-preview[data-view="mobile"] .mob{display:block}
+    @media(max-width:860px){.dash{display:none}.mob{display:block}.dash-grid{grid-template-columns:1fr}}
     @media(max-width:560px){.dash-flowers{display:none}}
     @media(max-width:430px){.dash{padding:12px;border-radius:22px}.dash-card{padding:14px}.dash-ring{width:96px;height:96px}.dash-week{gap:5px}.dash-habits{grid-template-columns:repeat(auto-fit,minmax(132px,1fr))}}
     @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -247,6 +301,10 @@
       <p class="preview-eyebrow">App preview</p>
       <h2 id="preview-title">Inside E<span class="brand-x">x</span>ecuting</h2>
       <p class="preview-sub">Your day at a glance — habits, focus and progress. Tap a habit or start the timer.</p>
+      <div class="view-toggle" role="group" aria-label="Preview view">
+        <button type="button" data-view-btn="web" aria-pressed="true">Web view</button>
+        <button type="button" data-view-btn="mobile" aria-pressed="false">Mobile view</button>
+      </div>
       <div class="dash">
         <div class="dash-banner">
           <div class="dash-brandrow">
@@ -255,8 +313,8 @@
           </div>
           <div class="dash-banner-main">
             <div>
-              <span class="dash-greet" id="greeting">Good evening</span>
-              <span class="dash-date" id="todayDate">Thursday, Dec 24 · 3 habits planned</span>
+              <span class="dash-greet js-greeting" id="greeting">Good evening</span>
+              <span class="dash-date js-date" id="todayDate">Thursday, Dec 24 · 3 habits planned</span>
               <span class="dash-bloomtext" id="dashBloomText">2 of 3 in bloom</span>
             </div>
             <svg class="dash-flowers" viewBox="0 0 150 74" aria-hidden="true">
@@ -273,12 +331,12 @@
         <div class="dash-grid">
           <div class="dash-col">
             <div class="dash-card">
-              <div class="dash-card-head"><span class="dash-card-title">Today</span><span class="dash-card-sub" id="dashHabitCount">2 of 3 done</span></div>
+              <div class="dash-card-head"><span class="dash-card-title">Today</span><span class="dash-card-sub js-count" id="dashHabitCount">2 of 3 done</span></div>
               <div class="dash-today">
-                <div class="dash-ring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26"/><circle id="todayArc" class="val" cx="32" cy="32" r="26" pathLength="100" stroke-dasharray="100" stroke-dashoffset="33.34"/></svg><span class="pct" id="todayPct">67%</span></div>
+                <div class="dash-ring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26"/><circle id="todayArc" class="val js-today-arc" cx="32" cy="32" r="26" pathLength="100" stroke-dasharray="100" stroke-dashoffset="33.34"/></svg><span class="pct js-pct" id="todayPct">67%</span></div>
                 <div class="dash-today-copy">
-                  <span class="dash-count" id="todayCount">2 of 3 done</span>
-                  <span class="dash-sub" id="todaySub">One check-in to go</span>
+                  <span class="dash-count js-count" id="todayCount">2 of 3 done</span>
+                  <span class="dash-sub js-sub" id="todaySub">One check-in to go</span>
                   <div class="dash-break">
                     <div class="done" data-break><span class="dot" aria-hidden="true"></span><span>Morning walk</span></div>
                     <div class="done" data-break><span class="dot" aria-hidden="true"></span><span>Deep work</span></div>
@@ -290,20 +348,20 @@
             <div class="dash-card">
               <div class="dash-card-head"><span class="dash-card-title">Today's habits</span><span class="dash-card-sub">Tap to check in</span></div>
               <div class="dash-habits">
-                <div class="dash-habit tint-walk done">
-                  <div class="dash-habit-top"><span class="dash-habit-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4l2.5 2L14 9l3 2-1 4-2.5-2L12 21l-2-4 2-3-2-2z"/><circle cx="13.5" cy="3" r="1.6"/></svg></span><button class="dash-check" aria-pressed="true" aria-label="Toggle Morning walk"></button></div>
+                <div class="dash-habit tint-walk done" data-habit="0">
+                  <div class="dash-habit-top"><span class="dash-habit-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4l2.5 2L14 9l3 2-1 4-2.5-2L12 21l-2-4 2-3-2-2z"/><circle cx="13.5" cy="3" r="1.6"/></svg></span><button class="dash-check" data-habit-toggle="0" aria-pressed="true" aria-label="Toggle Morning walk"></button></div>
                   <span class="dash-habit-name">Morning walk</span>
                   <span class="dash-habit-meta">20 min · after wake-up</span>
                   <span class="dash-habit-time">7:00</span>
                 </div>
-                <div class="dash-habit tint-work done">
-                  <div class="dash-habit-top"><span class="dash-habit-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 3-3v0a3 3 0 0 1 3 3v2M3 13h18"/></svg></span><button class="dash-check" aria-pressed="true" aria-label="Toggle Deep work"></button></div>
+                <div class="dash-habit tint-work done" data-habit="1">
+                  <div class="dash-habit-top"><span class="dash-habit-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 3-3v0a3 3 0 0 1 3 3v2M3 13h18"/></svg></span><button class="dash-check" data-habit-toggle="1" aria-pressed="true" aria-label="Toggle Deep work"></button></div>
                   <span class="dash-habit-name">Deep work</span>
                   <span class="dash-habit-meta">45 min · focus session</span>
                   <span class="dash-habit-time">9:30</span>
                 </div>
-                <div class="dash-habit tint-read">
-                  <div class="dash-habit-top"><span class="dash-habit-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg></span><button class="dash-check" aria-pressed="false" aria-label="Toggle Read"></button></div>
+                <div class="dash-habit tint-read" data-habit="2">
+                  <div class="dash-habit-top"><span class="dash-habit-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg></span><button class="dash-check" data-habit-toggle="2" aria-pressed="false" aria-label="Toggle Read"></button></div>
                   <span class="dash-habit-name">Read</span>
                   <span class="dash-habit-meta">10 pages · before bed</span>
                   <span class="dash-habit-time">21:00</span>
@@ -313,20 +371,20 @@
           </div>
           <div class="dash-col">
             <div class="dash-card">
-              <div class="dash-card-head"><span class="dash-card-title">Focus</span><span class="dash-card-sub" id="focusLabel">Deep work</span></div>
+              <div class="dash-card-head"><span class="dash-card-title">Focus</span><span class="dash-card-sub js-focus-label" id="focusLabel">Deep work</span></div>
               <div class="dur-chips" role="group" aria-label="Session length">
                 <button data-min="15" aria-pressed="false">15m</button>
                 <button data-min="25" aria-pressed="true">25m</button>
                 <button data-min="45" aria-pressed="false">45m</button>
               </div>
               <div class="focus-arc-wrap">
-                <svg class="focus-arc" viewBox="0 0 220 124" aria-hidden="true"><path class="track" d="M25 112 A85 85 0 0 1 195 112"/><path class="val" id="focusArc" pathLength="100" d="M25 112 A85 85 0 0 1 195 112"/><circle class="dot" id="focusDot" cx="195" cy="112" r="7"/></svg>
-                <div class="focus-time2"><span class="time" id="focusTime">25:00</span><span class="left">left in session</span></div>
+                <svg class="focus-arc" viewBox="0 0 220 124" aria-hidden="true"><path class="track" d="M25 112 A85 85 0 0 1 195 112"/><path class="val js-focus-arc" id="focusArc" pathLength="100" d="M25 112 A85 85 0 0 1 195 112"/><circle class="dot" id="focusDot" cx="195" cy="112" r="7"/></svg>
+                <div class="focus-time2"><span class="time js-focus-time" id="focusTime">25:00</span><span class="left">left in session</span></div>
               </div>
               <div class="session-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></div>
               <div class="focus-controls">
-                <button class="focus-reset" id="focusReset" aria-label="Reset timer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4M3 4v5h5"/></svg></button>
-                <button class="focus-play" id="focusPlay" aria-label="Start focus timer"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14m8-14v14" hidden/><path class="play" d="M7 4v16l12-8Z"/></svg></button>
+                <button class="focus-reset js-focus-reset" id="focusReset" aria-label="Reset timer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4M3 4v5h5"/></svg></button>
+                <button class="focus-play js-focus-play" id="focusPlay" aria-label="Start focus timer"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14m8-14v14" hidden/><path class="play" d="M7 4v16l12-8Z"/></svg></button>
               </div>
             </div>
             <div class="dash-card">
@@ -344,6 +402,59 @@
               <div class="heatmap" id="heatmap" aria-hidden="true"></div>
               <div class="heatmap-legend"><span>Less</span><span>Consistency</span><span>More</span></div>
             </div>
+          </div>
+        </div>
+      </div>
+      <div class="mob" aria-label="Executing mobile app preview">
+        <div class="mob-screen">
+          <div class="mob-status"><span>9:41</span><span class="picons"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-5M10 20v-9M15 20v-13"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a10 10 0 0 1 14 0M8.5 15.5a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="8" width="17" height="8" rx="2.5"/><rect x="4" y="10" width="10" height="4" rx="1" fill="currentColor" stroke="none"/></svg></span></div>
+          <div class="mob-appbar">
+            <span class="mob-brand"><span class="mob-avatar" aria-hidden="true">E</span><span>Executing</span></span>
+            <span class="mob-streak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s5 4.6 5 9.4c0 3-2.2 5.6-5 5.6s-5-2.6-5-5.6c0-2 1-3.9 2-5.1.3 1.1 1 1.9 2-2.3C10.7 7.4 11 4.9 12 3Z"/></svg>12</span>
+          </div>
+          <span class="mob-greet js-greeting">Good evening</span>
+          <span class="mob-date js-date">Thursday, Dec 24 · 3 habits planned</span>
+          <div class="mob-today">
+            <div class="mob-ring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26"/><circle class="val js-today-arc" cx="32" cy="32" r="26" pathLength="100" stroke-dasharray="100" stroke-dashoffset="33.34"/></svg><span class="pct js-pct">67%</span></div>
+            <div><span class="mob-count js-count">2 of 3 done</span><span class="mob-sub js-sub">One check-in to go</span></div>
+          </div>
+          <div class="mob-habits">
+            <div class="mob-habit done" data-habit="0">
+              <span class="mob-habit-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4l2.5 2L14 9l3 2-1 4-2.5-2L12 21l-2-4 2-3-2-2z"/><circle cx="13.5" cy="3" r="1.6"/></svg></span>
+              <div><span class="mob-name">Morning walk</span><span class="mob-meta">20 min · after wake-up</span></div>
+              <span class="mob-time">7:00</span>
+              <button class="dash-check" data-habit-toggle="0" aria-pressed="true" aria-label="Toggle Morning walk"></button>
+            </div>
+            <div class="mob-habit done" data-habit="1">
+              <span class="mob-habit-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 3-3v0a3 3 0 0 1 3 3v2M3 13h18"/></svg></span>
+              <div><span class="mob-name">Deep work</span><span class="mob-meta">45 min · focus session</span></div>
+              <span class="mob-time">9:30</span>
+              <button class="dash-check" data-habit-toggle="1" aria-pressed="true" aria-label="Toggle Deep work"></button>
+            </div>
+            <div class="mob-habit" data-habit="2">
+              <span class="mob-habit-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg></span>
+              <div><span class="mob-name">Read</span><span class="mob-meta">10 pages · before bed</span></div>
+              <span class="mob-time">21:00</span>
+              <button class="dash-check" data-habit-toggle="2" aria-pressed="false" aria-label="Toggle Read"></button>
+            </div>
+          </div>
+          <div class="mob-card">
+            <div class="mob-card-head"><span class="mob-card-title">Focus</span><span class="mob-card-sub js-focus-label">Deep work</span></div>
+            <div class="dur-chips mob-chips" role="group" aria-label="Session length">
+              <button data-min="15" aria-pressed="false">15m</button>
+              <button data-min="25" aria-pressed="true">25m</button>
+              <button data-min="45" aria-pressed="false">45m</button>
+            </div>
+            <div class="mob-focus-row">
+              <span class="mob-focus-time js-focus-time">25:00</span>
+              <span class="mob-bar" aria-hidden="true"><i class="js-focus-bar-fill"></i></span>
+              <button class="focus-reset js-focus-reset" aria-label="Reset timer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4M3 4v5h5"/></svg></button>
+              <button class="focus-play js-focus-play" aria-label="Start focus timer"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14m8-14v14" hidden/><path class="play" d="M7 4v16l12-8Z"/></svg></button>
+            </div>
+          </div>
+          <div class="mob-stats">
+            <div class="mob-stat"><span class="big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s5 4.6 5 9.4c0 3-2.2 5.6-5 5.6s-5-2.6-5-5.6c0-2 1-3.9 2-5.1.3 1.1 1 1.9 2-2.3C10.7 7.4 11 4.9 12 3Z"/></svg>12-day</span><small>current streak</small></div>
+            <div class="mob-stat"><span class="big">78%</span><small>weekly completion</small></div>
           </div>
         </div>
       </div>
@@ -478,14 +589,27 @@
     requestAnimationFrame(()=>requestAnimationFrame(()=>update()));
     window.addEventListener('pageshow',()=>update());
 
-    // App preview (dashboard): greeting, week strip, habits, focus timer, heatmap.
+    // App preview: web dashboard + mobile phone views share one synced state.
     const preview=document.querySelector('.app-preview');
     if(preview){
+      const viewBtns=[...preview.querySelectorAll('[data-view-btn]')];
+      let viewTouched=false;
+      function setView(mode,touched){
+        preview.dataset.view=mode;
+        if(touched) viewTouched=true;
+        viewBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.viewBtn===mode)));
+      }
+      const narrow=window.matchMedia('(max-width:860px)');
+      setView(narrow.matches?'mobile':'web',false);
+      viewBtns.forEach(b=>b.addEventListener('click',()=>setView(b.dataset.viewBtn,true)));
+      const onNarrow=()=>{ if(!viewTouched) setView(narrow.matches?'mobile':'web',false); };
+      if(narrow.addEventListener) narrow.addEventListener('change',onNarrow);
+      else if(narrow.addListener) narrow.addListener(onNarrow);
       const now=new Date(), hr=now.getHours();
-      document.getElementById('greeting').textContent=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
-      document.getElementById('todayDate').textContent=
-        now.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})+' \u00b7 3 habits planned';
-      // Week strip: real current week, today highlighted.
+      const greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+      preview.querySelectorAll('.js-greeting').forEach(el=>{ el.textContent=greet; });
+      const dateText=now.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})+' \u00b7 3 habits planned';
+      preview.querySelectorAll('.js-date').forEach(el=>{ el.textContent=dateText; });
       const weekEl=document.getElementById('dashWeek');
       if(weekEl){
         const todayIdx=(now.getDay()+6)%7;
@@ -496,68 +620,72 @@
           cell.classList.toggle('today', i===todayIdx);
         });
       }
-      // Habits: toggles sync ring, breakdown list, banner blooms and counts.
-      const habits=[...preview.querySelectorAll('.dash-habit')];
+      const habitState=[...preview.querySelectorAll('.dash-habit')].map(h=>h.classList.contains('done'));
       const breaks=[...preview.querySelectorAll('[data-break]')];
       const flowers=[...preview.querySelectorAll('[data-flower]')];
-      const todayArc=document.getElementById('todayArc'), todayPct=document.getElementById('todayPct'),
-            todayCount=document.getElementById('todayCount'), todaySub=document.getElementById('todaySub'),
-            dashHabitCount=document.getElementById('dashHabitCount'), dashBloomText=document.getElementById('dashBloomText');
-      function syncToday(){
-        const done=habits.filter(h=>h.classList.contains('done')).length;
-        todayArc.style.strokeDashoffset=100-done*100/habits.length;
-        todayPct.textContent=Math.round(done*100/habits.length)+'%';
-        todayCount.textContent=done+' of '+habits.length+' done';
-        if(dashHabitCount) dashHabitCount.textContent=done+' of '+habits.length+' done';
-        if(dashBloomText) dashBloomText.textContent=done+' of '+habits.length+' in bloom';
-        todaySub.textContent=done===habits.length?'All done for today':done===0?'Start with one small win':(habits.length-done)+' check-in'+(habits.length-done>1?'s':'')+' to go';
-        breaks.forEach((b,i)=>{ if(habits[i]) b.classList.toggle('done', habits[i].classList.contains('done')); });
-        flowers.forEach((f,i)=>{ if(habits[i]) f.classList.toggle('on', habits[i].classList.contains('done')); });
+      const dashBloomText=document.getElementById('dashBloomText');
+      function syncHabits(){
+        const done=habitState.filter(Boolean).length, total=habitState.length;
+        const pct=Math.round(done*100/total);
+        const countText=done+' of '+total+' done';
+        const subText=done===total?'All done for today':done===0?'Start with one small win':(total-done)+' check-in'+(total-done>1?'s':'')+' to go';
+        preview.querySelectorAll('.js-today-arc').forEach(a=>{ a.style.strokeDashoffset=100-done*100/total; });
+        preview.querySelectorAll('.js-pct').forEach(el=>{ el.textContent=pct+'%'; });
+        preview.querySelectorAll('.js-count').forEach(el=>{ el.textContent=countText; });
+        preview.querySelectorAll('.js-sub').forEach(el=>{ el.textContent=subText; });
+        if(dashBloomText) dashBloomText.textContent=done+' of '+total+' in bloom';
+        preview.querySelectorAll('[data-habit]').forEach(el=>{ el.classList.toggle('done', !!habitState[+el.dataset.habit]); });
+        preview.querySelectorAll('[data-habit-toggle]').forEach(btn=>{ btn.setAttribute('aria-pressed', String(!!habitState[+btn.dataset.habitToggle])); });
+        breaks.forEach((b,i)=>{ b.classList.toggle('done', !!habitState[i]); });
+        flowers.forEach((f,i)=>{ f.classList.toggle('on', !!habitState[i]); });
       }
-      habits.forEach(h=>{
-        const btn=h.querySelector('.dash-check');
+      preview.querySelectorAll('[data-habit-toggle]').forEach(btn=>{
         btn.addEventListener('click',()=>{
-          const on=h.classList.toggle('done');
-          btn.setAttribute('aria-pressed',String(on));
-          syncToday();
+          const i=+btn.dataset.habitToggle;
+          habitState[i]=!habitState[i];
+          syncHabits();
         });
       });
-      syncToday();
-      // Focus timer: arc drains as time runs out, dot rides the arc end.
-      const focusTime=document.getElementById('focusTime'), focusArc=document.getElementById('focusArc'),
-            focusDot=document.getElementById('focusDot'), focusPlay=document.getElementById('focusPlay'), focusLabel=document.getElementById('focusLabel');
+      syncHabits();
+      const focusArc=document.getElementById('focusArc'), focusDot=document.getElementById('focusDot');
       let total=25*60, remaining=total, playing=false;
+      function setFocusLabel(t){ preview.querySelectorAll('.js-focus-label').forEach(el=>{ el.textContent=t; }); }
       function paintFocus(){
-        focusTime.textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
+        const label=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
+        preview.querySelectorAll('.js-focus-time').forEach(el=>{ el.textContent=label; });
         const r=remaining/total;
-        focusArc.style.strokeDashoffset=100-r*100;
-        const theta=Math.PI*(1-r);
-        focusDot.setAttribute('cx',String(110+85*Math.cos(theta)));
-        focusDot.setAttribute('cy',String(112-85*Math.sin(theta)));
+        preview.querySelectorAll('.js-focus-arc').forEach(a=>{ a.style.strokeDashoffset=100-r*100; });
+        preview.querySelectorAll('.js-focus-bar-fill').forEach(a=>{ a.style.width=(r*100)+'%'; });
+        if(focusDot){
+          const theta=Math.PI*(1-r);
+          focusDot.setAttribute('cx',String(110+85*Math.cos(theta)));
+          focusDot.setAttribute('cy',String(112-85*Math.sin(theta)));
+        }
       }
       function syncPlayIcon(){
-        focusPlay.querySelector('.pause')?.toggleAttribute('hidden',!playing);
-        focusPlay.querySelector('.play')?.toggleAttribute('hidden',playing);
-        focusPlay.setAttribute('aria-label',playing?'Pause focus timer':'Start focus timer');
+        preview.querySelectorAll('.js-focus-play').forEach(btn=>{
+          btn.querySelector('.pause')?.toggleAttribute('hidden',!playing);
+          btn.querySelector('.play')?.toggleAttribute('hidden',playing);
+          btn.setAttribute('aria-label',playing?'Pause focus timer':'Start focus timer');
+        });
       }
-      focusPlay.addEventListener('click',()=>{ playing=!playing; syncPlayIcon(); });
-      document.getElementById('focusReset').addEventListener('click',()=>{
-        remaining=total; playing=false; focusLabel.textContent='Deep work'; syncPlayIcon(); paintFocus();
-      });
-      preview.querySelectorAll('.dur-chips button').forEach(ch=>{
+      preview.querySelectorAll('.js-focus-play').forEach(btn=>btn.addEventListener('click',()=>{ playing=!playing; syncPlayIcon(); }));
+      preview.querySelectorAll('.js-focus-reset').forEach(btn=>btn.addEventListener('click',()=>{
+        remaining=total; playing=false; setFocusLabel('Deep work'); syncPlayIcon(); paintFocus();
+      }));
+      preview.querySelectorAll('[data-min]').forEach(ch=>{
         ch.addEventListener('click',()=>{
           total=+ch.dataset.min*60; remaining=total; playing=false;
-          focusLabel.textContent='Deep work'; syncPlayIcon(); paintFocus();
-          preview.querySelectorAll('.dur-chips button').forEach(c=>c.setAttribute('aria-pressed',String(c===ch)));
+          setFocusLabel('Deep work'); syncPlayIcon(); paintFocus();
+          preview.querySelectorAll('[data-min]').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.min===ch.dataset.min)));
         });
       });
       setInterval(()=>{
         if(!playing || document.hidden || remaining<=0) return;
         remaining--; paintFocus();
-        if(remaining===0){ playing=false; focusLabel.textContent='Session complete'; syncPlayIcon(); }
+        if(remaining===0){ playing=false; setFocusLabel('Session complete'); syncPlayIcon(); }
       },1000);
       paintFocus(); syncPlayIcon();
-      // Consistency heatmap: last 35 days ending today (deterministic pattern).
       const heat=document.getElementById('heatmap');
       if(heat){
         const seq=[2,3,1,4,2,0,3, 4,2,3,1,2,4,3, 1,2,4,3,0,2,4, 3,4,2,1,3,2,4, 2,3,4,2,3,1,3];
