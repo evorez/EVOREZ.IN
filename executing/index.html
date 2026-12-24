@@ -217,20 +217,24 @@
     const ring=document.querySelector('.ring');
     let shownDone=0, countFrame;
     function paintCount(){
-      document.querySelector('.ring output').innerHTML=Math.round(shownDone*100/tasks.length)+'%<small>'+Math.round(shownDone)+' of '+tasks.length+' done</small>';
+      const done=Math.max(0,Math.round(shownDone));
+      document.querySelector('.ring output').innerHTML=Math.round(Math.max(0,shownDone)*100/tasks.length)+'%<small>'+done+' of '+tasks.length+' done</small>';
     }
     function tweenCount(target){
       const out=document.querySelector('.ring output');
       cancelAnimationFrame(countFrame);
       if(reduce.matches){ shownDone=target; paintCount(); return; }
       out.setAttribute('aria-live','off');
-      const from=shownDone, start=performance.now();
+      const from=shownDone;
+      let start=null;
       const step=now=>{
-        const p=Math.min((now-start)/650,1), e=1-Math.pow(1-p,3);
+        // Clock starts at the first frame timestamp (not performance.now()):
+        // the two can skew, which previously drove progress negative.
+        if(start===null) start=now;
+        const p=Math.min(1,Math.max(0,(now-start)/650)), e=1-Math.pow(1-p,3);
         shownDone=from+(target-from)*e;
-        paintCount();
-        if(p<1) countFrame=requestAnimationFrame(step);
-        else out.setAttribute('aria-live','polite');
+        if(p<1){ paintCount(); countFrame=requestAnimationFrame(step); }
+        else { shownDone=target; paintCount(); out.setAttribute('aria-live','polite'); }
       };
       countFrame=requestAnimationFrame(step);
     }

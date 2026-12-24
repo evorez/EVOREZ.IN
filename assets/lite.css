@@ -14,6 +14,7 @@ html[data-lite="true"] :is(.hero figure,.features>div,.policy-view .policy-block
 html[data-lite="true"] .scene::before,
 html[data-lite="true"] .scene::after,
 html[data-lite="true"] .scene i {display:none!important}
+html[data-lite="true"] .scene {opacity:.55}
 html[data-lite="true"] :is(.hero figure,.features>div,.policy-view .policy-block,.exec-tabs) {
   background:var(--panel,var(--projects-bg1,var(--bg)))!important;
   box-shadow:none!important;
@@ -71,10 +72,10 @@ html[data-lite="true"] #autoBtn:disabled {opacity:.65;cursor:default}
 
 /* Reveal targets shared with legal.js (keep the two lists in sync). */
 @media (prefers-reduced-motion:no-preference) {
-  html.can-reveal :is(.topbar,header,.card h1,.card .intro,.links a,#projects,#about,#about + .projects,.hero figure,.hero .brand,.hero h1,.hero p,.hero .action,.hero .controls,figure li,.features > div,#account,article > h1,article > small,.policy-block,footer):not(.in) {
+  html.can-reveal :is(.topbar,header,.card h1,.card .intro,.links a,#projects,#about,#about + .projects,.hero figure,.hero .brand,.hero h1,.hero p,.hero .action,.hero .controls,.features > div,#account,article > h1,article > small,.policy-block,footer):not(.in) {
     opacity:0;
   }
-  html.can-reveal :is(.topbar,header,.card h1,.card .intro,.links a,#projects,#about,#about + .projects,.hero figure,.hero .brand,.hero h1,.hero p,.hero .action,.hero .controls,figure li,.features > div,#account,article > h1,article > small,.policy-block,footer).in {
+  html.can-reveal :is(.topbar,header,.card h1,.card .intro,.links a,#projects,#about,#about + .projects,.hero figure,.hero .brand,.hero h1,.hero p,.hero .action,.hero .controls,.features > div,#account,article > h1,article > small,.policy-block,footer).in {
     animation:ev-enter 560ms cubic-bezier(.2,.82,.24,1) both;
     animation-delay:calc(var(--order,0) * 60ms);
   }
@@ -82,7 +83,7 @@ html[data-lite="true"] #autoBtn:disabled {opacity:.65;cursor:default}
   html[data-lite="true"] {
     --ev-rise:0 6px;
   }
-  html[data-lite="true"].can-reveal :is(.topbar,header,.card h1,.card .intro,.links a,#projects,#about,#about + .projects,.hero figure,.hero .brand,.hero h1,.hero p,.hero .action,.hero .controls,figure li,.features > div,#account,article > h1,article > small,.policy-block,footer).in {
+  html[data-lite="true"].can-reveal :is(.topbar,header,.card h1,.card .intro,.links a,#projects,#about,#about + .projects,.hero figure,.hero .brand,.hero h1,.hero p,.hero .action,.hero .controls,.features > div,#account,article > h1,article > small,.policy-block,footer).in {
     animation-duration:280ms;
     animation-delay:calc(var(--order,0) * 32ms);
   }
@@ -296,10 +297,10 @@ html[data-lite="true"] figure label {
 @media (prefers-reduced-motion:reduce) {
   html,body *,body *::before,body *::after {transition:none!important;animation:none!important;scroll-behavior:auto!important}
   .scene,#motion,.sky-toggle {display:none!important}
-  html.can-reveal :is(.topbar,header,.card h1,.card .intro,.links a,#projects,#about,#about + .projects,.hero figure,.hero .brand,.hero h1,.hero p,.hero .action,.hero .controls,figure li,.features > div,#account,article > h1,article > small,.policy-block,footer) {opacity:1!important}
+  html.can-reveal :is(.topbar,header,.card h1,.card .intro,.links a,#projects,#about,#about + .projects,.hero figure,.hero .brand,.hero h1,.hero p,.hero .action,.hero .controls,.features > div,#account,article > h1,article > small,.policy-block,footer) {opacity:1!important}
 }
 @media print {
   .scene {display:none!important}
-  html.can-reveal :is(.topbar,header,.card h1,.card .intro,.links a,#projects,#about,#about + .projects,.hero figure,.hero .brand,.hero h1,.hero p,.hero .action,.hero .controls,figure li,.features > div,#account,article > h1,article > small,.policy-block,footer) {opacity:1!important;animation:none!important}
+  html.can-reveal :is(.topbar,header,.card h1,.card .intro,.links a,#projects,#about,#about + .projects,.hero figure,.hero .brand,.hero h1,.hero p,.hero .action,.hero .controls,.features > div,#account,article > h1,article > small,.policy-block,footer) {opacity:1!important;animation:none!important}
 }
 html[data-lite="true"] :is(.project-item,.links a,.theme-btn,.theme-pill,.theme-dot,.tag,.executing-links a):hover {transform:none;translate:none}

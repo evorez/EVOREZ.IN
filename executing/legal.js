@@ -33,8 +33,6 @@
       font:650 13px system-ui;background:transparent;box-shadow:none;color:var(--fg)
     }
     nav.exec-tabs a[aria-current]{color:var(--bg)}
-    @property --px {syntax:"<length>";inherits:true;initial-value:0px}
-    @property --py {syntax:"<length>";inherits:true;initial-value:0px}
     .policy-preview{grid-column:1/-1;min-width:0;max-height:58vh;overflow:auto;scrollbar-width:thin;scroll-padding:8px}
     .policy-preview[hidden],main[hidden]{display:none}
     .policy-view {
@@ -89,7 +87,7 @@
     }
     body :is(.hero figure,.features>div,.policy-view .policy-block)::after{
       background:radial-gradient(210px circle at var(--px,20%) var(--py,0%),#ffffff23,transparent 85%);
-      opacity:0;transition:--px .18s ease-out,--py .18s ease-out,opacity .45s ease-out
+      opacity:0;transition:opacity .45s ease-out
     }
     body .policy-view .policy-block{--surface:var(--panel,var(--bg));background-color:color-mix(in srgb,var(--surface) 78%,transparent)}
     body .exec-tabs{box-shadow:inset 0 1px 1px #ffffff42,0 6px 24px #0001;-webkit-backdrop-filter:blur(20px) saturate(160%)}
@@ -246,8 +244,8 @@
       const items = index ? reader.querySelectorAll('h1,.policy-block') : overview?.querySelectorAll('.hero > *, .features > div') || [];
       Array.from(items).slice(0,6).forEach((el,i) => {
         const animation = el.animate([
-          {opacity:0,filter:'blur(4px)',translate:(direction*10)+'px 6px',scale:.985},
-          {opacity:1,filter:'blur(0px)',translate:'0 0',scale:1}
+          {opacity:0,translate:(direction*10)+'px 6px',scale:.985},
+          {opacity:1,translate:'0 0',scale:1}
         ],{duration:330,delay:i*42,easing:'cubic-bezier(.2,.82,.24,1)',fill:'backwards'});
         entrances.add(animation);
         animation.onfinish = () => entrances.delete(animation);
@@ -271,7 +269,7 @@
   // Keep this selector list in sync with the reveal list in lite.css.
   try {
     const targets = Array.from(document.querySelectorAll(
-      '.topbar,.card h1,.card .intro,.links a,#projects,#about,#about + .projects,header:not(.topbar),.hero figure,.hero .brand,.hero h1,.hero p,.hero .action,.hero .controls,figure li,.features > div,#account,article > h1,article > small,.policy-block,footer'
+      '.topbar,.card h1,.card .intro,.links a,#projects,#about,#about + .projects,header:not(.topbar),.hero figure,.hero .brand,.hero h1,.hero p,.hero .action,.hero .controls,.features > div,#account,article > h1,article > small,.policy-block,footer'
     )).filter(el => !el.closest('.policy-preview'));
     const perParent = new Map();
     targets.forEach(el => {
