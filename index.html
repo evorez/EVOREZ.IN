@@ -422,11 +422,11 @@
 
   /* Desktop portfolio. Keep the narrow layout and its disclosure unchanged. */
   @media(min-width:900px){
-    :root{--page-width:min(1180px,92vw);--gutter:clamp(16px,1.6vw,24px)}
+    :root{scrollbar-gutter:stable both-edges;--page-width:min(1180px,92vw);--gutter:clamp(16px,1.6vw,24px)}
     .topbar,.wrap,footer{width:var(--page-width);max-width:none;margin-inline:auto;padding-inline:0}
     .topbar{padding-top:clamp(22px,3.5vh,44px)}
     .wrap{padding-block:clamp(26px,5vh,68px) 0}
-    .theme-panel{right:calc((100vw - var(--page-width))/2);top:clamp(84px,11vh,110px);max-height:calc(100dvh - 128px);overflow:auto}
+    .theme-panel{right:calc((100% - var(--page-width))/2);top:clamp(84px,11vh,110px);max-height:calc(100dvh - 128px);overflow:auto}
     .stack{max-width:none;display:grid;gap:var(--gutter);
       grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);
       grid-template-areas:"lead build" "lead about" "lead now"}
@@ -446,7 +446,7 @@
     #projects{grid-area:build;scroll-margin-top:24px}
     #about{grid-area:about}
     #about + .projects{grid-area:now;display:flex;flex-direction:column}
-    .projects h2,#projects .summary-label{font-size:clamp(23px,2vw,28px);font-weight:500;letter-spacing:-.015em;margin:0}
+    .projects h2,#projects .summary-label{color:var(--text);font-size:clamp(23px,2vw,28px);font-weight:500;letter-spacing:-.015em;margin:0}
     #projects .summary-caption{margin-top:5px;font-size:13px}
     .section-index{font-size:11px;letter-spacing:.045em}
     .section-top{margin-bottom:14px}
