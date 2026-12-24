@@ -490,15 +490,16 @@
 </style>
 <link rel="stylesheet" href="/assets/lite.css">
 <script>
+  document.documentElement.dataset.lite = 'true';
   try {
-    if (localStorage.getItem('evorez-lite') === '1') document.documentElement.dataset.lite = 'true';
+    if (localStorage.getItem('evorez-lite') === '0') delete document.documentElement.dataset.lite;
   } catch {}
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('can-reveal');
 </script>
 </head>
 <body>
   <header class="topbar">
-    <div class="avatar"><span aria-hidden="true">E.</span><img src="/assets/evorez-logo.jpg" alt="Evorez Labs logo" width="50" height="50" onerror="this.style.display='none'"></div>
+    <div class="avatar"><span aria-hidden="true">E.</span><img src="/assets/evorez-profile.jpg" alt="Evorez profile" width="50" height="50" onerror="this.style.display='none'"></div>
     <div class="brand-wrap"><div class="brand">EVOREZ <span class="dot"></span></div><div class="brand-sub">Personal space / EST. 2026</div></div>
   </header>
   <main class="wrap"><div class="stack">
