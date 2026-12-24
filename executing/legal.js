@@ -241,7 +241,7 @@
     }
     if (hash === '#delete') document.getElementById('delete')?.scrollIntoView({behavior:'instant'});
     if (!lite() && !matchMedia('(prefers-reduced-motion: reduce)').matches && main.animate && !hash) {
-      const items = index ? reader.querySelectorAll('h1,.policy-block') : overview?.querySelectorAll('.hero > *, .features > div') || [];
+      const items = index ? reader.querySelectorAll('h1,.policy-block') : overview?.querySelectorAll('.hero > *, .features > div, .app-preview') || [];
       Array.from(items).slice(0,6).forEach((el,i) => {
         const animation = el.animate([
           {opacity:0,translate:(direction*10)+'px 6px',scale:.985},
@@ -269,7 +269,7 @@
   // Keep this selector list in sync with the reveal list in lite.css.
   try {
     const targets = Array.from(document.querySelectorAll(
-      '.topbar,.card h1,.card .intro,.links a,#projects,#about,#about + .projects,header:not(.topbar),.hero figure,.hero .brand,.hero h1,.hero p,.hero .action,.hero .controls,.features > div,#account,article > h1,article > small,.policy-block,footer'
+      '.topbar,.card h1,.card .intro,.links a,#projects,#about,#about + .projects,header:not(.topbar),.app-preview,.hero figure,.hero .brand,.hero h1,.hero p,.hero .action,.hero .controls,.features > div,#account,article > h1,article > small,.policy-block,footer'
     )).filter(el => !el.closest('.policy-preview'));
     const perParent = new Map();
     targets.forEach(el => {
