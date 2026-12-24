@@ -476,6 +476,13 @@
     .section-index{letter-spacing:0;font-size:10px}
   }
 </style>
+<link rel="stylesheet" href="/assets/lite.css">
+<script>
+  document.documentElement.dataset.lite = 'true';
+  try {
+    if (localStorage.getItem('evorez-lite') === '0') delete document.documentElement.dataset.lite;
+  } catch {}
+</script>
 </head>
 <body>
   <header class="topbar">
@@ -508,7 +515,7 @@
           <a href="/executing/terms/">Terms</a>
         </nav>
       </article>
-      <article class="project-item"><div class="project-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v7L4 19a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2l-6-9V3M7 15h10"/></svg></div><div class="project-copy"><h3>EVOREZ LABS</h3><p>Where technology meets experimentation.</p></div><span class="project-state">LAB</span></article>
+      <article class="project-item"><div class="project-icon project-logo"><strong aria-hidden="true" style="color:white;font-size:21px">E<span style="color:#ff5056">.</span></strong></div><div class="project-copy"><h3>EVOREZ LABS</h3><details><summary style="cursor:pointer;padding-block:6px">Overview</summary>Evorez Labs builds Android apps and web tools, including Executing, EVO Browser and EZseed.</details></div><span class="project-state">LAB</span></article>
       </div>
     </details>
     <section class="projects" id="about"><div class="section-top"><h2>Behind the screen</h2><span class="section-index">02 / ABOUT</span></div><p class="about-copy">Independent builder exploring Android, open software and the systems underneath. Curious about how things work — experimenting, sharing and building useful things in public.</p><div class="tags"><span class="tag">Android</span><span class="tag">Open source</span><span class="tag">Root &amp; systems</span><span class="tag">AI &amp; automation</span></div></section>
@@ -551,24 +558,8 @@
   if(!accent || !validAccent.includes(accent)){
     if(validAccent.includes(legacy)) accent=legacy; else accent='neutral';
   }
-  let _autoStored = storage.getItem(AUTO_KEY);
-  let _autoVer = storage.getItem('evorez-auto-ver');
-  // v2: Auto ON by default — migrate old '0' or null to '1' once
-  if (_autoVer !== '2') {
-    _autoStored = '1';
-    storage.setItem(AUTO_KEY, '1');
-    storage.setItem('evorez-auto-ver', '2');
-  }
-  let auto = _autoStored === '1';
-  let _liteStored = storage.getItem(LITE_KEY);
-  let _liteVer = storage.getItem('evorez-lite-ver');
-  // v2: Lite ON by default — migrate old '0'/null to '1' once
-  if (_liteVer !== '2') {
-    _liteStored = '1';
-    storage.setItem(LITE_KEY, '1');
-    storage.setItem('evorez-lite-ver', '2');
-  }
-  let lite = _liteStored === '1';
+  let auto = storage.getItem(AUTO_KEY) !== '0';
+  let lite = storage.getItem(LITE_KEY) !== '0';
   let autoTimer=null;
   let isOpen=false;
   // Icons - minimal line icons matching site style (no emojis)
@@ -585,6 +576,16 @@
     if(v){document.documentElement.setAttribute('data-lite','true');document.body.setAttribute('data-lite','true');liteBtn.classList.add('on');liteBtn.textContent='◉ Lite';liteBtn.setAttribute('aria-pressed','true');}
     else {document.documentElement.removeAttribute('data-lite');document.body.removeAttribute('data-lite');liteBtn.classList.remove('on');liteBtn.textContent='◎ Lite';liteBtn.setAttribute('aria-pressed','false');}
     if(save) storage.setItem(LITE_KEY, v?'1':'0');
+    autoBtn.disabled = v;
+    if (v) {
+      clearInterval(autoTimer);
+      autoTimer=null;
+      document.documentElement.removeAttribute('data-auto-wave');
+      autoBtn.classList.remove('on');
+      autoBtn.setAttribute('aria-pressed','false');
+      autoBtn.textContent='Auto · Lite';
+    } else if (auto) startAuto();
+    else autoBtn.textContent='◎ Auto';
   }
   function applyTheme(b,a,save=true){
     document.documentElement.setAttribute('data-base', b);
@@ -606,7 +607,7 @@
     panel.style.setProperty('--origin-y', oy+'%');
   }
   function openMenu(){ if(isOpen) return; setOrigin(); menu.classList.remove('closing'); menu.classList.add('open'); menu.setAttribute('aria-hidden','false'); btn.setAttribute('aria-expanded','true'); isOpen=true; closeBtn.focus(); }
-  function closeMenu(){ if(!isOpen) return; menu.classList.add('closing'); menu.classList.remove('open'); btn.setAttribute('aria-expanded','false'); setTimeout(()=>{ menu.classList.remove('closing'); menu.setAttribute('aria-hidden','true'); isOpen=false; btn.focus(); }, 320); }
+  function closeMenu(){ if(!isOpen) return; menu.classList.add('closing'); menu.classList.remove('open'); btn.setAttribute('aria-expanded','false'); setTimeout(()=>{ menu.classList.remove('closing'); menu.setAttribute('aria-hidden','true'); isOpen=false; btn.focus(); }, lite ? 0 : 320); }
   btn.addEventListener('click', (e)=>{ e.stopPropagation(); if(isOpen) closeMenu(); else openMenu(); });
   closeBtn.addEventListener('click', closeMenu);
   backdrop.addEventListener('click', closeMenu);
@@ -628,11 +629,11 @@
     if(autoTimer){ clearInterval(autoTimer); autoTimer=null; }
     applyTheme(base,accent,false);
   }
-  autoBtn.addEventListener('click', ()=>{ if(auto) stopAuto(); else startAuto(); });
+  autoBtn.addEventListener('click', ()=>{ if(lite) return; if(auto) stopAuto(); else startAuto(); });
   liteBtn.addEventListener('click', ()=> setLite(!lite));
   applyTheme(base, accent, false);
   setLite(lite,false);
-  if(auto){ autoBtn.classList.add('on'); autoBtn.setAttribute('aria-pressed','true'); autoBtn.textContent='◉ Auto · 4s'; startAuto(); }
+
   // System theme change detect - update icon (no emoji, proper SVG)
   const mql = window.matchMedia('(prefers-color-scheme: dark)');
   if(mql.addEventListener) mql.addEventListener('change', updateThemeIcon);

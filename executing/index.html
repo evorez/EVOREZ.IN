@@ -87,6 +87,13 @@
     @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
     @media(forced-colors:active){figure input{appearance:auto}}
   </style>
+<link rel="stylesheet" href="/assets/lite.css">
+<script>
+  document.documentElement.dataset.lite = 'true';
+  try {
+    if (localStorage.getItem('evorez-lite') === '0') delete document.documentElement.dataset.lite;
+  } catch {}
+</script>
 </head>
 <body>
   <div class="scene" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -97,7 +104,7 @@
   <main>
     <section class="hero">
       <div>
-        <div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#e32543"/><path d="M9 10h16M9 18h8M9 26h7m2-5 4 4 7-11" stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> <span>E<span class="brand-x">x</span>ecuting</span></div>
+        <div class="brand"><img src="/assets/projects/executing.webp" width="36" height="36" style="border-radius:10px" alt=""> <span>E<span class="brand-x">x</span>ecuting</span></div>
         <h1>Less intention.<br>More <em>execution.</em></h1>
         <p>E<span class="brand-x">x</span>ecuting is a habit tracker for Android. Plan your day, finish a focus session and see which routines stick.</p>
         <a class="action" href="#account">How Google sign-in works <span aria-hidden="true">↓</span></a>
@@ -153,7 +160,8 @@
     const motion = document.querySelector('#motion');
     let color = get('executing-color') || get('evorez-accent');
     if (!colors.includes(color)) color = 'red';
-    let playing = (get('executing-motion') ?? get('evorez-auto')) !== '0' && !reduce.matches;
+    const lite = root.dataset.lite === 'true';
+    let playing = !lite && (get('executing-motion') ?? get('evorez-auto')) !== '0' && !reduce.matches;
     let timer;
     function render(){
       const light = root.dataset.base === 'light';
@@ -202,7 +210,7 @@
       arc.style.strokeDashoffset=100-count*100/tasks.length;
       arc.style.opacity=count?1:0;
       document.querySelector('output').innerHTML=Math.round(count*100/tasks.length)+'%<small>'+count+' of '+tasks.length+' done</small>';
-      if(event && count===tasks.length && !reduce.matches && ring.animate){
+      if(!lite && event && count===tasks.length && !reduce.matches && ring.animate){
         ring.animate([{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:470});
       }
     }

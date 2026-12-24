@@ -3,6 +3,7 @@
   const nav = document.querySelector('nav[aria-label="Executing"]');
   if (!nav || !window.fetch) return;
   const home = nav.classList.contains('executing-links');
+  const lite = () => document.documentElement.dataset.lite === 'true';
   const links = Array.from(nav.querySelectorAll('a'));
   const paths = links.map(a => a.pathname);
   const main = home ? document.createElement('div') : document.querySelector('main');
@@ -103,7 +104,7 @@
   `;
   document.head.append(style);
   nav.classList.add('exec-tabs');
-  if (!home && !document.querySelector('.scene')) {
+  if (!home && !lite() && !document.querySelector('.scene')) {
     const sky = document.createElement('div');
     sky.className = 'scene';
     sky.setAttribute('aria-hidden','true');
@@ -114,7 +115,7 @@
       if (base) document.documentElement.dataset.base = base;
     } catch {}
   }
-  if (!home) {
+  if (!home && !lite()) {
     const root = document.documentElement;
     const pause = document.createElement('button');
     pause.className = 'sky-toggle';
@@ -148,7 +149,7 @@
     active = null;
   }
   function reflect(e){
-    if (reduced.matches || !e.isPrimary) return;
+    if (lite() || reduced.matches || !e.isPrimary) return;
     const card = e.target.closest(home ? '.policy-block' : 'figure,.features>div,.policy-block');
     if (card !== active) release();
     if (!card) return;
@@ -219,7 +220,7 @@
       else window.scrollTo({top:0,behavior:'instant'});
     }
     if (hash === '#delete') document.getElementById('delete')?.scrollIntoView({behavior:'instant'});
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && main.animate && !hash) {
+    if (!lite() && !matchMedia('(prefers-reduced-motion: reduce)').matches && main.animate && !hash) {
       const items = index ? reader.querySelectorAll('h1,.policy-block') : [overview];
       items.forEach((el,i) => el?.animate([
         {opacity:0,transform:'translate('+direction*10+'px,14px)'},

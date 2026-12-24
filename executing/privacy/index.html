@@ -11,9 +11,16 @@
   <script>
     try {
       const base = localStorage.getItem('evorez-base');
-      if (base) document.documentElement.dataset.base = base === 'white' ? 'light' : 'dark';
+      document.documentElement.dataset.base = localStorage.getItem('executing-base') || (base === 'white' ? 'light' : 'dark');
     } catch {}
   </script>
+<link rel="stylesheet" href="/assets/lite.css">
+<script>
+  document.documentElement.dataset.lite = 'true';
+  try {
+    if (localStorage.getItem('evorez-lite') === '0') delete document.documentElement.dataset.lite;
+  } catch {}
+</script>
 </head>
 <body>
   <header>
@@ -21,7 +28,7 @@
     <nav aria-label="Executing"><a href="/executing/">Overview</a><a href="/executing/privacy/" aria-current="page">Privacy</a><a href="/executing/terms/">Terms</a></nav>
   </header>
   <main>
-    <div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#e32543"/><path d="M9 10h16M9 18h8M9 26h7m2-5 4 4 7-11" stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> <span>E<span class="brand-x">x</span>ecuting</span></div>
+    <div class="brand"><img src="/assets/projects/executing.webp" width="36" height="36" style="border-radius:10px" alt=""> <span>E<span class="brand-x">x</span>ecuting</span></div>
     <article>
       <h1>Privacy Policy</h1>
       <small>Updated 23 December 2026</small>
