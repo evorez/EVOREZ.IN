@@ -1,3 +1,43 @@
+// Executing theme depends on the home page choices (same keys), incl. Auto cycling.
+(() => {
+  if (!location.pathname.startsWith('/executing/')) return;
+  const de = document.documentElement;
+  const validBase = ['white','black'];
+  const validAccent = ['neutral','red','green','blue','purple','golden','chocolate'];
+  const order = ['red','blue','green','purple','golden','chocolate'];
+  const store = { get(k){try{return localStorage.getItem(k)}catch{return null}}, set(k,v){try{localStorage.setItem(k,v)}catch{}} };
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let timer = null;
+  const liteOn = () => de.dataset.lite === 'true';
+  function applyFromStore(){
+    const b = store.get('evorez-base'), a = store.get('evorez-accent');
+    de.dataset.base = validBase.includes(b) ? b : 'white';
+    de.dataset.accent = validAccent.includes(a) ? a : 'purple';
+    if (store.get('evorez-lite') !== '0') de.dataset.lite = 'true'; else delete de.dataset.lite;
+  }
+  function stopAuto(){ if (timer){clearInterval(timer); timer=null;} de.removeAttribute('data-auto-wave'); }
+  function startAuto(){
+    stopAuto();
+    if (liteOn() || document.hidden || reduced.matches) return;
+    de.setAttribute('data-auto-wave','');
+    timer = setInterval(() => {
+      const idx = (order.indexOf(de.dataset.accent) + 1) % order.length;
+      de.dataset.accent = order[idx];
+      store.set('evorez-accent', de.dataset.accent);
+      store.set('evorez-theme', de.dataset.accent);
+    }, 4000);
+  }
+  function sync(){
+    applyFromStore();
+    if (store.get('evorez-auto') === '1') startAuto(); else stopAuto();
+  }
+  sync();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && store.get('evorez-auto') === '1') startAuto(); });
+  reduced.addEventListener?.('change', () => sync());
+  window.addEventListener('storage', (e) => {
+    if (!e.key || ['evorez-base','evorez-accent','evorez-auto','evorez-lite','evorez-theme'].includes(e.key)) sync();
+  });
+})();
 // Keep policy HTML readable without JS and use it as the only source of policy text.
 (() => {
   const nav = document.querySelector('nav[aria-label="Executing"]');
@@ -111,10 +151,6 @@
     sky.setAttribute('aria-hidden','true');
     sky.innerHTML = '<i></i><i></i><i></i>';
     document.body.prepend(sky);
-    try {
-      const base = localStorage.getItem('executing-base');
-      if (base) document.documentElement.dataset.base = base;
-    } catch {}
   }
   // No play/pause button: motion follows the lite (theme) base only - lite pauses all, otherwise it plays.
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');

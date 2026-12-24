@@ -1,8 +1,19 @@
 :root {
   color-scheme: light;
   --bg:#faf8ff; --ink:#1d1730; --muted:#736d87; --line:#e9e1ff;
-  --panel:#ffffff; --accent:#7c3aed;
+  --panel:#ffffff; --tone:#7c3aed; --accent:var(--tone);
+  transition:--tone .8s ease;
 }
+@property --tone {syntax:"<color>";inherits:true;initial-value:#7c3aed}
+/* Theme depends on the home page choices (same localStorage keys). */
+[data-base="black"]{color-scheme:dark;--bg:#000000;--ink:#ffffff;--muted:#b3a9d6;--line:rgba(167,139,250,.24);--panel:rgba(255,255,255,.07)}
+[data-accent="neutral"]{--tone:#8e8e96}
+[data-accent="red"]{--tone:#e0243c}
+[data-accent="green"]{--tone:#0aa55f}
+[data-accent="blue"]{--tone:#2f6bff}
+[data-accent="purple"]{--tone:#7c3aed}
+[data-accent="golden"]{--tone:#c99812}
+[data-accent="chocolate"]{--tone:#9a6238}
 * {box-sizing:border-box}
 body {width:min(100% - 40px,1040px); margin:auto; background:var(--bg); color:var(--ink); font:1rem/1.7 system-ui,sans-serif; overflow-wrap:anywhere}
 header,footer,nav,.back,.brand,.action,figcaption,figure li {display:flex; align-items:center; flex-wrap:wrap}
@@ -29,7 +40,7 @@ em,.action {font-style:normal; color:var(--accent)}
 .hero {display:grid; grid-template-columns:1.55fr 1fr; gap:5%; align-items:center; margin:16px 0 64px}
 .hero p {max-width:44ch; font-size:1.1rem}
 .action {gap:10px; margin-top:14px}
-figure {margin:0; background:linear-gradient(145deg,#7c3aed14,transparent 52%),var(--panel); padding:clamp(20px,3vw,34px); border:1px solid var(--line); border-radius:28px; box-shadow:0 20px 65px #7c3aed14}
+figure {margin:0; background:linear-gradient(145deg,#7c3aed14,transparent 52%),var(--panel); padding:clamp(20px,3vw,34px); border:1px solid var(--line); border-radius:28px; box-shadow:0 20px 65px color-mix(in srgb,var(--tone) 8%,transparent)}
 figcaption,.ring {font-weight:700; font-size:1.45rem}
 figure small {margin-left:auto; font-size:.82rem; font-weight:500; letter-spacing:0}
 .ring {position:relative; display:grid; place-items:center; width:138px; aspect-ratio:1; margin:24px auto}
