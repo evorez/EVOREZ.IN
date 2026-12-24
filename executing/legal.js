@@ -17,14 +17,15 @@
     body:has(> header .exec-tabs):has(main article){max-width:1040px}
     .exec-tabs {
       --fg:var(--ink,var(--text)); --edge:var(--line,var(--projects-border));
-      display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;
+      display:grid;grid-template-columns:repeat(${links.length},minmax(0,1fr));gap:0;
       width:min(100%,310px);position:relative;isolation:isolate;
       padding:4px;border-radius:40px;border:1px solid var(--edge);
       background:var(--glass,var(--status-bg,var(--panel)));backdrop-filter:blur(18px)
     }
     .exec-tabs.executing-links{width:100%;scroll-margin-top:24px}
+    .exec-tabs.executing-links a{font-size:12px}
     .exec-tabs::before {
-      content:"";position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/3);
+      content:"";position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/${links.length});
       border-radius:40px;background:var(--fg);box-shadow:0 3px 12px #0002;
       transform:translateX(var(--position));z-index:-1
     }
@@ -319,6 +320,7 @@
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target.closest('a');
     if (!a || a.target || a.origin !== location.origin) return;
+    if (home && a.hash && a.pathname === '/executing/') return; // Preview anchor -> full navigation
     const index = paths.indexOf(a.pathname);
     if (index < 0 || (home && !index)) return;
     e.preventDefault();
