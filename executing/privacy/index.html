@@ -3,11 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="dark light">
   <title>Executing Privacy Policy | Evorez Labs</title>
   <meta name="description" content="How Executing handles your Google account, habit records, device permissions and optional Drive backups, and how to delete your data.">
   <link rel="canonical" href="https://evorez.in/executing/privacy/">
   <link rel="stylesheet" href="/executing/site.css">
+  <script>
+    try {
+      const base = localStorage.getItem('evorez-base');
+      document.documentElement.dataset.base = localStorage.getItem('executing-base') || (base === 'white' ? 'light' : 'dark');
+    } catch {}
+  </script>
 <link rel="stylesheet" href="/assets/lite.css">
 <script>
   try {

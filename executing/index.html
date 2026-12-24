@@ -3,13 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="dark light">
   <title>Executing — Android habit tracker | Evorez Labs</title>
   <meta name="description" content="Build daily routines with Executing for Android. Track habits, plan tasks and review your progress with optional Google Drive backup.">
   <link rel="canonical" href="https://evorez.in/executing/">
   <link rel="stylesheet" href="/executing/site.css">
   <script>
     document.documentElement.classList.add("js");
+    document.documentElement.dataset.base = "dark";
+    try {
+      const base = localStorage.getItem('evorez-base');
+      document.documentElement.dataset.base = localStorage.getItem('executing-base') || (base === 'white' ? 'light' : 'dark');
+    } catch {}
   </script>
 <style>
     @property --tone {syntax:"<color>";inherits:true;initial-value:#ff5268}
