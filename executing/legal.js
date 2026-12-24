@@ -58,9 +58,9 @@
     .policy-preview .policy-block{padding:14px;border-radius:18px}
     @media(max-width:540px){body:has(.exec-tabs) header{justify-content:center;gap:0}header:has(.exec-tabs) .back{width:100%;justify-content:center}}
     @media(prefers-reduced-motion:no-preference){
-      .exec-tabs::before{transition:transform .42s cubic-bezier(.2,.9,.24,1.08)}
-      nav.exec-tabs a{transition:color .22s}
-      .policy-block{transition:border-color .25s}
+      .exec-tabs::before{transition:transform .36s cubic-bezier(.22,1.08,.36,1)}
+      nav.exec-tabs a{transition:color .18s ease}
+      .policy-block{transition:border-color .25s ease,transform .32s cubic-bezier(.2,.82,.24,1)}
       .policy-block:hover{border-color:color-mix(in srgb,var(--tint) 40%,var(--edge))}
     }
 
@@ -87,7 +87,7 @@
     }
     body :is(.hero figure,.features>div,.policy-view .policy-block)::after{
       background:radial-gradient(210px circle at var(--px,20%) var(--py,0%),#ffffff23,transparent 85%);
-      opacity:0;transition:opacity .5s
+      opacity:0;transition:opacity .45s ease-out
     }
     body .policy-view .policy-block{--surface:var(--panel,var(--bg));background-color:color-mix(in srgb,var(--surface) 78%,transparent)}
     body .exec-tabs{box-shadow:inset 0 1px 1px #ffffff42,0 6px 24px #0001;-webkit-backdrop-filter:blur(20px) saturate(160%)}
@@ -104,7 +104,7 @@
   `;
   document.head.append(style);
   nav.classList.add('exec-tabs');
-  if (!home && !lite() && !document.querySelector('.scene')) {
+  if (!home && !document.querySelector('.scene')) {
     const sky = document.createElement('div');
     sky.className = 'scene';
     sky.setAttribute('aria-hidden','true');
@@ -187,11 +187,16 @@
   }
   function cards(article) {
     article.className = 'policy-view';
+    // Headline/intro reveal immediately (CSS hides them only until .in).
+    article.querySelectorAll(':scope > h1, :scope > small').forEach(el => {
+      el.classList.add('in');
+    });
     let block, n = 0;
     for (const el of Array.from(article.children)) {
       if (el.matches('h2')) {
         block = document.createElement('section');
         block.className = 'policy-block';
+        block.style.setProperty('--order', Math.min(n, 5));
         el.before(block);
         el.dataset.number = String(++n).padStart(2,'0');
         const label = document.createElement('span');
@@ -221,6 +226,7 @@
     if (index) {
       const article = cache.get(index).article;
       reader.replaceChildren(...(brand ? [brand] : []), article);
+      reader.querySelectorAll('.policy-block').forEach(b => b.classList.add('in'));
       reader.scrollTop = 0;
     }
     if (!home) {
@@ -235,12 +241,12 @@
     }
     if (hash === '#delete') document.getElementById('delete')?.scrollIntoView({behavior:'instant'});
     if (!lite() && !matchMedia('(prefers-reduced-motion: reduce)').matches && main.animate && !hash) {
-      const items = index ? reader.querySelectorAll('h1,.policy-block') : overview?.querySelectorAll('.hero > *, .features > div') || [];
-      Array.from(items).slice(0,5).forEach((el,i) => {
+      const items = index ? reader.querySelectorAll('h1,.policy-block') : overview?.querySelectorAll('.hero > *, .features > div, .app-preview') || [];
+      Array.from(items).slice(0,6).forEach((el,i) => {
         const animation = el.animate([
-          {opacity:0,translate:(direction*9)+'px 5px'},
-          {opacity:1,translate:'0 0'}
-        ],{duration:255,delay:i*28,easing:'cubic-bezier(.2,.82,.24,1)',fill:'backwards'});
+          {opacity:0,translate:(direction*10)+'px 6px',scale:.985},
+          {opacity:1,translate:'0 0',scale:1}
+        ],{duration:330,delay:i*42,easing:'cubic-bezier(.2,.82,.24,1)',fill:'backwards'});
         entrances.add(animation);
         animation.onfinish = () => entrances.delete(animation);
       });
@@ -256,6 +262,38 @@
   if (!home) remember(current,document);
   if (current) paint(current,location.hash,true);
   else select(0);
+  // Load/scroll reveals. CSS (lite.css) hides targets only under
+  // .can-reveal (set in <head> when motion is allowed), so lite and
+  // reduced-motion users always see content immediately. Observer
+  // adds .in; a fallback timer guarantees nothing stays hidden.
+  // Keep this selector list in sync with the reveal list in lite.css.
+  try {
+    const targets = Array.from(document.querySelectorAll(
+      '.topbar,.card h1,.card .intro,.links a,#projects,#about,#about + .projects,header:not(.topbar),.app-preview,.hero figure,.hero .brand,.hero h1,.hero p,.hero .action,.hero .controls,.features > div,#account,article > h1,article > small,.policy-block,footer'
+    )).filter(el => !el.closest('.policy-preview'));
+    const perParent = new Map();
+    targets.forEach(el => {
+      const parent = el.parentElement;
+      const count = perParent.get(parent) || 0;
+      perParent.set(parent, count + 1);
+      el.style.setProperty('--order', Math.min(count, 6));
+    });
+    const showAll = () => targets.forEach(el => el.classList.add('in'));
+    if ('IntersectionObserver' in window && !reduced.matches) {
+      const io = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in');
+            io.unobserve(entry.target);
+          }
+        }
+      }, {threshold:.08, rootMargin:'0px 0px -6% 0px'});
+      targets.forEach(el => io.observe(el));
+      setTimeout(showAll, 1800);
+    } else {
+      showAll();
+    }
+  } catch {}
   async function open(index,url,restore) {
     const ticket = ++revision;
     if (!index && !overview && !home) return location.assign(url.href);

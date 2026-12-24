@@ -68,6 +68,7 @@ footer span {margin-right:auto}
 body {isolation:isolate}
 .scene {
   position:fixed;inset:0;overflow:hidden;z-index:-1;pointer-events:none;
+  transition:opacity .5s ease;
   --glow:color-mix(in srgb,var(--accent) 65%,transparent);
   --cool:color-mix(in srgb,var(--accent) 34%,#7184ff);
   background:radial-gradient(ellipse at 95% 25%,color-mix(in srgb,var(--cool) 20%,transparent),transparent 54%),
@@ -84,7 +85,7 @@ body {isolation:isolate}
 }
 .scene i {
   position:absolute;width:clamp(100px,17vw,280px);aspect-ratio:1;top:14%;right:5%;
-  border-radius:50%;opacity:.65;
+  border-radius:50%;opacity:.45;
   background:radial-gradient(ellipse 29% 10% at 42% 6%,#fff7,transparent),
     radial-gradient(circle at 48% 45%,transparent 52%,#ffffff0d 61%,var(--glow) 70%,transparent 72%),
     linear-gradient(145deg,#ffffff26,transparent 47%,#ffffff0f);
@@ -93,11 +94,23 @@ body {isolation:isolate}
 }
 .scene i:nth-child(2){width:clamp(68px,9vw,140px);right:42%;top:68%;animation-delay:-6s;animation-duration:14s}
 .scene i:nth-child(3){width:56px;right:86%;top:8%;animation-delay:-3s;opacity:.4}
-@keyframes aurora{to{transform:translate(-12%,14%) rotate(12deg) scale(1.12)}}
-@keyframes tide{to{transform:translate(16%,-18%) rotate(-14deg)}}
-@keyframes float-glass{to{transform:translate(-25%,32%) rotate(36deg)}}
+@keyframes aurora{
+  0%{opacity:.55;transform:rotate(-24deg) translate(0,0) scale(1)}
+  55%{opacity:.85}
+  100%{opacity:.7;transform:translate(-12%,14%) rotate(12deg) scale(1.12)}
+}
+@keyframes tide{
+  0%{opacity:.26;transform:rotate(16deg) translate(0,0) scale(1)}
+  50%{opacity:.4}
+  100%{opacity:.3;transform:translate(16%,-18%) rotate(-14deg) scale(1.08)}
+}
+@keyframes float-glass{
+  0%{transform:translate(0,0) rotate(0deg)}
+  55%{transform:translate(-6%,9%) rotate(10deg)}
+  100%{transform:translate(-12%,17%) rotate(18deg)}
+}
 @media(prefers-reduced-motion:no-preference){
-  [data-playing] .scene::before,[data-playing] .scene::after,[data-playing] .scene i{animation-play-state:running}
+  [data-playing] .scene::before,[data-playing] .scene::after,[data-playing] .scene i{animation-play-state:running;will-change:transform}
 }
 @media(max-width:740px){
   .scene i:first-child{top:48%;right:-6%;width:170px}
