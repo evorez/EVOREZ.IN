@@ -13,7 +13,7 @@
   }
   const style = document.createElement('style');
   style.textContent = `
-    body:has(.exec-tabs):has(main article){max-width:1040px}
+    body:has(> header .exec-tabs):has(main article){max-width:1040px}
     .exec-tabs {
       --fg:var(--ink,var(--text)); --edge:var(--line,var(--projects-border));
       display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;
