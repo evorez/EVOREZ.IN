@@ -62,10 +62,109 @@
       .policy-block{transition:border-color .25s}
       .policy-block:hover{border-color:color-mix(in srgb,var(--tint) 40%,var(--edge))}
     }
+
+    /* A thin bright rim and a second inset reflection define the curved edge. */
+    body :is(.hero figure,.features>div,.policy-view .policy-block){
+      --surface:var(--panel,var(--bg));--shine:var(--accent,var(--text));
+      position:relative;isolation:isolate;
+      background:linear-gradient(135deg,#ffffff15,transparent 36%,#ffffff04 73%,#ffffff12),
+        color-mix(in srgb,var(--surface) 63%,transparent);
+      -webkit-backdrop-filter:blur(22px) saturate(155%);backdrop-filter:blur(22px) saturate(155%);
+      border:1px solid color-mix(in srgb,var(--ink,var(--text)) 13%,transparent);
+      box-shadow:inset 0 1px 1px #ffffff42,inset 0 -2px 5px #ffffff0c,0 18px 48px #0002;
+      transition:transform .48s cubic-bezier(.2,.85,.25,1.2),box-shadow .3s;
+    }
+    body :is(.hero figure,.features>div,.policy-view .policy-block)::before,
+    body :is(.hero figure,.features>div,.policy-view .policy-block)::after{
+      content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none
+    }
+    body :is(.hero figure,.features>div,.policy-view .policy-block)::before{
+      inset:-1px;padding:1.4px;
+      background:linear-gradient(132deg,#ffffffce,transparent 27%,transparent 60%,color-mix(in srgb,var(--shine) 55%,transparent) 85%,#ffffff91);
+      -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+      -webkit-mask-composite:xor;mask-composite:exclude
+    }
+    body :is(.hero figure,.features>div,.policy-view .policy-block)::after{
+      background:radial-gradient(210px circle at var(--px,20%) var(--py,0%),#ffffff23,transparent 85%);
+      opacity:0;transition:opacity .5s
+    }
+    body .policy-view .policy-block{--surface:var(--panel,var(--bg));background-color:color-mix(in srgb,var(--surface) 78%,transparent)}
+    body .exec-tabs{box-shadow:inset 0 1px 1px #ffffff42,0 6px 24px #0001;-webkit-backdrop-filter:blur(20px) saturate(160%)}
+    body .exec-tabs::before{box-shadow:inset 0 1px 2px #ffffff75,inset 0 -3px 6px #0002,0 3px 10px #0003}
+    @media(prefers-reduced-motion:no-preference){
+      body :is(.hero figure,.features>div,.policy-view .policy-block).lit::after{opacity:1;transition-duration:.1s}
+      body :is(.hero figure,.features>div,.policy-view .policy-block).pressed{transform:scale(.985);transition-duration:.14s}
+    }
+    @media(prefers-reduced-transparency:reduce),(forced-colors:active){
+      body :is(.hero figure,.features>div,.policy-view .policy-block){background:var(--surface);backdrop-filter:none}
+      body .scene,body :is(.hero figure,.features>div,.policy-view .policy-block)::before{display:none}
+    }
     @media(forced-colors:active){nav.exec-tabs a[aria-current]{outline:2px solid Highlight}}
   `;
   document.head.append(style);
   nav.classList.add('exec-tabs');
+  if (!home && !document.querySelector('.scene')) {
+    const sky = document.createElement('div');
+    sky.className = 'scene';
+    sky.setAttribute('aria-hidden','true');
+    sky.innerHTML = '<i></i><i></i><i></i>';
+    document.body.prepend(sky);
+    try {
+      const base = localStorage.getItem('executing-base');
+      if (base) document.documentElement.dataset.base = base;
+    } catch {}
+  }
+  if (!home) {
+    const root = document.documentElement;
+    const pause = document.createElement('button');
+    pause.className = 'sky-toggle';
+    pause.type = 'button';
+    nav.after(pause);
+    const original = document.getElementById('motion');
+    const sync = () => {
+      const running = root.hasAttribute('data-playing');
+      pause.setAttribute('aria-label',running ? 'Pause aurora' : 'Play aurora');
+      pause.innerHTML = '<svg width="16" height="16" aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path d="' +
+        (running ? 'M3 2h3v12H3zM10 2h3v12h-3z' : 'M4 2l10 6-10 6z') + '"/></svg>';
+    };
+    if (!original) {
+      try {
+        root.toggleAttribute('data-playing', (localStorage.getItem('executing-motion') ?? localStorage.getItem('evorez-auto')) !== '0');
+      } catch {}
+    }
+    pause.onclick = () => {
+      if (original) return original.click();
+      const playing = root.toggleAttribute('data-playing');
+      try { localStorage.setItem('executing-motion',playing?'1':'0') } catch {}
+    };
+    new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-playing']});
+    sync();
+  }
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let active, frame;
+  function release(){
+    cancelAnimationFrame(frame);
+    active?.classList.remove('lit','pressed');
+    active = null;
+  }
+  function reflect(e){
+    if (reduced.matches || !e.isPrimary) return;
+    const card = e.target.closest(home ? '.policy-block' : 'figure,.features>div,.policy-block');
+    if (card !== active) release();
+    if (!card) return;
+    active = card;
+    if (e.type === 'pointerdown') card.classList.add('pressed');
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--px', (e.clientX - rect.left) + 'px');
+      card.style.setProperty('--py', (e.clientY - rect.top) + 'px');
+      card.classList.add('lit');
+    });
+  }
+  for (const type of ['pointermove','pointerdown']) document.addEventListener(type,reflect,{passive:true});
+  for (const type of ['pointerup','pointercancel','pointerleave']) document.addEventListener(type,release);
+  window.addEventListener('blur',release);
   const overview = !home && main.querySelector('.hero') ? main : null;
   const reader = overview ? document.createElement('main') : main;
   if (overview) {reader.hidden = true; overview.after(reader)}
@@ -101,6 +200,7 @@
   function paint(index, hash, initial = false) {
     const direction = index < current ? -1 : 1;
     select(index);
+    document.body.classList.toggle('reading-policy',!home && index !== 0);
     if (overview) overview.hidden = index !== 0;
     reader.hidden = !index;
     if (index) {

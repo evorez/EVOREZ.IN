@@ -22,11 +22,6 @@
     :root:not([data-base="light"]) {color-scheme:dark;--ink:#faf9fc;--muted:#b8b7c1;--line:#303035;--panel:#17171c;--accent:var(--tone)}
     :root[data-base="light"] {--bg:#faf9f8;--tone:#bd1433;--accent:var(--tone)}
     body {isolation:isolate;background-color:var(--bg);transition:background-color .35s,color .35s}
-    .scene {position:absolute;inset:0 0 auto;height:840px;pointer-events:none;overflow:hidden;z-index:-1;mask-image:linear-gradient(black 75%,transparent)}
-    .scene::before {content:"";position:absolute;inset:0;background:radial-gradient(ellipse 45% 58% at 76% 43%,color-mix(in srgb,var(--accent) 26%,transparent),transparent),radial-gradient(ellipse 40% 50% at 0 12%,color-mix(in srgb,var(--accent) 10%,transparent),transparent)}
-    .scene svg {width:120%;height:55%;position:absolute;left:-10%;top:26%;stroke:var(--accent);fill:none;opacity:.3;mask-image:linear-gradient(90deg,#0003 2%,#0001 30%,black 68%)}
-    html[data-playing] .scene svg {animation:drift 11s ease-in-out infinite alternate}
-    @keyframes drift {from{transform:translate(-5%,4%)}to{transform:translate(6%,-5%)}}
     header {border:0;padding-block:22px}
     nav {gap:0;padding:3px;border:1px solid var(--line);background:var(--glass);border-radius:40px}
     nav a {padding:10px 16px;border-radius:30px;font-size:.86rem}
@@ -51,7 +46,7 @@
     .controls svg,.features svg {width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
     .controls [hidden], [data-playing] .play, html:not([data-playing]) .pause {display:none}
     #mode {border:1px solid var(--line);margin-right:6px}
-    figure {position:relative;overflow:hidden;isolation:isolate;backdrop-filter:blur(22px);background:linear-gradient(140deg,color-mix(in srgb,var(--accent) 8%,transparent),transparent 55%),var(--glass);border:1px solid color-mix(in srgb,var(--accent) 23%,var(--line));box-shadow:inset 0 1px #ffffff1f,0 24px 65px #0002; padding:clamp(20px,2.4vw,30px)}
+    figure {padding:clamp(20px,2.4vw,30px);border-radius:34px}
     figcaption small {font-size:.76rem;display:flex;align-items:center;gap:8px}
     figcaption small::before {content:"";height:7px;width:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
     .ring {width:166px;margin:20px auto;font-variant-numeric:tabular-nums}
@@ -68,10 +63,11 @@
     figure label:active input {transform:scale(.82)}
     figure label:hover {color:var(--accent)}
     .features {gap:12px;border:0;padding:0}
-    .features div {padding:24px;border:1px solid var(--line);background:var(--glass);border-radius:22px;transition:transform .3s,border-color .3s}
+
+    .features div {padding:24px;border-radius:24px}
     .features svg {color:var(--accent);width:26px;height:26px;margin-bottom:18px}
     .features p {font-size:.95rem}
-    @media(hover:hover){.features div:hover {transform:translateY(-5px);border-color:var(--accent)}}
+
     #account {margin-top:60px;scroll-margin:30px}
     @media(max-width:740px){
       header {padding-block:12px}
@@ -82,7 +78,7 @@
       .hero h1 {font-size:clamp(2.1rem,10.4vw,3.8rem);margin-top:20px}
       .hero p {font-size:1rem;margin-inline:auto}
       .action,.controls {margin-top:8px}
-      .scene svg {top:45%;height:48%;mask-image:none;opacity:.23}
+
       .features div {padding:20px}
       .features svg {float:left;margin:0 12px 0 0}
       .ring {width:142px}
@@ -93,7 +89,7 @@
   </style>
 </head>
 <body>
-  <div class="scene" aria-hidden="true"><svg viewBox="0 0 1600 450" preserveAspectRatio="none"></svg></div>
+  <div class="scene" aria-hidden="true"><i></i><i></i><i></i></div>
   <header>
     <a class="back" href="/#projects"><span aria-hidden="true">←</span> Evorez Labs</a>
     <nav aria-label="Executing"><a href="/executing/" aria-current="page">Overview</a><a href="/executing/privacy/">Privacy</a><a href="/executing/terms/">Terms</a></nav>
@@ -111,7 +107,7 @@
           <button data-color="purple" aria-label="Use purple accent"></button>
           <button data-color="blue" aria-label="Use blue accent"></button>
           <button data-color="green" aria-label="Use green accent"></button>
-          <button id="motion" aria-label="Pause color waves"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14m8-14v14"/><path class="play" d="M7 4v16l12-8Z"/></svg></button>
+          <button id="motion" aria-label="Pause aurora"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14m8-14v14"/><path class="play" d="M7 4v16l12-8Z"/></svg></button>
         </div>
       </div>
       <figure aria-label="Interactive sample day">
@@ -169,7 +165,7 @@
         btn.style.setProperty('--dot',palette[btn.dataset.color][Number(light)]);
         btn.setAttribute('aria-pressed',String(btn.dataset.color===color));
       });
-      motion.setAttribute('aria-label',playing?'Pause color waves':'Play color waves');
+      motion.setAttribute('aria-label',playing?'Pause aurora':'Play aurora');
       motion.title = motion.getAttribute('aria-label');
       root.toggleAttribute('data-playing',playing);
       clearTimeout(timer);
@@ -213,12 +209,6 @@
     tasks.forEach(task=>task.onchange=update);
     update();
     window.addEventListener('pageshow',()=>update());
-    const wave=document.querySelector('.scene svg');
-    for(let i=0;i<25;i++){
-      const path=document.createElementNS('http://www.w3.org/2000/svg','path');
-      path.setAttribute('d','M0 '+(230-i*5)+' C360 '+(90+i*11)+' 445 '+(510-i*8)+' 800 '+(235-i*4)+' S1190 '+(45+i*12)+' 1600 '+(220-i*5));
-      wave.append(path);
-    }
   })();
   </script>
   <script src="/executing/legal.js" defer></script>
