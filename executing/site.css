@@ -1,12 +1,8 @@
 :root {
-  color-scheme: dark;
-  --bg:#0b0b0e; --ink:#faf9fc; --muted:#b8b7c1; --line:#303035;
-  --panel:#17171c; --accent:#ff6478;
+  color-scheme: light;
+  --bg:#faf8ff; --ink:#1d1730; --muted:#736d87; --line:#e9e1ff;
+  --panel:#ffffff; --accent:#7c3aed;
 }
-@media(prefers-color-scheme:light) {
-  :root:not([data-base="dark"]) {color-scheme:light; --bg:#faf9f8; --ink:#19171a; --muted:#5c5660; --line:#dedade; --panel:white; --accent:#bb1234}
-}
-:root[data-base="light"] {color-scheme:light; --bg:#faf9f8; --ink:#19171a; --muted:#5c5660; --line:#dedade; --panel:white; --accent:#bb1234}
 * {box-sizing:border-box}
 body {width:min(100% - 40px,1040px); margin:auto; background:var(--bg); color:var(--ink); font:1rem/1.7 system-ui,sans-serif; overflow-wrap:anywhere}
 header,footer,nav,.back,.brand,.action,figcaption,figure li {display:flex; align-items:center; flex-wrap:wrap}
@@ -23,11 +19,7 @@ nav a {color:var(--muted)}
 main {padding:clamp(38px,7vw,84px) 0}
 body:has(article) {max-width:760px}
 .brand {gap:12px; font-size:1.2rem; font-weight:800; letter-spacing:-.035em}
-.brand-x {color:#ff5056}
-:root[data-base="light"] .brand-x {color:#c01825}
-@media(prefers-color-scheme:light) {
-  :root:not([data-base="dark"]) .brand-x {color:#c01825}
-}
+.brand-x {color:#c01825}
 h1,h2,figcaption {line-height:1.1; letter-spacing:-.045em; margin:0}
 h1 {font-size:clamp(2.1rem,6vw,4.6rem); margin:28px 0 12px}
 h2 {font-size:1.45rem}
@@ -37,7 +29,7 @@ em,.action {font-style:normal; color:var(--accent)}
 .hero {display:grid; grid-template-columns:1.55fr 1fr; gap:5%; align-items:center; margin:16px 0 64px}
 .hero p {max-width:44ch; font-size:1.1rem}
 .action {gap:10px; margin-top:14px}
-figure {margin:0; background:linear-gradient(145deg,#fa20441c,transparent 52%),var(--panel); padding:clamp(20px,3vw,34px); border:1px solid var(--line); border-radius:28px; box-shadow:0 20px 65px #e3254312}
+figure {margin:0; background:linear-gradient(145deg,#7c3aed14,transparent 52%),var(--panel); padding:clamp(20px,3vw,34px); border:1px solid var(--line); border-radius:28px; box-shadow:0 20px 65px #7c3aed14}
 figcaption,.ring {font-weight:700; font-size:1.45rem}
 figure small {margin-left:auto; font-size:.82rem; font-weight:500; letter-spacing:0}
 .ring {position:relative; display:grid; place-items:center; width:138px; aspect-ratio:1; margin:24px auto}
@@ -117,7 +109,7 @@ body {isolation:isolate}
   .scene i:nth-child(2){right:78%;top:76%}
   .scene::before{inset:0 -45%;opacity:.52}
 }
-[data-base="light"] .scene{opacity:.6}
+.scene{opacity:.6}
 
 .sky-toggle{display:none}
 .reading-policy header{position:relative}
