@@ -149,7 +149,7 @@
     active = null;
   }
   function reflect(e){
-    if (lite() || reduced.matches || !e.isPrimary) return;
+    if (lite() || reduced.matches || !e.isPrimary || (e.pointerType === 'touch' && e.type === 'pointermove')) return;
     const card = e.target.closest(home ? '.policy-block' : 'figure,.features>div,.policy-block');
     if (card !== active) release();
     if (!card) return;
@@ -173,7 +173,11 @@
   const cache = new Map();
   let current = home ? 0 : Math.max(0,paths.indexOf(location.pathname));
   let revision = 0;
+  nav.addEventListener('animationend', e => {
+    if (e.animationName === 'ev-stretch') nav.classList.remove('travelling');
+  });
   function select(index) {
+    if (current !== index && !lite() && !reduced.matches) nav.classList.add('travelling');
     nav.style.setProperty('--position', index * 100 + '%');
     links.forEach((a,i) => {
       if (i === index) a.setAttribute('aria-current',home ? 'true' : 'page');
@@ -198,7 +202,17 @@
     }
     return article;
   }
+  const entrances = new Set();
+  function stopEntrances(){
+    release();
+    nav.classList.remove('travelling');
+    for (const animation of entrances) animation.cancel();
+    entrances.clear();
+  }
+  reduced.addEventListener?.('change',stopEntrances);
+  if (home) new MutationObserver(stopEntrances).observe(document.documentElement,{attributes:true,attributeFilter:['data-lite']});
   function paint(index, hash, initial = false) {
+    stopEntrances();
     const direction = index < current ? -1 : 1;
     select(index);
     document.body.classList.toggle('reading-policy',!home && index !== 0);
@@ -221,11 +235,15 @@
     }
     if (hash === '#delete') document.getElementById('delete')?.scrollIntoView({behavior:'instant'});
     if (!lite() && !matchMedia('(prefers-reduced-motion: reduce)').matches && main.animate && !hash) {
-      const items = index ? reader.querySelectorAll('h1,.policy-block') : [overview];
-      items.forEach((el,i) => el?.animate([
-        {opacity:0,transform:'translate('+direction*10+'px,14px)'},
-        {opacity:1,transform:'none'}
-      ],{duration:360,delay:Math.min(i,5)*48,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));
+      const items = index ? reader.querySelectorAll('h1,.policy-block') : overview?.querySelectorAll('.hero > *, .features > div') || [];
+      Array.from(items).slice(0,5).forEach((el,i) => {
+        const animation = el.animate([
+          {opacity:0,translate:(direction*9)+'px 5px'},
+          {opacity:1,translate:'0 0'}
+        ],{duration:255,delay:i*28,easing:'cubic-bezier(.2,.82,.24,1)',fill:'backwards'});
+        entrances.add(animation);
+        animation.onfinish = () => entrances.delete(animation);
+      });
     }
   }
   function remember(index,doc) {

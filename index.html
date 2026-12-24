@@ -606,8 +606,29 @@
     panel.style.setProperty('--origin-x', ox+'%');
     panel.style.setProperty('--origin-y', oy+'%');
   }
-  function openMenu(){ if(isOpen) return; setOrigin(); menu.classList.remove('closing'); menu.classList.add('open'); menu.setAttribute('aria-hidden','false'); btn.setAttribute('aria-expanded','true'); isOpen=true; closeBtn.focus(); }
-  function closeMenu(){ if(!isOpen) return; menu.classList.add('closing'); menu.classList.remove('open'); btn.setAttribute('aria-expanded','false'); setTimeout(()=>{ menu.classList.remove('closing'); menu.setAttribute('aria-hidden','true'); isOpen=false; btn.focus(); }, lite ? 0 : 320); }
+  let closeTimer;
+  function openMenu(){
+    if(isOpen) return;
+    clearTimeout(closeTimer);
+    setOrigin();
+    menu.classList.remove('closing');
+    menu.classList.add('open');
+    menu.setAttribute('aria-hidden','false');
+    btn.setAttribute('aria-expanded','true');
+    isOpen=true;
+    closeBtn.focus();
+  }
+  function closeMenu(){
+    if(!isOpen) return;
+    isOpen=false;
+    btn.setAttribute('aria-expanded','false');
+    btn.focus();
+    menu.setAttribute('aria-hidden','true');
+    menu.classList.add('closing');
+    menu.classList.remove('open');
+    closeTimer=setTimeout(()=>menu.classList.remove('closing'),
+      lite || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180);
+  }
   btn.addEventListener('click', (e)=>{ e.stopPropagation(); if(isOpen) closeMenu(); else openMenu(); });
   closeBtn.addEventListener('click', closeMenu);
   backdrop.addEventListener('click', closeMenu);
@@ -620,6 +641,7 @@
     const meta=document.querySelector('meta[name="theme-color"]'); if(meta) meta.content=base==='white'?'#ffffff':'#000000';
     autoBtn.classList.add('on'); autoBtn.setAttribute('aria-pressed','true'); autoBtn.textContent='◉ Auto · 4s';
     if(autoTimer) clearInterval(autoTimer);
+    if(document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     autoTimer=setInterval(()=>{ let idx=orderAccent.indexOf(accent); idx=(idx+1)%orderAccent.length; applyTheme(base, orderAccent[idx], true); }, 4000);
   }
   function stopAuto(){
@@ -629,6 +651,11 @@
     if(autoTimer){ clearInterval(autoTimer); autoTimer=null; }
     applyTheme(base,accent,false);
   }
+  function syncAuto(){
+    if(auto && !lite) startAuto();
+  }
+  document.addEventListener('visibilitychange',syncAuto);
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',syncAuto);
   autoBtn.addEventListener('click', ()=>{ if(lite) return; if(auto) stopAuto(); else startAuto(); });
   liteBtn.addEventListener('click', ()=> setLite(!lite));
   applyTheme(base, accent, false);

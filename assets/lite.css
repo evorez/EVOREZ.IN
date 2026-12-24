@@ -15,3 +15,76 @@ html[data-lite="true"] :is(.hero figure,.features>div,.policy-view .policy-block
   box-shadow:none!important;
 }
 html[data-lite="true"] #autoBtn:disabled {opacity:.65;cursor:default}
+
+/* Motion follows the user's action. Keep layout and hit areas stable. */
+@keyframes ev-enter {
+  from {opacity:0;translate:0 9px}
+  to {opacity:1;translate:0 0}
+}
+@keyframes ev-glint {
+  from {transform:translateX(-115%) skewX(-18deg)}
+  to {transform:translateX(115%) skewX(-18deg)}
+}
+@keyframes ev-stretch {
+  0%,100% {scale:1 1}
+  36% {scale:1.09 .94}
+  76% {scale:.99 1.01}
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-lite="true"]) {
+    --ev-settle:cubic-bezier(.2,.82,.24,1);
+    --ev-spring:cubic-bezier(.22,1.28,.36,1);
+  }
+  html:not([data-lite="true"]) #projects[open] .project-list {animation:none}
+  html:not([data-lite="true"]) #projects[open] .project-item {
+    animation:ev-enter 310ms var(--ev-settle) backwards;
+    animation-delay:calc(var(--order,0) * 38ms);
+  }
+  .project-item:nth-child(2){--order:1}
+  .project-item:nth-child(3){--order:2}
+  .project-item:nth-child(4){--order:3}
+  .project-logo {position:relative;isolation:isolate}
+  .project-logo::after {
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(90deg,transparent 15%,#ffffff52,transparent 85%);
+    transform:translateX(-115%) skewX(-18deg);
+  }
+  html:not([data-lite="true"]) .project-item:focus-within .project-logo::after,
+  html:not([data-lite="true"]) .project-item:active .project-logo::after {
+    animation:ev-glint 480ms ease-out;
+  }
+  html:not([data-lite="true"]) .theme-menu .theme-panel {
+    transition:transform 300ms var(--ev-spring),opacity 155ms ease-out;
+    will-change:auto;
+  }
+  html:not([data-lite="true"]) .theme-menu.closing .theme-panel {
+    transition:transform 145ms ease-in,opacity 130ms ease-in;
+  }
+  html:not([data-lite="true"]) .theme-menu.open :is(.mode-row,.menu-section) {
+    animation:ev-enter 225ms var(--ev-settle) 45ms backwards;
+  }
+  html:not([data-lite="true"]) .theme-menu.open .menu-section:last-child {animation-delay:80ms}
+  html:not([data-lite="true"]) :is(.links a,.theme-btn,.theme-pill,.theme-dot,.auto-btn,.lite-btn,.controls button,.project-logo,.project-state svg,.back,.action a) {
+    transition:scale 240ms var(--ev-spring),transform 215ms var(--ev-settle);
+  }
+  html:not([data-lite="true"]) :is(.links a,.theme-btn,.theme-pill,.theme-dot,.auto-btn,.lite-btn,.controls button,.back,.action a):active,
+  html:not([data-lite="true"]) .project-item:active .project-logo {
+    scale:.94;transition-duration:75ms;
+  }
+  html:not([data-lite="true"]) body nav.exec-tabs::before {transition:transform 320ms cubic-bezier(.24,.88,.3,1.04)}
+  html:not([data-lite="true"]) body nav.exec-tabs.travelling::before {animation:ev-stretch 320ms ease-out}
+  html:not([data-lite="true"]) body nav.exec-tabs a {transition:color 145ms ease}
+  @media (hover:hover) and (pointer:fine) {
+    html:not([data-lite="true"]) .project-item:hover .project-logo::after {animation:ev-glint 550ms ease-out}
+    html:not([data-lite="true"]) .project-link:hover .project-state svg {transform:translate(2px,-2px)}
+    html:not([data-lite="true"]) .back:hover {transform:translateX(-3px)}
+  }
+}
+@media (hover:none), (prefers-reduced-motion:reduce) {
+  .project-item:hover,.links a:hover,.theme-btn:hover,.theme-pill:hover,.theme-dot:hover {transform:none}
+}
+@media (prefers-reduced-motion:reduce) {
+  html,body *,body *::before,body *::after {transition:none!important;animation:none!important;scroll-behavior:auto!important}
+  .scene,#motion,.sky-toggle {display:none!important}
+}
+html[data-lite="true"] :is(.project-item,.links a,.theme-btn,.theme-pill,.theme-dot):hover {transform:none}
