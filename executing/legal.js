@@ -8,7 +8,6 @@
   const store = { get(k){try{return localStorage.getItem(k)}catch{return null}}, set(k,v){try{localStorage.setItem(k,v)}catch{}} };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let timer = null;
-  const liteOn = () => de.dataset.lite === 'true';
   function applyFromStore(){
     const b = store.get('evorez-base'), a = store.get('evorez-accent');
     de.dataset.base = validBase.includes(b) ? b : 'white';
@@ -18,7 +17,7 @@
   function stopAuto(){ if (timer){clearInterval(timer); timer=null;} de.removeAttribute('data-auto-wave'); }
   function startAuto(){
     stopAuto();
-    if (liteOn() || document.hidden || reduced.matches) return;
+    if (document.hidden || reduced.matches) return;
     de.setAttribute('data-auto-wave','');
     timer = setInterval(() => {
       const idx = (order.indexOf(de.dataset.accent) + 1) % order.length;
@@ -30,7 +29,7 @@
   let waveTimer = null;
   function sync(doWave){
     const autoOn = store.get('evorez-auto') === '1';
-    if (doWave && !autoOn && !liteOn() && !reduced.matches){
+    if (doWave && !autoOn && !reduced.matches){
       de.setAttribute('data-wave','');
       clearTimeout(waveTimer);
       waveTimer = setTimeout(()=>de.removeAttribute('data-wave'), 750);

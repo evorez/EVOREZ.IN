@@ -19,13 +19,24 @@ html[data-lite="true"] :is(.hero figure,.features>div,.policy-view .policy-block
   background:var(--panel,var(--projects-bg1,var(--bg)))!important;
   box-shadow:none!important;
 }
-html[data-lite="true"] #autoBtn:disabled {opacity:.65;cursor:default}
+/* Auto + Lite together: only the root colour-wave transitions are exempt
+   from the blanket kill above; every other Lite behaviour (no animations,
+   blur or backdrop filters) stays. Wrapped in no-preference so
+   reduced-motion still disables the wave entirely. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-lite="true"][data-wave] {
+    transition:--glow1 .65s ease,--glow2 .65s ease,--glow3 .65s ease,--card-border .65s ease,--card-glow .65s ease,--status-bg .65s ease,--status-border .65s ease,--status-text .65s ease,--link-border .65s ease,--link-accent-bg .65s ease,--link-accent-border .65s ease,--link-accent-glow .65s ease,--projects-border .65s ease,--projects-glow .65s ease,--avatar-ring .65s ease,--avatar-glow .65s ease,--tone .65s ease,--tone2 .65s ease,--tone3 .65s ease!important;
+  }
+  html[data-lite="true"][data-auto-wave] {
+    transition:--glow1 2.2s ease-in-out 0s,--glow2 2.2s ease-in-out .36s,--glow3 2.2s ease-in-out .72s,--card-border 2.2s ease-in-out .18s,--card-glow 2.2s ease-in-out .18s,--status-bg 2.2s ease-in-out .18s,--status-border 2.2s ease-in-out .18s,--status-text 2.2s ease-in-out .18s,--link-border 2.2s ease-in-out .18s,--link-accent-bg 2.2s ease-in-out .18s,--link-accent-border 2.2s ease-in-out .18s,--link-accent-glow 2.2s ease-in-out .18s,--projects-border 2.2s ease-in-out .18s,--projects-glow 2.2s ease-in-out .18s,--avatar-ring 2.2s ease-in-out .18s,--avatar-glow 2.2s ease-in-out .18s,--tone 2.2s ease-in-out 0s,--tone2 2.2s ease-in-out .36s,--tone3 2.2s ease-in-out .72s!important;
+  }
+}
 
 /* ============================================================
    Motion system (shared: home + Executing)
    - Full spring motion in normal mode.
    - Lite keeps only compositor-cheap opacity/transform cues
-     (no backdrop blur, glint, animated aurora, halo or colour wave).
+     (no backdrop blur, glint, animated aurora or halo; the root colour wave is exempt so Auto still blends in Lite — see Auto + Lite note above).
    - prefers-reduced-motion disables everything (see bottom).
    - Content is visible by default everywhere: entrances only
      ever hide via .can-reveal + :not(.in), so no-JS, lite and

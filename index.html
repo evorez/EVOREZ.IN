@@ -470,7 +470,6 @@
   [data-lite="true"][data-base="white"] .card h1 .hero-accent{ text-shadow: 0 1px 0 rgba(255,255,255,1), 0 0 31.25px rgba(255,255,255,1), 0 6.25px 34.4px rgba(0,0,0,.0875)!important; filter: blur(0.15px); }
   [data-lite="true"] .brand .dot,[data-lite="true"] .pulse{animation:none!important}
   [data-lite="true"] .theme-menu .theme-backdrop{backdrop-filter:none!important;background:rgba(0,0,0,.625)!important}
-  [data-lite="true"] html[data-auto-wave]{transition:none!important}
 
 
   /* Desktop portfolio. Keep the narrow layout and its disclosure unchanged. */
@@ -651,20 +650,12 @@
     if(v){document.documentElement.setAttribute('data-lite','true');document.body.setAttribute('data-lite','true');liteBtn.classList.add('on');liteBtn.textContent='◉ Lite';liteBtn.setAttribute('aria-pressed','true');}
     else {document.documentElement.removeAttribute('data-lite');document.body.removeAttribute('data-lite');liteBtn.classList.remove('on');liteBtn.textContent='◎ Lite';liteBtn.setAttribute('aria-pressed','false');}
     if(save) storage.setItem(LITE_KEY, v?'1':'0');
-    autoBtn.disabled = v;
-    if (v) {
-      clearInterval(autoTimer);
-      autoTimer=null;
-      document.documentElement.removeAttribute('data-auto-wave');
-      autoBtn.classList.remove('on');
-      autoBtn.setAttribute('aria-pressed','false');
-      autoBtn.textContent='Auto · Lite';
-    } else if (auto) startAuto();
-    else autoBtn.textContent='◎ Auto';
+    // Auto and Lite are independent: toggling Lite never stops Auto.
+    if (auto) startAuto();
   }
   let waveTimer=null;
   function applyTheme(b,a,save=true,wave=false){
-    if(wave && !lite){
+    if(wave && !matchMedia('(prefers-reduced-motion: reduce)').matches){
       document.documentElement.setAttribute('data-wave','');
       clearTimeout(waveTimer);
       waveTimer=setTimeout(()=>document.documentElement.removeAttribute('data-wave'), 750);
@@ -733,11 +724,11 @@
     applyTheme(base,accent,false);
   }
   function syncAuto(){
-    if(auto && !lite) startAuto();
+    if(auto) startAuto();
   }
   document.addEventListener('visibilitychange',syncAuto);
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',syncAuto);
-  autoBtn.addEventListener('click', ()=>{ if(lite) return; if(auto) stopAuto(); else startAuto(); });
+  autoBtn.addEventListener('click', ()=>{ if(auto) stopAuto(); else startAuto(); });
   liteBtn.addEventListener('click', ()=> setLite(!lite));
   applyTheme(base, accent, false);
   setLite(lite,false);
