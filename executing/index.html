@@ -18,10 +18,10 @@
   </script>
 <style>
     @property --tone {syntax:"<color>";inherits:true;initial-value:#ff5268}
-    :root {--bg:#08090c;--tone:#ff5268;--accent:var(--tone);--glass:color-mix(in srgb,var(--panel) 75%,transparent);transition:--tone 1.6s ease;scroll-behavior:smooth}
+    :root {--bg:#08090c;--tone:#ff5268;--accent:var(--tone);--glass:color-mix(in srgb,var(--panel) 75%,transparent);transition:--tone 1.3s cubic-bezier(.22,1,.36,1);scroll-behavior:smooth}
     :root:not([data-base="light"]) {color-scheme:dark;--ink:#faf9fc;--muted:#b8b7c1;--line:#303035;--panel:#17171c;--accent:var(--tone)}
     :root[data-base="light"] {--bg:#faf9f8;--tone:#bd1433;--accent:var(--tone)}
-    body {isolation:isolate;background-color:var(--bg);transition:background-color .35s,color .35s}
+    body {isolation:isolate;background-color:var(--bg);transition:background-color .5s cubic-bezier(.22,1,.36,1),color .5s cubic-bezier(.22,1,.36,1)}
     header {border:0;padding-block:22px}
     nav {gap:0;padding:3px;border:1px solid var(--line);background:var(--glass);border-radius:40px}
     nav a {padding:10px 16px;border-radius:30px;font-size:.86rem}
@@ -35,10 +35,11 @@
     h1 {font-size:clamp(2.6rem,5.7vw,4.48rem);letter-spacing:-.065em;line-height:1.055}
     .hero p {max-width:38ch;text-wrap:pretty}
     .action {margin-top:16px;color:var(--ink)}
-    .action span {color:var(--accent)}
+    .action span {color:var(--accent);display:inline-block;transition:transform .26s cubic-bezier(.22,1.28,.36,1)}
+    .action:hover span {transform:translateY(2px)}
     .controls {display:none}
     .js .controls {display:flex;align-items:center;flex-wrap:wrap;margin-top:20px;gap:2px}
-    .controls button {width:44px;height:44px;display:grid;place-items:center;border-radius:50%;transition:transform .25s}
+    .controls button {width:44px;height:44px;display:grid;place-items:center;border-radius:50%;transition:transform .3s cubic-bezier(.22,1.28,.36,1),background-color .25s ease,scale .24s cubic-bezier(.22,1.28,.36,1)}
     .controls button:active {transform:scale(.88)}
     .controls button:hover {background:var(--glass)}
     .controls [data-color]::before {content:"";width:18px;height:18px;border-radius:50%;background:var(--dot)}
@@ -52,14 +53,14 @@
     .ring {width:166px;margin:20px auto;font-variant-numeric:tabular-nums}
     .ring svg {stroke-width:6}
     html:not(.js) #arc {stroke-dashoffset:33.333}
-    #arc {stroke:var(--accent);transition:stroke-dashoffset .6s cubic-bezier(.26,.8,.25,1);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--accent) 40%,transparent))}
+    #arc {stroke:var(--accent);transition:stroke-dashoffset .6s cubic-bezier(.26,.8,.25,1),opacity .3s ease;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--accent) 40%,transparent))}
     .ring output {text-align:center;font-size:2.1rem;letter-spacing:-.055em;line-height:1.1}
     .ring small {display:block;letter-spacing:0;margin-top:6px}
     figure li {padding:0}
-    figure label {display:flex;align-items:center;width:100%;gap:12px;cursor:pointer;padding:14px 0;min-height:52px}
-    figure input {margin:0;appearance:none;width:23px;height:23px;border-radius:50%;border:1.5px solid var(--muted);display:grid;place-items:center;transition:background .25s,transform .25s;flex:none}
+    figure label {display:flex;align-items:center;width:100%;gap:12px;cursor:pointer;padding:14px 0;min-height:52px;transition:color .22s ease}
+    figure input {margin:0;appearance:none;width:23px;height:23px;border-radius:50%;border:1.5px solid var(--muted);display:grid;place-items:center;transition:background-color .25s ease,border-color .25s ease,transform .3s cubic-bezier(.22,1.28,.36,1);flex:none}
     figure input:checked {background:var(--accent);border-color:var(--accent)}
-    figure input:checked::after {content:"";width:9px;height:5px;border:solid var(--bg);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+    figure input:checked::after {content:"";width:9px;height:5px;border:solid var(--bg);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg);animation:ev-check .32s cubic-bezier(.22,1.28,.36,1)}
     figure label:active input {transform:scale(.82)}
     figure label:hover {color:var(--accent)}
     .features {gap:12px;border:0;padding:0}
@@ -93,6 +94,7 @@
   try {
     if (localStorage.getItem('evorez-lite') === '0') delete document.documentElement.dataset.lite;
   } catch {}
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('can-reveal');
 </script>
 </head>
 <body>
@@ -186,11 +188,19 @@
       root.dataset.base=root.dataset.base==='light'?'dark':'light';
       save('executing-base',root.dataset.base);
       render();
+      if(!lite && !reduce.matches && mode.animate) mode.animate([
+        {transform:'rotateY(0deg) scale(1)'},
+        {transform:'rotateY(90deg) scale(.82)',offset:.45},
+        {transform:'rotateY(0deg) scale(1)'}
+      ],{duration:300,easing:'cubic-bezier(.22,1.1,.36,1)'});
     };
     motion.onclick=()=>{
       playing=!playing;
       save('executing-motion',playing?'1':'0');
       render();
+      if(!lite && !reduce.matches && motion.animate) motion.animate([
+        {transform:'scale(1)'},{transform:'scale(.86)'},{transform:'scale(1.06)'},{transform:'scale(1)'}
+      ],{duration:260,easing:'cubic-bezier(.22,1.28,.36,1)'});
     };
     swatches.forEach(btn=>btn.onclick=()=>{
       color=btn.dataset.color;
@@ -210,8 +220,19 @@
       arc.style.strokeDashoffset=100-count*100/tasks.length;
       arc.style.opacity=count?1:0;
       document.querySelector('output').innerHTML=Math.round(count*100/tasks.length)+'%<small>'+count+' of '+tasks.length+' done</small>';
-      if(!lite && event && count===tasks.length && !reduce.matches && ring.animate){
-        ring.animate([{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:470});
+      if(!lite && event && !reduce.matches){
+        const out=document.querySelector('output');
+        if(out && count && out.animate) out.animate([
+          {opacity:.35,transform:'translateY(3px) scale(.94)'},
+          {opacity:1,transform:'translateY(-1px) scale(1.03)',offset:.55},
+          {opacity:1,transform:'translateY(0) scale(1)'}
+        ],{duration:240,easing:'cubic-bezier(.22,1.28,.36,1)'});
+        if(count===tasks.length && ring.animate) ring.animate([
+          {transform:'scale(1)'},
+          {transform:'scale(1.07)',offset:.35},
+          {transform:'scale(1.02)',offset:.68},
+          {transform:'scale(1)'}
+        ],{duration:480,easing:'cubic-bezier(.22,1.1,.36,1)'});
       }
     }
     tasks.forEach(task=>task.onchange=update);

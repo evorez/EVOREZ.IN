@@ -20,6 +20,7 @@
   try {
     if (localStorage.getItem('evorez-lite') === '0') delete document.documentElement.dataset.lite;
   } catch {}
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('can-reveal');
 </script>
 </head>
 <body>

@@ -16,10 +16,35 @@ html[data-lite="true"] :is(.hero figure,.features>div,.policy-view .policy-block
 }
 html[data-lite="true"] #autoBtn:disabled {opacity:.65;cursor:default}
 
-/* Motion follows the user's action. Keep layout and hit areas stable. */
+/* ============================================================
+   Motion system (shared: home + Executing)
+   - Full spring motion in normal mode.
+   - Lite keeps only compositor-cheap opacity/transform cues
+     (no backdrop blur, glint, aurora, halo or colour wave).
+   - prefers-reduced-motion disables everything (see bottom).
+   - Content is visible by default everywhere: entrances only
+     ever hide via .can-reveal + :not(.in), so no-JS, lite and
+     reduced-motion states can never strand hidden content.
+   - Keyframes animate opacity/translate/scale only, so hover
+     (transform) and press (scale) always compose cleanly.
+   ============================================================ */
 @keyframes ev-enter {
-  from {opacity:0;translate:0 9px}
+  from {opacity:0;translate:var(--ev-rise,0 12px)}
   to {opacity:1;translate:0 0}
+}
+@keyframes ev-pop {
+  0% {scale:.55}
+  55% {scale:1.14}
+  100% {scale:1}
+}
+@keyframes ev-check {
+  0% {opacity:0;transform:translateY(-1px) rotate(-45deg) scale(.35)}
+  60% {opacity:1;transform:translateY(-1px) rotate(-45deg) scale(1.18)}
+  100% {opacity:1;transform:translateY(-1px) rotate(-45deg) scale(1)}
+}
+@keyframes ev-icon-in {
+  from {opacity:0;transform:rotate(-65deg) scale(.5)}
+  to {opacity:1;transform:rotate(0deg) scale(1)}
 }
 @keyframes ev-glint {
   from {transform:translateX(-115%) skewX(-18deg)}
@@ -30,20 +55,59 @@ html[data-lite="true"] #autoBtn:disabled {opacity:.65;cursor:default}
   36% {scale:1.09 .94}
   76% {scale:.99 1.01}
 }
+@keyframes ev-vt-in {
+  from {opacity:0;translate:0 10px;scale:.998}
+  to {opacity:1;translate:0 0;scale:1}
+}
+@keyframes ev-vt-out {
+  to {opacity:0;translate:0 -8px;scale:.998}
+}
+
+/* Reveal targets shared with legal.js (keep the two lists in sync). */
 @media (prefers-reduced-motion:no-preference) {
-  html:not([data-lite="true"]) {
-    --ev-settle:cubic-bezier(.2,.82,.24,1);
-    --ev-spring:cubic-bezier(.22,1.28,.36,1);
+  html.can-reveal :is(.topbar,header,.card h1,.card .intro,.links a,#projects,#about,#about + .projects,.hero > *,.features > div,#account,article > h1,article > small,.policy-block,footer):not(.in) {
+    opacity:0;
   }
+  html.can-reveal :is(.topbar,header,.card h1,.card .intro,.links a,#projects,#about,#about + .projects,.hero > *,.features > div,#account,article > h1,article > small,.policy-block,footer).in {
+    animation:ev-enter 560ms cubic-bezier(.2,.82,.24,1) both;
+    animation-delay:calc(var(--order,0) * 60ms);
+  }
+  /* Lite reveals: shorter, nearer — still cheap opacity/translate only. */
+  html[data-lite="true"] {
+    --ev-rise:0 6px;
+  }
+  html[data-lite="true"].can-reveal :is(.topbar,header,.card h1,.card .intro,.links a,#projects,#about,#about + .projects,.hero > *,.features > div,#account,article > h1,article > small,.policy-block,footer).in {
+    animation-duration:280ms;
+    animation-delay:calc(var(--order,0) * 32ms);
+  }
+
+  /* Cross-document page transitions (home <-> Executing). */
+  @view-transition {navigation:auto}
+  ::view-transition-old(root) {animation:ev-vt-out 240ms ease-in both}
+  ::view-transition-new(root) {animation:ev-vt-in 280ms cubic-bezier(.2,.82,.24,1) both}
+}
+
+html:not([data-lite="true"]) {
+  --ev-settle:cubic-bezier(.2,.82,.24,1);
+  --ev-spring:cubic-bezier(.22,1.28,.36,1);
+  --ev-out:cubic-bezier(.5,0,.75,0);
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  /* Projects disclosure: staggered items (container itself is a reveal). */
   html:not([data-lite="true"]) #projects[open] .project-list {animation:none}
   html:not([data-lite="true"]) #projects[open] .project-item {
-    animation:ev-enter 310ms var(--ev-settle) backwards;
-    animation-delay:calc(var(--order,0) * 38ms);
+    animation:ev-enter 340ms var(--ev-settle) backwards;
+    animation-delay:calc(var(--order,0) * 45ms);
   }
   .project-item:nth-child(2){--order:1}
   .project-item:nth-child(3){--order:2}
   .project-item:nth-child(4){--order:3}
-  .project-logo {position:relative;isolation:isolate}
+  .project-item {
+    transition:transform .32s var(--ev-spring),border-color .3s ease,box-shadow .32s ease;
+  }
+  .project-logo {position:relative;isolation:isolate;transition:scale 260ms var(--ev-spring)}
+  html:not([data-lite="true"]) .project-item:focus-within .project-logo {scale:1.06;rotate:-2deg}
   .project-logo::after {
     content:"";position:absolute;inset:0;pointer-events:none;
     background:linear-gradient(90deg,transparent 15%,#ffffff52,transparent 85%);
@@ -53,38 +117,161 @@ html[data-lite="true"] #autoBtn:disabled {opacity:.65;cursor:default}
   html:not([data-lite="true"]) .project-item:active .project-logo::after {
     animation:ev-glint 480ms ease-out;
   }
+  .project-link .project-state svg {transition:transform 260ms var(--ev-spring)}
+
+  /* Theme panel: spring in, quick ease out, staggered contents. */
   html:not([data-lite="true"]) .theme-menu .theme-panel {
-    transition:transform 300ms var(--ev-spring),opacity 155ms ease-out;
+    transition:transform 340ms var(--ev-spring),opacity 170ms ease-out;
     will-change:auto;
   }
   html:not([data-lite="true"]) .theme-menu.closing .theme-panel {
-    transition:transform 145ms ease-in,opacity 130ms ease-in;
+    transition:transform 160ms ease-in,opacity 140ms ease-in;
   }
-  html:not([data-lite="true"]) .theme-menu.open :is(.mode-row,.menu-section) {
-    animation:ev-enter 225ms var(--ev-settle) 45ms backwards;
+  html:not([data-lite="true"]) .theme-menu .theme-backdrop {
+    transition:opacity 300ms var(--ev-settle);
   }
-  html:not([data-lite="true"]) .theme-menu.open .menu-section:last-child {animation-delay:80ms}
-  html:not([data-lite="true"]) :is(.links a,.theme-btn,.theme-pill,.theme-dot,.auto-btn,.lite-btn,.controls button,.project-logo,.project-state svg,.back,.action a) {
-    transition:scale 240ms var(--ev-spring),transform 215ms var(--ev-settle);
+  html:not([data-lite="true"]) .theme-menu.open .menu-header {
+    animation:ev-enter 280ms var(--ev-settle) backwards;
   }
-  html:not([data-lite="true"]) :is(.links a,.theme-btn,.theme-pill,.theme-dot,.auto-btn,.lite-btn,.controls button,.back,.action a):active,
+  html:not([data-lite="true"]) .theme-menu.open .mode-row {
+    animation:ev-enter 280ms var(--ev-settle) 40ms backwards;
+  }
+  html:not([data-lite="true"]) .theme-menu.open .menu-section {
+    animation:ev-enter 280ms var(--ev-settle) 80ms backwards;
+  }
+  html:not([data-lite="true"]) .theme-menu.open .menu-section:last-of-type {
+    animation-delay:120ms;
+  }
+
+  /* Tactile press: fast attack, springy release (scale composes with hover transform).
+     Full transition lists per element so colour/shadow channels are never lost. */
+  html:not([data-lite="true"]) .links a {
+    transition:transform .3s var(--ev-spring),scale .24s var(--ev-spring),border-color .25s ease,box-shadow .25s ease,background-color .25s ease;
+  }
+  html:not([data-lite="true"]) .theme-btn {
+    transition:transform .3s var(--ev-spring),scale .24s var(--ev-spring),box-shadow .3s ease,background-color .3s ease,border-color .3s ease;
+  }
+  html:not([data-lite="true"]) .theme-pill {
+    transition:transform .3s var(--ev-spring),scale .24s var(--ev-spring),box-shadow .25s ease,border-color .25s ease,background-color .25s ease,color .22s ease;
+  }
+  html:not([data-lite="true"]) .theme-dot {
+    transition:transform .3s var(--ev-spring),scale .24s var(--ev-spring),box-shadow .28s ease,border-color .28s ease,filter .2s ease;
+  }
+  html:not([data-lite="true"]) :is(.auto-btn,.lite-btn) {
+    transition:transform .28s var(--ev-spring),scale .24s var(--ev-spring),background-color .25s ease,border-color .25s ease,box-shadow .25s ease,color .22s ease;
+  }
+  html:not([data-lite="true"]) .menu-close {
+    transition:transform .3s var(--ev-spring),scale .24s var(--ev-spring),background-color .25s ease;
+  }
+  html:not([data-lite="true"]) .menu-close:hover {transform:rotate(90deg)}
+  html:not([data-lite="true"]) .controls button {
+    transition:transform .3s var(--ev-spring),scale .24s var(--ev-spring),background-color .25s ease;
+  }
+  html:not([data-lite="true"]) :is(.back,.action a,.sky-toggle,.executing-links a) {
+    transition:transform .28s var(--ev-spring),scale .24s var(--ev-spring),color .22s ease,background-color .25s ease,border-color .25s ease;
+  }
+  html:not([data-lite="true"]) :is(.links a,.theme-btn,.theme-pill,.theme-dot,.auto-btn,.lite-btn,.controls button,.back,.action a,.menu-close,.sky-toggle,.executing-links a):active,
   html:not([data-lite="true"]) .project-item:active .project-logo {
     scale:.94;transition-duration:75ms;
   }
-  html:not([data-lite="true"]) body nav.exec-tabs::before {transition:transform 320ms cubic-bezier(.24,.88,.3,1.04)}
-  html:not([data-lite="true"]) body nav.exec-tabs.travelling::before {animation:ev-stretch 320ms ease-out}
-  html:not([data-lite="true"]) body nav.exec-tabs a {transition:color 145ms ease}
+
+  /* Selected states pop once when applied. */
+  html:not([data-lite="true"]) .theme-dot.active::after {animation:ev-pop 320ms var(--ev-spring) backwards}
+  html:not([data-lite="true"]) .theme-pill.active {animation:ev-pop 300ms var(--ev-spring) backwards}
+  html:not([data-lite="true"]) .controls [aria-pressed="true"][data-color]::before {scale:1.18}
+  .controls [data-color]::before {transition:scale 260ms var(--ev-spring)}
+
+  /* Theme button icon swaps animate on mount (new SVG is inserted by JS). */
+  html:not([data-lite="true"]) .theme-btn .theme-icon {animation:ev-icon-in 380ms var(--ev-spring) backwards}
+
+  /* Executing tabs pill travels with a stretch; colour cross-fades. */
+  html:not([data-lite="true"]) body nav.exec-tabs::before {transition:transform 360ms cubic-bezier(.22,1.08,.36,1)}
+  html:not([data-lite="true"]) body nav.exec-tabs.travelling::before {animation:ev-stretch 360ms ease-out}
+  html:not([data-lite="true"]) body nav.exec-tabs a {transition:color 160ms ease}
+
+  /* Small-piece hovers (fine pointers only, below). */
+  .tag {transition:transform .28s var(--ev-spring),translate .28s var(--ev-spring),border-color .25s ease,color .25s ease}
+  .executing-links a {transition:transform .28s var(--ev-spring),border-color .25s ease,background-color .25s ease}
+
+  #projects .chevron {transition:transform .36s var(--ev-spring)}
+  #projects details summary {transition:color .2s ease}
+  #projects details summary:hover {color:var(--status-text)}
+
+  /* Smooth height for the native disclosure where supported (progressive). */
+  @supports (interpolate-size:allow-keywords) {
+    html {interpolate-size:allow-keywords}
+    #projects::details-content {
+      height:0;overflow:hidden;opacity:0;
+      transition:height 380ms var(--ev-settle),opacity 260ms ease,content-visibility 0s allow-discrete;
+    }
+    #projects[open]::details-content {height:auto;opacity:1}
+  }
+
   @media (hover:hover) and (pointer:fine) {
-    html:not([data-lite="true"]) .project-item:hover .project-logo::after {animation:ev-glint 550ms ease-out}
+    html:not([data-lite="true"]) .project-item:hover {
+      transform:translateY(-2px);
+      box-shadow:0 10px 26px -12px var(--projects-glow),0 2px 8px rgba(0,0,0,.10);
+    }
+    html:not([data-lite="true"]) .project-item:hover .project-logo {scale:1.06;rotate:-2deg}
+    html:not([data-lite="true"]) .project-item:hover .project-logo::after {animation:ev-glint 560ms ease-out}
     html:not([data-lite="true"]) .project-link:hover .project-state svg {transform:translate(2px,-2px)}
-    html:not([data-lite="true"]) .back:hover {transform:translateX(-3px)}
+    html:not([data-lite="true"]) .links a:hover {
+      transform:translateY(-2px);
+      box-shadow:0 6px 16px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.12);
+    }
+    html:not([data-lite="true"]) .theme-btn:hover {scale:1.07}
+    html:not([data-lite="true"]) .theme-pill:hover {transform:translateY(-1px)}
+    html:not([data-lite="true"]) .tag:hover {translate:0 -1px;border-color:var(--link-accent-border)}
+    html:not([data-lite="true"]) .executing-links a:hover {transform:translateY(-1px);border-color:var(--link-accent-border)}
+    html:not([data-lite="true"]) #projects:not([open]) .project-summary:hover .chevron {transform:translateY(2px)}
+    .back span {display:inline-block;transition:transform 260ms var(--ev-spring)}
+    html:not([data-lite="true"]) .back:hover span {transform:translateX(-3px)}
+    .action span {display:inline-block;transition:transform 260ms var(--ev-spring)}
+    .action:hover span {transform:translateY(2px)}
   }
 }
+
+/* ---- Lite exceptions: cheap cues only (beat the blanket kill above) ---- */
+html[data-lite="true"] :is(.links a,.theme-btn,.theme-pill,.theme-dot,.auto-btn,.lite-btn,.menu-close,.controls button,.back,.action a,.executing-links a):active {
+  scale:.94;
+  transition:scale .12s ease-out,transform .12s ease-out!important;
+}
+html[data-lite="true"] .theme-menu .theme-panel {
+  transition:transform .18s ease-out,opacity .15s ease-out!important;
+  transform:scale(.97) translateY(-4px);
+}
+html[data-lite="true"] .theme-menu.open .theme-panel {
+  transform:scale(1) translateY(0)!important;
+}
+html[data-lite="true"] .theme-menu.closing .theme-panel {
+  transform:scale(.97) translateY(-4px)!important;
+}
+html[data-lite="true"] body nav.exec-tabs::before {
+  transition:transform .18s ease-out!important;
+}
+html[data-lite="true"] #arc {
+  transition:stroke-dashoffset .35s ease,opacity .2s ease!important;
+}
+html[data-lite="true"] figure input {
+  transition:transform .15s ease,background-color .15s ease,border-color .15s ease!important;
+}
+html[data-lite="true"] figure input:checked::after {
+  animation:ev-check .18s ease-out!important;
+}
+html[data-lite="true"] figure label {
+  transition:color .15s ease!important;
+}
+
+/* Touch devices: hovers must not stick or shift layout. */
 @media (hover:none), (prefers-reduced-motion:reduce) {
-  .project-item:hover,.links a:hover,.theme-btn:hover,.theme-pill:hover,.theme-dot:hover {transform:none}
+  .project-item:hover,.links a:hover,.theme-btn:hover,.theme-pill:hover,.theme-dot:hover,.executing-links a:hover,.tag:hover {transform:none;translate:none}
 }
 @media (prefers-reduced-motion:reduce) {
   html,body *,body *::before,body *::after {transition:none!important;animation:none!important;scroll-behavior:auto!important}
   .scene,#motion,.sky-toggle {display:none!important}
+  html.can-reveal :is(.topbar,header,.card h1,.card .intro,.links a,#projects,#about,#about + .projects,.hero > *,.features > div,#account,article > h1,article > small,.policy-block,footer) {opacity:1!important}
 }
-html[data-lite="true"] :is(.project-item,.links a,.theme-btn,.theme-pill,.theme-dot):hover {transform:none}
+@media print {
+  html.can-reveal :is(.topbar,header,.card h1,.card .intro,.links a,#projects,#about,#about + .projects,.hero > *,.features > div,#account,article > h1,article > small,.policy-block,footer) {opacity:1!important;animation:none!important}
+}
+html[data-lite="true"] :is(.project-item,.links a,.theme-btn,.theme-pill,.theme-dot,.tag,.executing-links a):hover {transform:none;translate:none}
