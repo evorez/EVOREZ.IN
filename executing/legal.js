@@ -27,15 +27,22 @@
       store.set('evorez-theme', de.dataset.accent);
     }, 4000);
   }
-  function sync(){
+  let waveTimer = null;
+  function sync(doWave){
+    const autoOn = store.get('evorez-auto') === '1';
+    if (doWave && !autoOn && !liteOn() && !reduced.matches){
+      de.setAttribute('data-wave','');
+      clearTimeout(waveTimer);
+      waveTimer = setTimeout(()=>de.removeAttribute('data-wave'), 750);
+    }
     applyFromStore();
-    if (store.get('evorez-auto') === '1') startAuto(); else stopAuto();
+    if (autoOn) startAuto(); else stopAuto();
   }
   sync();
   document.addEventListener('visibilitychange', () => { if (!document.hidden && store.get('evorez-auto') === '1') startAuto(); });
   reduced.addEventListener?.('change', () => sync());
   window.addEventListener('storage', (e) => {
-    if (!e.key || ['evorez-base','evorez-accent','evorez-auto','evorez-lite','evorez-theme'].includes(e.key)) sync();
+    if (!e.key || ['evorez-base','evorez-accent','evorez-auto','evorez-lite','evorez-theme'].includes(e.key)) sync(true);
   });
 })();
 // Keep policy HTML readable without JS and use it as the only source of policy text.

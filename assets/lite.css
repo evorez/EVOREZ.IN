@@ -193,7 +193,7 @@ html:not([data-lite="true"]) {
 
   /* Executing hero: headline underline draws in once revealed. */
   .hero h1 em {
-    background-image:linear-gradient(var(--accent),var(--accent));
+    background-image:linear-gradient(var(--tone2,var(--accent)),var(--tone2,var(--accent)));
     background-repeat:no-repeat;background-position:0 94%;background-size:0% 3px;
   }
   html:not([data-lite="true"]) .hero h1.in em {animation:ev-underline .85s var(--ev-settle) .3s forwards}
