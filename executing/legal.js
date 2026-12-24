@@ -1,145 +1,175 @@
-// Keep the public policy pages as the single source of truth.
+// Keep policy HTML readable without JS and use it as the only source of policy text.
 (() => {
-  if (!window.HTMLDialogElement || !window.fetch) return;
-  const host = document.createElement('div');
-  const root = host.attachShadow({mode:'open'});
-  root.innerHTML = `
-    <style>
-      dialog {
-        --fg:var(--ink,var(--text,#fff));
-        --tint:var(--tone,#ff556b);
-        color:var(--fg); background:var(--bg,#101014);
-        background-image:radial-gradient(ellipse at top left,color-mix(in srgb,var(--tint) 13%,transparent),transparent 56%);
-        font:16px/1.65 system-ui,sans-serif; letter-spacing:normal; text-align:left;
-        border:1px solid color-mix(in srgb,currentColor 17%,transparent);
-        box-sizing:border-box; padding:0; border-radius:28px;
-        width:min(660px,94vw); height:min(790px,86vh); height:min(790px,86dvh);
-        box-shadow:0 24px 90px #0006; overflow:hidden;
-      }
-      dialog[open]{display:flex;flex-direction:column}
-      dialog::backdrop{background:#05050b88;backdrop-filter:blur(12px)}
-      header,nav{display:flex;align-items:center;gap:4px}
-      header{padding:14px 18px;justify-content:space-between;box-shadow:0 1px color-mix(in srgb,currentColor 11%,transparent)}
-      nav,button,nav a{border-radius:99px;background:color-mix(in srgb,currentColor 7%,transparent)}
-      nav{padding:3px}
-      button,nav a{display:grid;place-items:center;box-sizing:border-box;min-height:44px;color:inherit;border:0;cursor:pointer}
-      button{width:44px}
-      nav a{padding:0 18px;font:bold 14px system-ui;text-decoration:none;background:none;transition:background .2s}
-      nav a[aria-current]{background:var(--fg);color:var(--bg)}
-      button:hover,nav a:not([aria-current]):hover{background:color-mix(in srgb,currentColor 15%,transparent)}
-      main{overflow:auto;overscroll-behavior:contain;padding:26px clamp(20px,5vw,42px) 48px;overflow-wrap:anywhere;scrollbar-width:thin}
-      strong{font-size:15px;letter-spacing:-.04em}
-      .brand-x{color:#ec3049}
-      h1{font-size:clamp(28px,6vw,40px);line-height:1.12;letter-spacing:-.045em;margin:10px 0 4px}
-      small{opacity:.72}
-      p,li{color:color-mix(in srgb,currentColor 85%,transparent)}
-      h2{font-size:19px;line-height:1.35;letter-spacing:-.02em;margin:26px 0 8px;padding-top:20px;border-top:1px solid color-mix(in srgb,currentColor 14%,transparent)}
-      h2+p{margin-top:0}
-      main a{color:inherit;text-decoration-color:var(--tint);text-underline-offset:4px}
-      @media(max-width:600px){
-        dialog{margin:auto auto 0;width:100%;max-width:100%;border-radius:26px 26px 0 0;padding-bottom:env(safe-area-inset-bottom)}
-        header{padding:12px}
-        nav a{padding:0 14px}
-      }
-      @media(prefers-reduced-motion:no-preference){
-        dialog[open]{animation:rise .36s cubic-bezier(.2,.85,.25,1)}
-        dialog[open]::backdrop,article{animation:appear .25s ease}
-        dialog.closing{animation:leave .18s ease-in reverse both}
-        dialog.closing::backdrop{animation:dim .18s reverse both}
-        @keyframes rise{from{opacity:0;transform:translateY(64px) scale(.965)}}
-        @keyframes leave{from{opacity:0;transform:translateY(64px) scale(.965)}}
-        @keyframes appear{from{opacity:0}}
-        @keyframes dim{from{opacity:0}}
-      }
-    </style>
-    <dialog aria-label="Executing policies">
-      <header>
-        <nav aria-label="Documents">
-          <a href="/executing/privacy/">Privacy</a>
-          <a href="/executing/terms/">Terms</a>
-        </nav>
-        <button type="button" aria-label="Close" autofocus><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5L15 15M15 5L5 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-      </header>
-      <main tabindex="0" aria-live="polite"></main>
-    </dialog>`;
-  document.body.append(host);
-  const sheet = root.querySelector('dialog');
-  const body = root.querySelector('main');
-  const pages = new Map();
-  let revision = 0, overflow, trigger;
-  function close() {
-    if (!sheet.open || sheet.classList.contains('closing')) return;
-    revision++;
-    sheet.classList.add('closing');
-    const finish = () => {
-      sheet.close();
-      sheet.classList.remove('closing');
-      document.documentElement.style.overflow = overflow;
-      trigger?.focus({preventScroll:true});
-    };
-    const animation = sheet.getAnimations?.().find(a => a.animationName === 'leave');
-    if (animation) animation.finished.then(finish,finish);
-    else finish();
+  const nav = document.querySelector('nav[aria-label="Executing"]');
+  if (!nav || !window.fetch) return;
+  const home = nav.classList.contains('executing-links');
+  const links = Array.from(nav.querySelectorAll('a'));
+  const paths = links.map(a => a.pathname);
+  const main = home ? document.createElement('div') : document.querySelector('main');
+  if (home) {
+    main.className = 'policy-preview';
+    main.hidden = true;
+    nav.after(main);
   }
-  function dismiss() {
-    if (history.state?.executingSheet) history.back();
-    else close();
-  }
-  sheet.addEventListener('cancel', e => {e.preventDefault();dismiss()});
-  root.querySelector('button').onclick = dismiss;
-  sheet.onclick = e => {
-    const r = sheet.getBoundingClientRect();
-    if (e.target === sheet && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dismiss();
-  };
-  async function show(url, link, restoring = false) {
-    if (sheet.classList.contains('closing')) return;
-    const id = ++revision;
-    const path = url.pathname;
-    const state = {executingSheet:path + url.hash};
-    if (!restoring) history[sheet.open ? 'replaceState' : 'pushState'](state,'',location.href);
-    if (!sheet.open) {
-      trigger = link;
-      overflow = document.documentElement.style.overflow;
-      document.documentElement.style.overflow = 'hidden';
-      sheet.showModal();
+  const style = document.createElement('style');
+  style.textContent = `
+    body:has(.exec-tabs):has(main article){max-width:1040px}
+    .exec-tabs {
+      --fg:var(--ink,var(--text)); --edge:var(--line,var(--projects-border));
+      display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;
+      width:min(100%,310px);position:relative;isolation:isolate;
+      padding:4px;border-radius:40px;border:1px solid var(--edge);
+      background:var(--glass,var(--status-bg,var(--panel)));backdrop-filter:blur(18px)
     }
-    root.querySelectorAll('nav a').forEach(a => {
-      if (a.pathname === path) a.setAttribute('aria-current','page');
+    .exec-tabs.executing-links{width:100%;scroll-margin-top:24px}
+    .exec-tabs::before {
+      content:"";position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/3);
+      border-radius:40px;background:var(--fg);box-shadow:0 3px 12px #0002;
+      transform:translateX(var(--position));z-index:-1
+    }
+    nav.exec-tabs a,nav.exec-tabs a[aria-current] {
+      display:grid;place-items:center;padding:0;min-height:44px;border:0;border-radius:40px;
+      font:650 13px system-ui;background:transparent;box-shadow:none;color:var(--fg)
+    }
+    nav.exec-tabs a[aria-current]{color:var(--bg)}
+    .policy-preview{grid-column:1/-1;min-width:0;max-height:58vh;overflow:auto;scrollbar-width:thin;scroll-padding:8px}
+    .policy-preview[hidden],main[hidden]{display:none}
+    .policy-view {
+      --fg:var(--ink,var(--text));--edge:var(--line,var(--projects-border));
+      --tint:var(--accent,var(--fg));color:var(--fg);text-align:left;
+      max-width:760px;margin:auto;font:16px/1.68 system-ui;overflow-wrap:anywhere;
+    }
+    .policy-view h1{font-size:clamp(34px,6vw,62px);letter-spacing:-.055em;line-height:1.08;margin:20px 0 8px}
+    .policy-view small{color:var(--muted,inherit);opacity:.86}
+    .policy-view p{margin:.8em 0 0}
+    .policy-view a{color:inherit;text-decoration:underline;text-decoration-color:var(--tint);text-underline-offset:4px}
+    .policy-block {
+      margin-top:16px;border:1px solid var(--edge);border-radius:24px;
+      background:linear-gradient(125deg,color-mix(in srgb,var(--tint) 6%,transparent),transparent 55%),var(--glass,var(--panel,var(--status-bg)));
+      padding:clamp(18px,4vw,30px);box-shadow:inset 0 1px #ffffff0d,0 12px 32px #00000009
+    }
+    .policy-block h2{margin:0;display:flex;align-items:center;gap:12px;font-size:1.22em;line-height:1.25;letter-spacing:-.03em}
+    .policy-block h2::before{content:attr(data-number);font:650 13px system-ui;letter-spacing:0;display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:12px;color:var(--tint);background:color-mix(in srgb,var(--tint) 12%,transparent)}
+    .policy-block :last-child{margin-bottom:0}
+    .policy-block ul,.policy-block ol{padding-left:1.25em}
+    .policy-preview article{font-size:15px}
+    .policy-preview h1{font-size:26px;margin-top:8px}
+    .policy-preview .policy-block{padding:14px;border-radius:18px}
+    @media(max-width:540px){body:has(.exec-tabs) header{justify-content:center;gap:0}header:has(.exec-tabs) .back{width:100%;justify-content:center}}
+    @media(prefers-reduced-motion:no-preference){
+      .exec-tabs::before{transition:transform .42s cubic-bezier(.2,.9,.24,1.08)}
+      nav.exec-tabs a{transition:color .22s}
+      .policy-block{transition:border-color .25s}
+      .policy-block:hover{border-color:color-mix(in srgb,var(--tint) 40%,var(--edge))}
+    }
+    @media(forced-colors:active){nav.exec-tabs a[aria-current]{outline:2px solid Highlight}}
+  `;
+  document.head.append(style);
+  nav.classList.add('exec-tabs');
+  const overview = !home && main.querySelector('.hero') ? main : null;
+  const reader = overview ? document.createElement('main') : main;
+  if (overview) {reader.hidden = true; overview.after(reader)}
+  const brand = main.querySelector('.brand')?.cloneNode(true);
+  const cache = new Map();
+  let current = home ? 0 : Math.max(0,paths.indexOf(location.pathname));
+  let revision = 0;
+  function select(index) {
+    nav.style.setProperty('--position', index * 100 + '%');
+    links.forEach((a,i) => {
+      if (i === index) a.setAttribute('aria-current',home ? 'true' : 'page');
       else a.removeAttribute('aria-current');
     });
-    body.textContent = 'Loading…';
-    try {
-      if (!pages.has(path)) {
-        const response = await fetch(path);
-        if (!response.ok) throw Error();
-        const article = new DOMParser().parseFromString(await response.text(),'text/html').querySelector('article');
-        if (!article) throw Error();
-        pages.set(path,article);
+    current = index;
+  }
+  function cards(article) {
+    article.className = 'policy-view';
+    let block, n = 0;
+    for (const el of Array.from(article.children)) {
+      if (el.matches('h2')) {
+        block = document.createElement('section');
+        block.className = 'policy-block';
+        el.before(block);
+        el.dataset.number = String(++n).padStart(2,'0');
+        const label = document.createElement('span');
+        label.append(...el.childNodes);
+        el.append(label);
       }
-      if (id !== revision) return;
-      const brand = document.createElement('strong');
-      brand.innerHTML = 'E<span class="brand-x">x</span>ecuting';
-      body.replaceChildren(brand,pages.get(path).cloneNode(true));
-      body.scrollTop = 0;
-      if (url.hash === '#delete') root.getElementById('delete')?.scrollIntoView();
-    } catch {
-      if (id === revision) location.replace(url.href);
+      if (block) block.append(el);
+    }
+    return article;
+  }
+  function paint(index, hash, initial = false) {
+    const direction = index < current ? -1 : 1;
+    select(index);
+    if (overview) overview.hidden = index !== 0;
+    reader.hidden = !index;
+    if (index) {
+      const article = cache.get(index).article;
+      reader.replaceChildren(...(brand ? [brand] : []), article);
+      reader.scrollTop = 0;
+    }
+    if (!home) {
+      const page = cache.get(index);
+      document.title = page.title;
+      document.querySelector('link[rel=canonical]').href = page.canonical;
+      document.querySelector('meta[name=description]').content = page.description;
+    }
+    if (!initial) {
+      if (home) nav.scrollIntoView({block:'start',behavior:'instant'});
+      else window.scrollTo({top:0,behavior:'instant'});
+    }
+    if (hash === '#delete') document.getElementById('delete')?.scrollIntoView({behavior:'instant'});
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && main.animate && !hash) {
+      const items = index ? reader.querySelectorAll('h1,.policy-block') : [overview];
+      items.forEach((el,i) => el?.animate([
+        {opacity:0,transform:'translate('+direction*10+'px,14px)'},
+        {opacity:1,transform:'none'}
+      ],{duration:360,delay:Math.min(i,5)*48,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));
     }
   }
-  const valid = url => url.origin === location.origin && /^\/executing\/(privacy|terms)\/$/.test(url.pathname);
-  document.addEventListener('click', e => {
-    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const link = e.composedPath().find(el => el instanceof HTMLAnchorElement);
-    if (!link || link.target || !valid(link)) return;
-    e.preventDefault();
-    show(new URL(link.href),link);
-  });
-  function restore() {
-    const path = history.state?.executingSheet;
-    if (!path) return close();
-    const url = new URL(path,location.origin);
-    if (valid(url)) show(url,trigger,true);
+  function remember(index,doc) {
+    cache.set(index,{
+      article:index ? cards(doc.querySelector('article')) : null,
+      title:doc.title,canonical:doc.querySelector('link[rel=canonical]').href,
+      description:doc.querySelector('meta[name=description]').content
+    });
   }
-  window.addEventListener('popstate',restore);
-  restore();
+  if (!home) remember(current,document);
+  if (current) paint(current,location.hash,true);
+  else select(0);
+  async function open(index,url,restore) {
+    const ticket = ++revision;
+    if (!index && !overview && !home) return location.assign(url.href);
+    try {
+      if (index && !cache.has(index)) {
+        nav.setAttribute('aria-busy','true');
+        const response = await fetch(paths[index]);
+        if (!response.ok) throw Error();
+        const doc = new DOMParser().parseFromString(await response.text(),'text/html');
+        if (ticket !== revision) return;
+        remember(index,doc);
+      }
+      if (ticket !== revision) return;
+      if (!restore && !home && url.href !== location.href) history.pushState(null,'',url);
+      paint(index,url.hash);
+    } catch {
+      if (ticket === revision) location.assign(url.href);
+    } finally {
+      if (ticket === revision) nav.removeAttribute('aria-busy');
+    }
+  }
+  document.addEventListener('click',e => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest('a');
+    if (!a || a.target || a.origin !== location.origin) return;
+    const index = paths.indexOf(a.pathname);
+    if (index < 0 || (home && !index)) return;
+    e.preventDefault();
+    if (!nav.contains(a)) links[index].focus({preventScroll:true});
+    open(index,a,false);
+  });
+  if (!home) window.addEventListener('popstate',() => {
+    const index = paths.indexOf(location.pathname);
+    if (index >= 0) open(index,new URL(location.href),true);
+  });
 })();
