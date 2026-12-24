@@ -115,7 +115,7 @@ html[data-lite="true"] .scene::before,html[data-lite="true"] .scene::after,html[
 .reading-policy header{position:relative}
 .reading-policy .exec-tabs{margin-left:auto}
 @media(max-width:580px){
-  .reading-policy header{justify-content:center;gap:0}
-  .reading-policy header .back{width:100%;justify-content:center}
-  .reading-policy .exec-tabs{margin-inline:auto}
+  .reading-policy header{justify-content:space-between;gap:8px}
+  .reading-policy header .back{width:auto}
+  .reading-policy .exec-tabs{margin-left:auto}
 }

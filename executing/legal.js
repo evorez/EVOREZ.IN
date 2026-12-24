@@ -57,7 +57,7 @@
     .policy-preview article{font-size:15px}
     .policy-preview h1{font-size:26px;margin-top:8px}
     .policy-preview .policy-block{padding:14px;border-radius:18px}
-    @media(max-width:540px){body:has(.exec-tabs) header{justify-content:center;gap:0}header:has(.exec-tabs) .back{width:100%;justify-content:center}}
+    @media(max-width:540px){body:has(.exec-tabs) header{justify-content:space-between;gap:8px}header:has(.exec-tabs) .back{width:auto}}
     @media(prefers-reduced-motion:no-preference){
       .exec-tabs::before{transition:transform .4s cubic-bezier(.22,1.08,.36,1)}
       nav.exec-tabs a{transition:color .18s ease}

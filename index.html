@@ -147,10 +147,48 @@
     --avatar-ring: rgba(154,60,255,.075);
     --avatar-glow: rgba(154,60,255,.2);
   }
+  [data-accent="golden"]{
+    --glow1: rgba(212,160,23,.3);
+    --glow2: rgba(196,140,10,.2);
+    --glow3: rgba(120,80,0,.25);
+    --card-border: rgba(212,160,23,.18);
+    --card-glow: rgba(212,160,23,.45);
+    --status-bg: rgba(212,160,23,.1);
+    --status-border: rgba(212,160,23,.28);
+    --status-text: #e8b93e;
+    --link-border: rgba(212,160,23,.19);
+    --link-accent-bg: rgba(212,160,23,.14);
+    --link-accent-border: rgba(212,160,23,.41);
+    --link-accent-glow: rgba(212,160,23,.43);
+    --projects-border: rgba(212,160,23,.14);
+    --projects-glow: rgba(212,160,23,.35);
+    --avatar-ring: rgba(212,160,23,.08);
+    --avatar-glow: rgba(212,160,23,.21);
+  }
+  [data-accent="chocolate"]{
+    --glow1: rgba(160,102,64,.3);
+    --glow2: rgba(140,84,48,.2);
+    --glow3: rgba(80,48,26,.25);
+    --card-border: rgba(160,102,64,.18);
+    --card-glow: rgba(160,102,64,.45);
+    --status-bg: rgba(160,102,64,.1);
+    --status-border: rgba(160,102,64,.28);
+    --status-text: #cf9a6b;
+    --link-border: rgba(160,102,64,.19);
+    --link-accent-bg: rgba(160,102,64,.14);
+    --link-accent-border: rgba(160,102,64,.41);
+    --link-accent-glow: rgba(160,102,64,.43);
+    --projects-border: rgba(160,102,64,.14);
+    --projects-glow: rgba(160,102,64,.35);
+    --avatar-ring: rgba(160,102,64,.08);
+    --avatar-glow: rgba(160,102,64,.21);
+  }
   [data-base="white"][data-accent="red"]{ --glow1: rgba(255,25,45,.15); --glow2: rgba(255,20,40,.1); --glow3: rgba(255,0,20,.075); --card-glow: rgba(255,30,45,.225); }
   [data-base="white"][data-accent="green"]{ --glow1: rgba(0,200,100,.1625); --glow2: rgba(0,180,80,.0875); --glow3: rgba(0,120,50,.075); --card-glow: rgba(0,200,100,.1875); }
   [data-base="white"][data-accent="blue"]{ --glow1: rgba(40,110,255,.1375); --glow2: rgba(30,80,220,.0875); --glow3: rgba(0,40,120,.0625); --card-glow: rgba(40,110,255,.2); }
   [data-base="white"][data-accent="purple"]{ --glow1: rgba(154,60,255,.1375); --glow2: rgba(120,30,220,.0875); --glow3: rgba(60,10,120,.0625); --card-glow: rgba(154,60,255,.1875); }
+  [data-base="white"][data-accent="golden"]{ --glow1: rgba(212,160,23,.16); --glow2: rgba(212,160,23,.1); --glow3: rgba(212,160,23,.075); --card-glow: rgba(212,160,23,.24); }
+  [data-base="white"][data-accent="chocolate"]{ --glow1: rgba(160,102,64,.16); --glow2: rgba(160,102,64,.1); --glow3: rgba(160,102,64,.075); --card-glow: rgba(160,102,64,.24); }
   body{
     background: var(--bg) !important;
     color: var(--text);
@@ -254,7 +292,9 @@
   [data-base="white"][data-accent="green"]{--status-text:#087344}
   [data-base="white"][data-accent="blue"]{--status-text:#234fc4}
   [data-base="white"][data-accent="purple"]{--status-text:#7131ba}
-  .topbar{max-width:760px;margin:auto;padding-top:20px}
+  [data-base="white"][data-accent="golden"]{--status-text:#8a5d00}
+  [data-base="white"][data-accent="chocolate"]{--status-text:#6f4a2f}
+  .topbar{max-width:760px;margin:auto;padding-top:20px;justify-content:flex-start}
   .brand-wrap{display:flex;flex-direction:column;gap:3px}.brand-sub{font-size:10px;color:var(--card-text);letter-spacing:.025em}
   .avatar{display:grid;place-items:center;position:relative;color:#eee;font-size:20px;font-weight:800}.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
   .wrap{display:block;min-height:0;padding:44px 18px 12px}.stack{max-width:660px;margin:auto}
@@ -489,6 +529,11 @@
 </style>
 <link rel="stylesheet" href="/assets/lite.css">
 <script>
+  try {
+    const b = localStorage.getItem('evorez-base'), a = localStorage.getItem('evorez-accent');
+    if (b === 'white' || b === 'black') document.documentElement.dataset.base = b;
+    if (['neutral','red','green','blue','purple','golden','chocolate'].includes(a)) document.documentElement.dataset.accent = a;
+  } catch {}
   document.documentElement.dataset.lite = 'true';
   try {
     if (localStorage.getItem('evorez-lite') === '0') delete document.documentElement.dataset.lite;
@@ -498,8 +543,9 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="avatar"><span aria-hidden="true">E.</span><img src="/assets/evorez-logo.jpg" alt="Evorez Labs logo" width="50" height="50" onerror="this.style.display='none'"></div>
+    <div class="avatar"><span aria-hidden="true">E.</span><img src="/assets/evorez-profile.jpg" alt="Evorez profile" width="50" height="50" onerror="this.style.display='none'"></div>
     <div class="brand-wrap"><div class="brand">EVOREZ <span class="dot"></span></div><div class="brand-sub">Personal space / EST. 2026</div></div>
+    <button class="theme-btn" id="themeBtn" aria-label="Appearance settings" aria-expanded="false" aria-haspopup="dialog"></button>
   </header>
   <main class="wrap"><div class="stack">
     <div class="lead">
@@ -532,6 +578,15 @@
     <section class="projects"><div class="section-top"><h2>Right now</h2><span class="section-index">03 / NOW</span></div><div class="now-grid"><div class="now-row"><span>Learning</span><span>Python &amp; CS</span></div><div class="now-row"><span>Building</span><span>EVO / E<b class="brand-x">x</b>ecuting</span></div><div class="now-row"><span>Exploring</span><span>Android internals</span></div></div></section>
   </div></main>
   <footer><div class="foot-name">EVOREZ</div><span class="foot-copy">© 2026 Evorez</span></footer>
+  <div class="theme-menu" id="themeMenu" aria-hidden="true">
+    <div class="theme-backdrop" id="themeBackdrop"></div>
+    <div class="theme-panel" id="themePanel" role="dialog" aria-modal="true" aria-label="Theme menu">
+      <div class="menu-header"><div class="menu-title">Theme</div><button class="menu-close" id="themeClose" aria-label="Close">✕</button></div>
+      <div class="mode-row"><button class="auto-btn" id="autoBtn" aria-pressed="false">◎ Auto</button><button class="lite-btn" id="liteBtn" aria-pressed="false">◎ Lite</button><span class="mode-hint">Auto 4s blend · Lite = blur + motion off</span></div>
+      <div class="menu-section"><div class="menu-label">Base appearance</div><div class="theme-row"><button class="theme-pill" data-base-opt="white"><span class="pill-preview white"></span> White</button><button class="theme-pill" data-base-opt="black"><span class="pill-preview black"></span> Black</button></div></div>
+      <div class="menu-section"><div class="menu-label">Accent colour</div><div class="theme-row accent-row"><div class="theme-dot-group"><button class="theme-dot" data-accent-opt="neutral" style="--dot:#777" aria-label="Neutral" aria-pressed="false"></button><span>Neutral</span></div><div class="theme-dot-group"><button class="theme-dot" data-accent-opt="red" style="--dot:#ff2530" aria-label="Crimson" aria-pressed="false"></button><span>Crimson</span></div><div class="theme-dot-group"><button class="theme-dot" data-accent-opt="green" style="--dot:#00ff88" aria-label="Emerald" aria-pressed="false"></button><span>Emerald</span></div><div class="theme-dot-group"><button class="theme-dot" data-accent-opt="purple" style="--dot:#9a3bff" aria-label="Amethyst" aria-pressed="false"></button><span>Amethyst</span></div><div class="theme-dot-group"><button class="theme-dot" data-accent-opt="blue" style="--dot:#2b6eff" aria-label="Sapphire" aria-pressed="false"></button><span>Sapphire</span></div><div class="theme-dot-group"><button class="theme-dot" data-accent-opt="golden" style="--dot:#d4a017" aria-label="Golden" aria-pressed="false"></button><span>Golden</span></div><div class="theme-dot-group"><button class="theme-dot" data-accent-opt="chocolate" style="--dot:#8b5e3c" aria-label="Chocolate" aria-pressed="false"></button><span>Choco</span></div></div></div>
+    </div>
+  </div>
 <script>
 (function(){
   const projects=document.getElementById('projects');
@@ -547,6 +602,151 @@
   labelProjects();
   document.querySelector('a[href="#projects"]').addEventListener('click',()=>{projects.open=true;});
   if(location.hash==='#projects') projects.open=true;
+})();
+</script>
+<script>
+(function(){
+  const BASE_KEY='evorez-base';
+  const ACCENT_KEY='evorez-accent';
+  const LEGACY_KEY='evorez-theme';
+  const AUTO_KEY='evorez-auto';
+  const LITE_KEY='evorez-lite';
+  const validBase=['white','black'];
+  const validAccent=['neutral','red','green','blue','purple','golden','chocolate'];
+  const orderAccent=['red','blue','green','purple','golden','chocolate'];
+  const menu=document.getElementById('themeMenu');
+  const panel=document.getElementById('themePanel');
+  const btn=document.getElementById('themeBtn');
+  const closeBtn=document.getElementById('themeClose');
+  const backdrop=document.getElementById('themeBackdrop');
+  const autoBtn=document.getElementById('autoBtn');
+  const liteBtn=document.getElementById('liteBtn');
+  const storage={getItem(k){try{return localStorage.getItem(k)}catch{return null}},setItem(k,v){try{localStorage.setItem(k,v)}catch{}}};
+  let legacy=storage.getItem(LEGACY_KEY);
+  let base=storage.getItem(BASE_KEY);
+  let accent=storage.getItem(ACCENT_KEY);
+  if(!base || !validBase.includes(base)){
+    if(legacy==='white' || legacy==='black') base=legacy; else base='white';
+  }
+  if(!accent || !validAccent.includes(accent)){
+    if(validAccent.includes(legacy)) accent=legacy; else accent='purple';
+  }
+  let auto = storage.getItem(AUTO_KEY) === '1';
+  let lite = storage.getItem(LITE_KEY) !== '0';
+  let autoTimer=null;
+  let isOpen=false;
+  // Icons - minimal line icons matching site style (no emojis)
+  const sunIcon='<svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg>';
+  const moonIcon='<svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+  function updateThemeIcon(){
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const isDark = document.documentElement.getAttribute('data-base')==='black';
+    btn.innerHTML = isDark ? moonIcon : sunIcon;
+    btn.setAttribute('aria-label', 'Appearance settings');
+  }
+  function setLite(v,save=true){
+    lite=v;
+    // Lite still gets cheap reveal fades; only reduced-motion drops them.
+    document.documentElement.classList.toggle('can-reveal', !matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if(v){document.documentElement.setAttribute('data-lite','true');document.body.setAttribute('data-lite','true');liteBtn.classList.add('on');liteBtn.textContent='◉ Lite';liteBtn.setAttribute('aria-pressed','true');}
+    else {document.documentElement.removeAttribute('data-lite');document.body.removeAttribute('data-lite');liteBtn.classList.remove('on');liteBtn.textContent='◎ Lite';liteBtn.setAttribute('aria-pressed','false');}
+    if(save) storage.setItem(LITE_KEY, v?'1':'0');
+    autoBtn.disabled = v;
+    if (v) {
+      clearInterval(autoTimer);
+      autoTimer=null;
+      document.documentElement.removeAttribute('data-auto-wave');
+      autoBtn.classList.remove('on');
+      autoBtn.setAttribute('aria-pressed','false');
+      autoBtn.textContent='Auto · Lite';
+    } else if (auto) startAuto();
+    else autoBtn.textContent='◎ Auto';
+  }
+  let waveTimer=null;
+  function applyTheme(b,a,save=true,wave=false){
+    if(wave && !lite){
+      document.documentElement.setAttribute('data-wave','');
+      clearTimeout(waveTimer);
+      waveTimer=setTimeout(()=>document.documentElement.removeAttribute('data-wave'), 750);
+    }
+    document.documentElement.setAttribute('data-base', b);
+    document.documentElement.setAttribute('data-accent', a);
+    base=b; accent=a;
+    if(save){ storage.setItem(BASE_KEY,b); storage.setItem(ACCENT_KEY,a); storage.setItem(LEGACY_KEY, a); }
+    document.querySelectorAll('[data-base-opt]').forEach(el=> {const selected=el.getAttribute('data-base-opt')===b;el.classList.toggle('active',selected);el.setAttribute('aria-pressed',String(selected));});
+    document.querySelectorAll('[data-accent-opt]').forEach(el=> {const selected=el.getAttribute('data-accent-opt')===a;el.classList.toggle('active',selected);el.setAttribute('aria-pressed',String(selected));});
+    const meta=document.querySelector('meta[name="theme-color"]');
+    if(meta){ if(b==='white') meta.setAttribute('content','#ffffff'); else if(auto) meta.setAttribute('content','#000000'); else { const m={neutral:'#000000',red:'#0a0000',green:'#001a0f',blue:'#001030',purple:'#11001a',golden:'#1a1200',chocolate:'#140b06'}; meta.setAttribute('content', m[a]||'#0a0000'); } }
+    updateThemeIcon();
+  }
+  function setOrigin(){
+    const r=btn.getBoundingClientRect();
+    const pr=panel.getBoundingClientRect();
+    const ox=((r.left + r.width/2 - pr.left)/pr.width)*100;
+    const oy=((r.top + r.height/2 - pr.top)/pr.height)*100;
+    panel.style.setProperty('--origin-x', ox+'%');
+    panel.style.setProperty('--origin-y', oy+'%');
+  }
+  let closeTimer;
+  function openMenu(){
+    if(isOpen) return;
+    clearTimeout(closeTimer);
+    setOrigin();
+    menu.classList.remove('closing');
+    menu.classList.add('open');
+    menu.setAttribute('aria-hidden','false');
+    btn.setAttribute('aria-expanded','true');
+    isOpen=true;
+    closeBtn.focus();
+  }
+  function closeMenu(){
+    if(!isOpen) return;
+    isOpen=false;
+    btn.setAttribute('aria-expanded','false');
+    btn.focus();
+    menu.setAttribute('aria-hidden','true');
+    menu.classList.add('closing');
+    menu.classList.remove('open');
+    closeTimer=setTimeout(()=>menu.classList.remove('closing'),
+      lite || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180);
+  }
+  btn.addEventListener('click', (e)=>{ e.stopPropagation(); if(isOpen) closeMenu(); else openMenu(); });
+  closeBtn.addEventListener('click', closeMenu);
+  backdrop.addEventListener('click', closeMenu);
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape' && isOpen) closeMenu(); if(e.key==='Tab' && isOpen){const controls=[...panel.querySelectorAll('button')];const first=controls[0],last=controls[controls.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}} });
+  document.querySelectorAll('[data-base-opt]').forEach(b=>{ b.addEventListener('click', ()=>{ stopAuto(); applyTheme(b.getAttribute('data-base-opt'), accent, true, true); }); });
+  document.querySelectorAll('[data-accent-opt]').forEach(b=>{ b.addEventListener('click', ()=>{ stopAuto(); applyTheme(base, b.getAttribute('data-accent-opt'), true, true); }); });
+  function startAuto(){
+    auto=true; storage.setItem(AUTO_KEY,'1');
+    document.documentElement.setAttribute('data-auto-wave','');
+    const meta=document.querySelector('meta[name="theme-color"]'); if(meta) meta.content=base==='white'?'#ffffff':'#000000';
+    autoBtn.classList.add('on'); autoBtn.setAttribute('aria-pressed','true'); autoBtn.textContent='◉ Auto · 4s';
+    if(autoTimer) clearInterval(autoTimer);
+    if(document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    autoTimer=setInterval(()=>{ let idx=orderAccent.indexOf(accent); idx=(idx+1)%orderAccent.length; applyTheme(base, orderAccent[idx], true, true); }, 4000);
+  }
+  function stopAuto(){
+    auto=false; storage.setItem(AUTO_KEY,'0');
+    document.documentElement.removeAttribute('data-auto-wave');
+    autoBtn.classList.remove('on'); autoBtn.setAttribute('aria-pressed','false'); autoBtn.textContent='◎ Auto';
+    if(autoTimer){ clearInterval(autoTimer); autoTimer=null; }
+    applyTheme(base,accent,false);
+  }
+  function syncAuto(){
+    if(auto && !lite) startAuto();
+  }
+  document.addEventListener('visibilitychange',syncAuto);
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',syncAuto);
+  autoBtn.addEventListener('click', ()=>{ if(lite) return; if(auto) stopAuto(); else startAuto(); });
+  liteBtn.addEventListener('click', ()=> setLite(!lite));
+  applyTheme(base, accent, false);
+  setLite(lite,false);
+
+  // System theme change detect - update icon (no emoji, proper SVG)
+  const mql = window.matchMedia('(prefers-color-scheme: dark)');
+  if(mql.addEventListener) mql.addEventListener('change', updateThemeIcon);
+  else if(mql.addListener) mql.addListener(updateThemeIcon);
+  updateThemeIcon();
 })();
 </script>
   <script src="/executing/legal.js" defer></script>
