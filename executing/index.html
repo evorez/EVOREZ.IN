@@ -538,7 +538,7 @@
   let particles = [];
   let W = 0, H = 0, gap = 3, color = '#7c3aed';
   let curRGB = [124, 58, 237], tgtRGB = [124, 58, 237], colorInit = false, lastColorAt = 0;
-  const X_RED = 'rgb(224,36,60)'; // Only the dots sampled from the final X stay red (the red tone). All other dots follow --tone.
+  const X_RED = 'rgb(224,36,60)'; // Only the dots sampled from the second letter (X) stay red (the red tone). All other dots follow --tone.
   let raf = 0, last = 0, PADY = 0;
   const pointer = { x: 0, y: 0, inside: false, down: false, vx: 0, vy: 0, lx: 0, ly: 0 };
   let tiltX = 0, tiltY = 0, targetRX = 0, targetRY = 0;
@@ -595,31 +595,32 @@
     octx.fillText('EXECUTING', SW / 2, SH / 2 + fontSize * SS * 0.04);
     let data;
     try { data = octx.getImageData(0, 0, SW, SH).data; } catch { return false; }
-    // Find where the final X starts: mark ink columns, then walk left from
-    // the rightmost ink column to the empty gap just before the X. This is
-    // pixel-exact, so no N dots are painted red and no X dots are missed.
-    let xStart = SW;
+    // Find the X: it is the SECOND letter of EXECUTING (E-X-E-C-U-T-I-N-G).
+    // Ink columns form one contiguous run per letter, separated by empty
+    // gaps, so the X is exactly the second ink run. Pixel-exact: the E
+    // before it and the E after it stay in the accent tone.
+    let xStart = -1, xEnd = -1;
     const colInk = new Uint8Array(SW);
     for (let y = 0; y < SH; y++) {
       const row = y * SW * 4;
       for (let x = 0; x < SW; x++) if (data[row + x * 4 + 3] > 128) colInk[x] = 1;
     }
-    let rightInk = -1;
-    for (let x = SW - 1; x >= 0; x--) if (colInk[x]) { rightInk = x; break; }
-    if (rightInk > 0) {
-      xStart = rightInk + 1;
-      for (let x = rightInk; x >= 0; x--) {
-        if (!colInk[x]) { xStart = x + 1; break; }
-        if (x === 0) xStart = 0;
+    let runs = 0, inRun = false, runStart = 0;
+    for (let x = 0; x < SW; x++) {
+      if (colInk[x] && !inRun) { inRun = true; runStart = x; }
+      else if (!colInk[x] && inRun) {
+        inRun = false; runs++;
+        if (runs === 2) { xStart = runStart; xEnd = x - 1; break; }
       }
     }
+    if (xStart < 0 && inRun && runs === 1) { xStart = runStart; xEnd = SW - 1; }
     particles = [];
     const step = gap * SS;
     for (let y = 0; y < SH; y += step) {
       for (let x = 0; x < SW; x += step) {
         if (data[(y * SW + x) * 4 + 3] > 128) {
           const z = (Math.random() * 2 - 1) * .85;
-          particles.push({ hx: x / SS, hy: y / SS, hz: z, x: x / SS, y: y / SS, z, vx: 0, vy: 0, vz: 0, s: .93 + Math.random() * .14, xred: x >= xStart });
+          particles.push({ hx: x / SS, hy: y / SS, hz: z, x: x / SS, y: y / SS, z, vx: 0, vy: 0, vz: 0, s: .93 + Math.random() * .14, xred: xStart >= 0 && x >= xStart && x <= xEnd });
         }
       }
     }
