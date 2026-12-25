@@ -99,8 +99,9 @@ function withHeaders(res, hostname, pathname = "") {
   // Cache control: respect existing, otherwise set sensible defaults
   const ct = (h.get("Content-Type") || "").toLowerCase();
   const isFavicon = pathname === "/favicon.ico" || pathname === "/assets/favicon.png";
-  if (isFavicon) {
-    // Favicon files are replaced in deploys; never let an old icon live in a year-long cache.
+  const isHtml = pathname === "/" || pathname === "/index.html" || ct.includes("text/html");
+  if (isFavicon || isHtml) {
+    // HTML and replaced favicon files must be revalidated so deploys are visible promptly.
     h.set("Cache-Control", "public, max-age=0, must-revalidate");
   } else if (!h.has("Cache-Control")) {
     if (ct.includes("text/html")) h.set("Cache-Control", "public, max-age=300, must-revalidate");
