@@ -443,9 +443,13 @@
   .lead>.card>h1:first-child{margin-top:0}
   .evz-hero:active{cursor:grabbing}
   .evz-hero:focus-visible{outline:2px solid var(--status-text);outline-offset:4px}
-  .evz-word{display:block;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:clamp(3.75rem,18.5vw,10rem);font-weight:800;line-height:1.05;letter-spacing:.06em;color:var(--status-text);text-shadow:0 0 26px var(--link-accent-glow)}
+  .evz-word{display:block;position:relative;z-index:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:clamp(3.75rem,18.5vw,10rem);font-weight:800;line-height:1.05;letter-spacing:.06em;color:var(--status-text);text-shadow:0 0 26px var(--link-accent-glow)}
   .evz-hero.particles-on .evz-word{color:transparent;text-shadow:none}
-  .evz-canvas{position:absolute;left:0;width:100%;pointer-events:none}
+  .evz-canvas{position:absolute;left:0;width:100%;pointer-events:none;z-index:1}
+  .evz-blackhole-canvas{position:absolute;left:0;width:100%;pointer-events:none;opacity:0;z-index:2}
+  .evz-word,.evz-canvas,.evz-blackhole-canvas{transition:opacity .18s ease}
+  .evz-hero.blackhole-on .evz-word,.evz-hero.blackhole-on .evz-canvas{opacity:0}
+  .evz-hero.blackhole-on .evz-blackhole-canvas{opacity:1}
 
   /* Compact, native expandable project collection. */
   #projects .project-summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;-webkit-tap-highlight-color:transparent}
@@ -802,6 +806,16 @@
   if (!ctx) return;
   hero.appendChild(canvas);
 
+  // A second, transparent layer keeps the blackhole effect independent from
+  // the normal particle physics. Both layers use the same EVOREZ glyph dots.
+  const blackholeCanvas = document.createElement('canvas');
+  blackholeCanvas.className = 'evz-blackhole-canvas';
+  blackholeCanvas.setAttribute('aria-hidden', 'true');
+  let bhCtx = null;
+  try { bhCtx = blackholeCanvas.getContext('2d'); } catch {}
+  if (!bhCtx) { canvas.remove(); return; }
+  hero.appendChild(blackholeCanvas);
+
   let particles = [];
   let W = 0, H = 0, gap = 3, color = '#7c3aed';
   let curRGB = [124, 58, 237], tgtRGB = [124, 58, 237], colorInit = false, lastColorAt = 0;
@@ -900,6 +914,7 @@
     drawParticles();
   }
   function ensureLoop() {
+    if (hero.classList.contains('blackhole-on')) return;
     if (!raf && window.requestAnimationFrame) { last = performance.now(); raf = requestAnimationFrame(frame); }
   }
   function frame(now) {
@@ -996,8 +1011,218 @@
   }
   function bump() { hero.dataset.bursts = String((+hero.dataset.bursts || 0) + 1); }
 
-  if (!build()) { canvas.remove(); return; }
+  // Blackhole mode reuses the glyph particles: they spiral inward, while a
+  // glowing accretion disc and a dark event horizon provide the silhouette.
+  const BH_PHASE_MS = 2000;
+  const BH_TOUCH_DELAY_MS = 4000;
+  let bhPad = 0, bhRaf = 0, bhLast = 0, bhLastDraw = 0, bhStarted = 0, bhTimer = 0;
+  let bhMode = 'particles', bhParticles = [];
+
+  function clearBlackhole() {
+    bhCtx.save();
+    bhCtx.setTransform(1, 0, 0, 1, 0, 0);
+    bhCtx.clearRect(0, 0, blackholeCanvas.width, blackholeCanvas.height);
+    bhCtx.restore();
+  }
+  function resizeBlackhole() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    // Give the disc room to overflow the wordmark without affecting layout.
+    bhPad = Math.round(Math.max(PADY, Math.min(220, Math.max(96, W * .28))));
+    blackholeCanvas.width = Math.round(W * dpr);
+    blackholeCanvas.height = Math.round((H + bhPad * 2) * dpr);
+    blackholeCanvas.style.top = (-bhPad) + 'px';
+    blackholeCanvas.style.height = (H + bhPad * 2) + 'px';
+    bhCtx.setTransform(dpr, 0, 0, dpr, 0, bhPad * dpr);
+  }
+  function bhRGBA(alpha) {
+    return 'rgba(' + curRGB.map(v => Math.round(v)).join(',') + ',' + Math.max(0, Math.min(1, alpha)) + ')';
+  }
+  function beginBlackhole() {
+    if (!particles.length) return;
+    bhStarted = performance.now();
+    bhLast = bhStarted;
+    const cx = W / 2, cy = H / 2;
+    // A bounded sample keeps the effect smooth on low-end phones while still
+    // using the actual EVOREZ glyph particles rather than a new random field.
+    const stride = Math.max(1, Math.ceil(particles.length / 650));
+    const source = particles.filter((_, i) => i % stride === 0);
+    bhParticles = source.map(p => {
+      const sx = Number.isFinite(p.x) ? p.x : p.hx;
+      const sy = Number.isFinite(p.y) ? p.y : p.hy;
+      const dx = sx - cx, dy = sy - cy;
+      const radius = Math.max(4, Math.hypot(dx, dy));
+      return {
+        sx, sy, radius,
+        angle: Math.atan2(dy, dx),
+        delay: Math.random() * .16,
+        turn: 3.5 + Math.random() * 4.5 + 100 / (radius + 40),
+        size: Math.max(.7, gap * .55) * (.8 + Math.random() * .45)
+      };
+    });
+  }
+  function drawBlackhole(now) {
+    if (!W || !H) return;
+    const elapsed = Math.max(0, now - bhStarted);
+    const progress = Math.min(1, elapsed / BH_PHASE_MS);
+    const intro = Math.min(1, elapsed / 320);
+    const grow = 1 - Math.pow(1 - intro, 3);
+    const cx = W / 2, cy = H / 2;
+    const base = Math.max(20, Math.min(W * .18, H * .52, 105));
+    const core = base * (.3 + .7 * grow);
+    const disk = base * 3.25 * (.55 + .45 * grow);
+    clearBlackhole();
+    bhCtx.globalCompositeOperation = 'source-over';
+    bhCtx.globalAlpha = 1;
+    bhCtx.shadowBlur = 0;
+
+    // Soft accent light around the disc; transparent at the edges so the
+    // rest of the card remains readable in both light and dark themes.
+    const glow = bhCtx.createRadialGradient(cx, cy, core * .2, cx, cy, disk * 1.35);
+    glow.addColorStop(0, bhRGBA(.28 * grow));
+    glow.addColorStop(.35, bhRGBA(.16 * grow));
+    glow.addColorStop(1, bhRGBA(0));
+    bhCtx.fillStyle = glow;
+    bhCtx.fillRect(cx - disk * 1.4, cy - disk * 1.4, disk * 2.8, disk * 2.8);
+
+    // Elliptical accretion disc, drawn in a squashed coordinate system.
+    bhCtx.save();
+    bhCtx.translate(cx, cy);
+    bhCtx.rotate(-.14);
+    bhCtx.scale(1, .3);
+    const disc = bhCtx.createRadialGradient(0, 0, core * .65, 0, 0, disk);
+    disc.addColorStop(0, bhRGBA(0));
+    disc.addColorStop(.28, bhRGBA(.9 * grow));
+    disc.addColorStop(.52, bhRGBA(.32 * grow));
+    disc.addColorStop(1, bhRGBA(0));
+    bhCtx.fillStyle = disc;
+    bhCtx.beginPath(); bhCtx.arc(0, 0, disk, 0, Math.PI * 2); bhCtx.fill();
+    bhCtx.restore();
+
+    // Broken bright rings make the disc feel like orbiting matter, not a
+    // static circle. Their direction alternates slightly for depth.
+    for (let i = 0; i < 4; i++) {
+      const radius = core * (1.28 + i * .43);
+      const start = elapsed * .0011 * (i % 2 ? -1 : 1) + i * 1.4;
+      bhCtx.save();
+      bhCtx.translate(cx, cy);
+      bhCtx.rotate(-.14);
+      bhCtx.scale(1, .3);
+      bhCtx.strokeStyle = bhRGBA((.28 + i * .1) * grow);
+      bhCtx.lineWidth = Math.max(1, base * .045);
+      bhCtx.beginPath();
+      bhCtx.arc(0, 0, radius, start, start + Math.PI * (1.05 + i * .14));
+      bhCtx.stroke();
+      bhCtx.restore();
+    }
+
+    // The original EVOREZ dots are the infalling matter. Each dot keeps its
+    // own delay, radius and angular velocity, then disappears into the core.
+    const buckets = [[], [], [], []];
+    for (const p of bhParticles) {
+      const local = Math.max(0, Math.min(1, (progress - p.delay) / (1 - p.delay)));
+      const ease = local * local * (3 - 2 * local);
+      const radius = p.radius * (1 - ease) + core * .13 * ease;
+      const angle = p.angle + p.turn * ease + elapsed * .0012 * ease;
+      const flatten = 1 - .68 * ease;
+      const ox = cx + Math.cos(angle) * radius;
+      const oy = cy + Math.sin(angle) * radius * flatten;
+      const x = p.sx + (ox - p.sx) * ease;
+      const y = p.sy + (oy - p.sy) * ease;
+      const size = p.size * (1 - ease * .42);
+      const band = Math.min(3, Math.floor((1 - ease) * 4));
+      buckets[band].push(x, y, size);
+    }
+    const particleColor = 'rgb(' + curRGB.map(v => Math.round(v)).join(',') + ')';
+    for (let b = 0; b < 4; b++) {
+      const list = buckets[b];
+      if (!list.length) continue;
+      bhCtx.globalAlpha = .16 + b * .2;
+      bhCtx.fillStyle = particleColor;
+      // Rectangles are visually identical at these sub-pixel sizes and are
+      // substantially cheaper than thousands of arc/path operations.
+      for (let j = 0; j < list.length; j += 3) {
+        const x = list[j], y = list[j + 1], r = Math.max(.45, list[j + 2]);
+        bhCtx.fillRect(x - r, y - r, r * 2, r * 2);
+      }
+    }
+    bhCtx.globalAlpha = 1;
+
+    // Photon ring and event horizon are deliberately last: the core stays
+    // perfectly black while the accent ring remains visible on any theme.
+    // Layered strokes give a glow without an expensive per-frame shadow blur.
+    bhCtx.strokeStyle = bhRGBA(.18 * grow);
+    bhCtx.lineWidth = Math.max(3, core * .18);
+    bhCtx.beginPath(); bhCtx.arc(cx, cy, core * 1.08, 0, Math.PI * 2); bhCtx.stroke();
+    bhCtx.strokeStyle = bhRGBA(.95 * grow);
+    bhCtx.lineWidth = Math.max(1.5, core * .07);
+    bhCtx.beginPath(); bhCtx.arc(cx, cy, core * 1.08, 0, Math.PI * 2); bhCtx.stroke();
+    bhCtx.fillStyle = '#000';
+    bhCtx.beginPath(); bhCtx.arc(cx, cy, core, 0, Math.PI * 2); bhCtx.fill();
+    bhCtx.strokeStyle = 'rgba(255,255,255,' + (.5 * grow) + ')';
+    bhCtx.lineWidth = Math.max(1, core * .025);
+    bhCtx.beginPath(); bhCtx.arc(cx, cy, core * 1.12, Math.PI * 1.05, Math.PI * 1.85); bhCtx.stroke();
+  }
+  function blackholeFrame(now) {
+    bhRaf = 0;
+    if (bhMode !== 'blackhole') return;
+    const dt = Math.min(50, now - bhLast);
+    bhLast = now;
+    // 30fps is enough for the spiral and avoids burning a phone's battery.
+    if (now - bhLastDraw >= 32) {
+      bhLastDraw = now;
+      stepColor(dt);
+      drawBlackhole(now);
+    }
+    if (window.requestAnimationFrame) bhRaf = requestAnimationFrame(blackholeFrame);
+  }
+  function startBlackholeAnimation() {
+    beginBlackhole();
+    bhLastDraw = 0;
+    if (!window.requestAnimationFrame) { drawBlackhole(performance.now()); return; }
+    if (!bhRaf) {
+      bhLast = performance.now();
+      bhRaf = requestAnimationFrame(blackholeFrame);
+    }
+  }
+  function stopBlackholeAnimation() {
+    if (bhRaf && window.cancelAnimationFrame) cancelAnimationFrame(bhRaf);
+    bhRaf = 0;
+    bhParticles = [];
+    clearBlackhole();
+  }
+  function setBlackholeMode(on) {
+    bhMode = on ? 'blackhole' : 'particles';
+    hero.classList.toggle('blackhole-on', on);
+    hero.dataset.evzMode = bhMode;
+    if (on && raf && window.cancelAnimationFrame) { cancelAnimationFrame(raf); raf = 0; }
+    if (on) { startBlackholeAnimation(); return; }
+    stopBlackholeAnimation();
+    // Return every dot home before exposing the regular particle engine.
+    for (const p of particles) { p.x = p.hx; p.y = p.hy; p.z = p.hz; p.vx = 0; p.vy = 0; p.vz = 0; }
+    pointer.down = false;
+    draw();
+    ensureLoop();
+  }
+  function blackholePhase() {
+    bhTimer = 0;
+    setBlackholeMode(true);
+    bhTimer = setTimeout(particlePhase, BH_PHASE_MS);
+  }
+  function particlePhase() {
+    bhTimer = 0;
+    setBlackholeMode(false);
+    bhTimer = setTimeout(blackholePhase, BH_PHASE_MS);
+  }
+  function scheduleBlackhole(delay) {
+    clearTimeout(bhTimer);
+    // Deliberately do not change the current mode here. In particular, a
+    // touch never causes an immediate explosion or blackhole switch.
+    bhTimer = setTimeout(blackholePhase, delay);
+  }
+
+  if (!build()) { canvas.remove(); blackholeCanvas.remove(); return; }
   hero.classList.add('particles-on');
+  resizeBlackhole();
   draw();
 
   hero.addEventListener('pointermove', e => {
@@ -1035,14 +1260,34 @@
   });
   window.__evzBurst = (x, y) => { bump(); impulse(x ?? W / 2, y ?? H / 2); };
 
+  // Pointer down covers touch and mouse presses; the click fallback also
+  // supports keyboard/programmatic clicks without a second immediate effect.
+  hero.addEventListener('pointerdown', () => scheduleBlackhole(BH_TOUCH_DELAY_MS));
+  hero.addEventListener('touchstart', () => scheduleBlackhole(BH_TOUCH_DELAY_MS), {passive: true});
+  hero.addEventListener('click', e => { if (!e.detail) scheduleBlackhole(BH_TOUCH_DELAY_MS); });
+  hero.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') scheduleBlackhole(BH_TOUCH_DELAY_MS);
+  });
+
   // Accent changes (theme picks / Auto wave) recolour the dots.
   new MutationObserver(() => { readColor(); lastColorAt = performance.now(); ensureLoop(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-accent', 'data-base'] });
 
   let resizeTimer = 0;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { if (build()) draw(); }, 160);
+    resizeTimer = setTimeout(() => {
+      if (build()) {
+        resizeBlackhole();
+        draw();
+        if (bhMode === 'blackhole') beginBlackhole();
+      }
+    }, 160);
   });
+
+  // Load timeline: blackhole at 0s, EVOREZ particles at 2s, blackhole at
+  // 4s, then alternate every 2s. A touch restarts this continuous cycle only
+  // after its four-second delay; it never triggers the blackhole inline.
+  blackholePhase();
 })();
 </script>
   <script src="/executing/legal.js" defer></script>
