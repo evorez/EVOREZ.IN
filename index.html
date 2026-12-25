@@ -776,16 +776,39 @@
 
   let particles = [];
   let W = 0, H = 0, gap = 3, color = '#7c3aed';
+  let curRGB = [124, 58, 237], tgtRGB = [124, 58, 237], colorInit = false, lastColorAt = 0;
   let raf = 0, last = 0;
   const pointer = { x: 0, y: 0, inside: false, down: false, vx: 0, vy: 0, lx: 0, ly: 0 };
   let tiltX = 0, tiltY = 0, targetRX = 0, targetRY = 0;
 
+  function parseRGB(c) {
+    if (!c) return null;
+    c = c.trim();
+    if (c[0] === '#') {
+      let h = c.slice(1);
+      if (h.length === 3) h = h.split('').map(ch => ch + ch).join('');
+      if (h.length >= 6) { const n = parseInt(h.slice(0, 6), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+      return null;
+    }
+    const m = c.match(/rgba?\(([^)]+)\)/);
+    if (m) { const q = m[1].split(',').map(v => parseFloat(v)); if (q.length >= 3 && q.slice(0, 3).every(Number.isFinite)) return q.slice(0, 3); }
+    return null;
+  }
   function readColor() {
-    const c = getComputedStyle(document.documentElement).getPropertyValue('--status-text').trim();
-    if (c) color = c;
+    const rgb = parseRGB(getComputedStyle(document.documentElement).getPropertyValue('--status-text'));
+    if (rgb) tgtRGB = rgb;
+  }
+  function stepColor(dtms) {
+    readColor();
+    const auto = document.documentElement.hasAttribute('data-auto-wave');
+    const k = 1 - Math.exp(-Math.max(dtms, 1) / (auto ? 420 : 160));
+    for (let i = 0; i < 3; i++) curRGB[i] += (tgtRGB[i] - curRGB[i]) * k;
+    color = 'rgb(' + curRGB.map(v => Math.round(v)).join(',') + ')';
+    return Math.max(Math.abs(tgtRGB[0] - curRGB[0]), Math.abs(tgtRGB[1] - curRGB[1]), Math.abs(tgtRGB[2] - curRGB[2]));
   }
   function build() {
     readColor();
+    if (!colorInit) { curRGB = tgtRGB.slice(); color = 'rgb(' + curRGB.join(',') + ')'; colorInit = true; }
     W = hero.clientWidth || word.offsetWidth || 600;
     H = hero.clientHeight || word.offsetHeight || 150;
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
@@ -900,6 +923,7 @@
       }
     }
     pointer.vx *= Math.pow(.8, s); pointer.vy *= Math.pow(.8, s);
+    const colorDelta = stepColor(dt * 16.7);
     // Gooey trails: fade previous frame instead of clearing it.
     ctx.globalCompositeOperation = 'destination-out';
     ctx.fillStyle = 'rgba(0,0,0,.32)';
@@ -912,7 +936,7 @@
     tiltY += (targetRY - tiltY) * ease;
     hero.style.setProperty('--evz-rx', tiltX.toFixed(2) + 'deg');
     hero.style.setProperty('--evz-ry', tiltY.toFixed(2) + 'deg');
-    if (!pointer.inside && maxDisp < .6 && maxSpeed < .08 && Math.abs(tiltX) < .02 && Math.abs(tiltY) < .02) {
+    if (!pointer.inside && maxDisp < .6 && maxSpeed < .08 && Math.abs(tiltX) < .02 && Math.abs(tiltY) < .02 && colorDelta < 2.5 && performance.now() - lastColorAt > (document.documentElement.hasAttribute('data-auto-wave') ? 2600 : 850)) {
       raf = 0;
       for (const p of particles) { p.x = p.hx; p.y = p.hy; p.z = p.hz; p.vx = 0; p.vy = 0; p.vz = 0; }
       hero.style.setProperty('--evz-rx', '0deg');
@@ -981,7 +1005,7 @@
   window.__evzBurst = (x, y) => { bump(); impulse(x ?? W / 2, y ?? H / 2); };
 
   // Accent changes (theme picks / Auto wave) recolour the dots.
-  new MutationObserver(() => { readColor(); draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-accent', 'data-base'] });
+  new MutationObserver(() => { readColor(); lastColorAt = performance.now(); ensureLoop(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-accent', 'data-base'] });
 
   let resizeTimer = 0;
   window.addEventListener('resize', () => {
