@@ -22,7 +22,7 @@
     :root {color-scheme:light;--bg:#faf8ff;--accent:var(--tone);--ink:#1d1730;--muted:#736d87;--line:#e9e1ff;--panel:#ffffff;--glass:rgba(255,255,255,.82);scroll-behavior:smooth}
     [data-base="black"]{color-scheme:dark;--bg:#000000;--ink:#ffffff;--muted:#b3a9d6;--line:rgba(167,139,250,.24);--panel:rgba(255,255,255,.07);--glass:rgba(18,12,34,.78)}
     .hero{grid-template-columns:1fr;justify-items:center;text-align:center}
-    .hero>div{display:flex;flex-direction:column;align-items:center}
+    .hero>div{display:flex;flex-direction:column;align-items:center;grid-column:1/-1}
     .hero p{margin-inline:auto}
     .hero .action{justify-content:center}
     body {isolation:isolate;background-color:var(--bg);transition:background-color .45s cubic-bezier(.32,.72,0,1),color .45s cubic-bezier(.32,.72,0,1)}
@@ -36,12 +36,12 @@
     main {padding:clamp(35px,5vw,66px) 0}
     .hero {grid-template-columns:1.4fr 1fr;margin-top:0;gap:5%;margin-bottom:clamp(44px,7vw,92px)}
     .brand {font-size:1.32rem}
-    .xhero{position:relative;display:block;width:100%;max-width:640px;margin:8px auto 2px;padding:4px 2px;border-radius:18px;text-align:center;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y;transform:perspective(820px) rotateX(var(--x-rx,0deg)) rotateY(var(--x-ry,0deg));will-change:transform}
+    .xhero{position:relative;display:block;width:min(1100px,96vw);max-width:none;margin:10px auto 14px;padding:4px 2px;border-radius:18px;text-align:center;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y;transform:perspective(820px) rotateX(var(--x-rx,0deg)) rotateY(var(--x-ry,0deg));will-change:transform}
     .xhero:active{cursor:grabbing}
     .xhero:focus-visible{outline:2px solid var(--tone);outline-offset:4px}
-    .xhero-word{display:block;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:clamp(2.3rem,10.5vw,5rem);font-weight:800;line-height:1.05;letter-spacing:.05em;color:var(--tone)}
+    .xhero-word{display:block;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:clamp(3.4rem,17vw,10rem);font-weight:800;line-height:1.05;letter-spacing:.04em;color:var(--tone)}
     .xhero.particles-on .xhero-word{color:transparent}
-    .xhero-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+    .xhero-canvas{position:absolute;left:0;width:100%;pointer-events:none}
     h1 {font-size:clamp(2.6rem,5.7vw,4.48rem);letter-spacing:-.065em;line-height:1.055}
     .hero p {max-width:38ch;text-wrap:pretty}
     .action {margin-top:16px;color:var(--ink)}
@@ -338,7 +338,6 @@
   <main>
     <section class="hero">
       <div>
-        <div class="brand"><img src="/assets/projects/executing.webp" width="36" height="36" style="border-radius:10px" alt=""> <span>E<span class="brand-x">x</span>ecuting</span></div>
         <div class="xhero" id="xHero" role="button" tabindex="0" aria-label="Executing — tap or drag for an effect" title="Tap for an effect"><span class="xhero-word">EXECUTING</span></div>
         <h1>Less intention.<br>More <em>execution.</em></h1>
         <p>E<span class="brand-x">x</span>ecuting is a habit tracker for Android. Plan your day, finish a focus session and see which routines stick.</p>
@@ -539,7 +538,7 @@
   let particles = [];
   let W = 0, H = 0, gap = 3, color = '#7c3aed';
   let curRGB = [124, 58, 237], tgtRGB = [124, 58, 237], colorInit = false, lastColorAt = 0;
-  let raf = 0, last = 0;
+  let raf = 0, last = 0, PADY = 0;
   const pointer = { x: 0, y: 0, inside: false, down: false, vx: 0, vy: 0, lx: 0, ly: 0 };
   let tiltX = 0, tiltY = 0, targetRX = 0, targetRY = 0;
 
@@ -574,8 +573,11 @@
     W = hero.clientWidth || word.offsetWidth || 600;
     H = hero.clientHeight || word.offsetHeight || 150;
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    PADY = Math.round(H * .6);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round((H + PADY * 2) * dpr);
+    canvas.style.top = (-PADY) + 'px';
+    canvas.style.height = (H + PADY * 2) + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, PADY * dpr);
     gap = Math.max(2, Math.round(W / 300));
     const SS = 2, SW = Math.round(W * SS), SH = Math.round(H * SS);
     const off = document.createElement('canvas');
@@ -583,7 +585,7 @@
     const octx = off.getContext('2d');
     if (!octx) return false;
     const fontSize = parseFloat(getComputedStyle(word).fontSize) || 80;
-    const setFont = fs => { octx.font = '800 ' + fs + 'px system-ui,-apple-system,"Segoe UI",sans-serif'; try { octx.letterSpacing = '0.06em'; } catch {} };
+    const setFont = fs => { octx.font = '800 ' + fs + 'px system-ui,-apple-system,"Segoe UI",sans-serif'; try { octx.letterSpacing = '0.04em'; } catch {} };
     setFont(fontSize * SS);
     octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.fillStyle = '#000';
     let inkW = 0;
@@ -627,7 +629,7 @@
   }
   function draw() {
     ctx.globalCompositeOperation = 'source-over';
-    ctx.clearRect(0, 0, W, H);
+    ctx.clearRect(0, -PADY, W, H + PADY * 2);
     drawParticles();
   }
   function ensureLoop() {
@@ -689,7 +691,7 @@
     // Gooey trails: fade previous frame instead of clearing it.
     ctx.globalCompositeOperation = 'destination-out';
     ctx.fillStyle = 'rgba(0,0,0,.32)';
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(0, -PADY, W, H + PADY * 2);
     ctx.globalCompositeOperation = 'source-over';
     drawParticles();
     // 3D plane tilt easing toward the pointer.

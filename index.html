@@ -442,7 +442,7 @@
   .evz-hero:focus-visible{outline:2px solid var(--status-text);outline-offset:4px}
   .evz-word{display:block;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:clamp(3.75rem,18.5vw,10rem);font-weight:800;line-height:1.05;letter-spacing:.06em;color:var(--status-text);text-shadow:0 0 26px var(--link-accent-glow)}
   .evz-hero.particles-on .evz-word{color:transparent;text-shadow:none}
-  .evz-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .evz-canvas{position:absolute;left:0;width:100%;pointer-events:none}
 
   /* Compact, native expandable project collection. */
   #projects .project-summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;-webkit-tap-highlight-color:transparent}
@@ -777,7 +777,7 @@
   let particles = [];
   let W = 0, H = 0, gap = 3, color = '#7c3aed';
   let curRGB = [124, 58, 237], tgtRGB = [124, 58, 237], colorInit = false, lastColorAt = 0;
-  let raf = 0, last = 0;
+  let raf = 0, last = 0, PADY = 0;
   const pointer = { x: 0, y: 0, inside: false, down: false, vx: 0, vy: 0, lx: 0, ly: 0 };
   let tiltX = 0, tiltY = 0, targetRX = 0, targetRY = 0;
 
@@ -812,8 +812,11 @@
     W = hero.clientWidth || word.offsetWidth || 600;
     H = hero.clientHeight || word.offsetHeight || 150;
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    PADY = Math.round(H * .6);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round((H + PADY * 2) * dpr);
+    canvas.style.top = (-PADY) + 'px';
+    canvas.style.height = (H + PADY * 2) + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, PADY * dpr);
     gap = Math.max(2, Math.round(W / 300));
     const SS = 2, SW = Math.round(W * SS), SH = Math.round(H * SS);
     const off = document.createElement('canvas');
@@ -865,7 +868,7 @@
   }
   function draw() {
     ctx.globalCompositeOperation = 'source-over';
-    ctx.clearRect(0, 0, W, H);
+    ctx.clearRect(0, -PADY, W, H + PADY * 2);
     drawParticles();
   }
   function ensureLoop() {
@@ -927,7 +930,7 @@
     // Gooey trails: fade previous frame instead of clearing it.
     ctx.globalCompositeOperation = 'destination-out';
     ctx.fillStyle = 'rgba(0,0,0,.32)';
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(0, -PADY, W, H + PADY * 2);
     ctx.globalCompositeOperation = 'source-over';
     drawParticles();
     // 3D plane tilt easing toward the pointer.
