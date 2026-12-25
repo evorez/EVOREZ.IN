@@ -11,6 +11,12 @@
 /favicon.ico
   Cache-Control: public, max-age=0, must-revalidate
 
+/icon-192.png
+  Cache-Control: public, max-age=0, must-revalidate
+
+/apple-touch-icon.png
+  Cache-Control: public, max-age=0, must-revalidate
+
 /assets/favicon.png
   Cache-Control: public, max-age=0, must-revalidate
 

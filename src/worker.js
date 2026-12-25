@@ -98,7 +98,7 @@ function withHeaders(res, hostname, pathname = "") {
 
   // Cache control: respect existing, otherwise set sensible defaults
   const ct = (h.get("Content-Type") || "").toLowerCase();
-  const isFavicon = pathname === "/favicon.ico" || pathname === "/assets/favicon.png";
+  const isFavicon = ["/favicon.ico", "/icon-192.png", "/apple-touch-icon.png", "/assets/favicon.png"].includes(pathname);
   const isHtml = pathname === "/" || pathname === "/index.html" || ct.includes("text/html");
   if (isFavicon || isHtml) {
     // HTML and replaced favicon files must be revalidated so deploys are visible promptly.
