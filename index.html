@@ -454,7 +454,7 @@
   #projects .chevron{width:18px;height:18px;fill:none;stroke:var(--status-text);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--spring)}
   #projects[open] .chevron{transform:rotate(180deg)}
   #projects[open] .project-list{margin-top:16px;animation:projects-in .28s var(--spring)}
-  .project-link{color:var(--text);text-decoration:none}.project-link .project-state{display:flex;align-items:center;gap:5px}.project-link .project-state svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .project-link{color:var(--text);text-decoration:none}.project-link .project-state{display:flex;align-items:center;gap:5px}.project-link .project-state svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.project-state-link{display:inline-flex;align-items:center;gap:5px;text-decoration:none;cursor:pointer}.project-state-link svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
   @keyframes projects-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
   @media(prefers-reduced-motion:reduce){#projects .chevron{transition:none}#projects[open] .project-list{animation:none}}
 
@@ -572,7 +572,7 @@
       <div class="project-list">
       <a class="project-item project-link" href="https://ezseed.vercel.app/" aria-label="Open EZseed, Minecraft seed map"><div class="project-icon project-logo"><img src="/assets/projects/ezseed.webp" alt="" width="42" height="42"></div><div class="project-copy"><h3>EZseed</h3><p>Minecraft seed map · Java &amp; Bedrock. Explore biomes and find structures.</p></div><span class="project-state">OPEN <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></span></a>
       <a class="project-item project-link" href="https://play.google.com/store/apps/details?id=in.evorez.evo" aria-label="Evo Browser on Google Play (not released)"><div class="project-icon project-logo"><img src="/assets/projects/evo.webp" alt="" width="42" height="42"></div><div class="project-copy"><h3>Evo Browser</h3><p>A personal take on Android browsing.</p></div><span class="project-state">Not released <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></span></a>
-      <article class="project-item"><div class="project-icon project-logo"><img src="/assets/projects/executing.webp" alt="" width="42" height="42"></div><div class="project-copy"><h3>E<span class="brand-x">x</span>ecuting : Habit tracker</h3><p>Habits, discipline and progress.</p></div><span class="project-state">BUILDING</span>
+      <article class="project-item"><div class="project-icon project-logo"><img src="/assets/projects/executing.webp" alt="" width="42" height="42"></div><div class="project-copy"><h3>E<span class="brand-x">x</span>ecuting : Habit tracker</h3><p>Habits, discipline and progress.</p></div><a class="project-state project-state-link" href="https://play.google.com/store/apps/details?id=in.evorez.executing" aria-label="Executing on Google Play">BUILDING <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
         <nav class="executing-links" aria-label="Executing">
           <a href="/executing/">Overview</a>
           <a href="/executing/privacy/">Privacy</a>
