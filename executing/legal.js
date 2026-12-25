@@ -6,6 +6,13 @@
   const validAccent = ['neutral','red','green','blue','purple','golden','chocolate'];
   const order = ['red','blue','green','purple','golden','chocolate'];
   const store = { get(k){try{return localStorage.getItem(k)}catch{return null}}, set(k,v){try{localStorage.setItem(k,v)}catch{}} };
+  // Match the home page: fixed accent by default, with an opt-in Auto afterwards.
+  if (!store.get('evorez-fixed-accent-v1')) {
+    const previousAuto = store.get('evorez-auto') === '1';
+    store.set('evorez-auto', '0');
+    store.set('evorez-fixed-accent-v1', '1');
+    if (previousAuto) store.set('evorez-accent', 'purple');
+  }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let timer = null;
   function applyFromStore(){
@@ -88,7 +95,7 @@
       max-width:760px;margin:auto;font:16px/1.68 system-ui;overflow-wrap:anywhere;
     }
     .policy-view h1{font-size:clamp(34px,6vw,62px);letter-spacing:-.055em;line-height:1.08;margin:20px 0 8px}
-    .policy-view small{color:var(--muted,inherit);opacity:.86}
+    .policy-view small{color:var(--muted,inherit);opacity:1;font-size:.9rem}
     .policy-view p{margin:.8em 0 0}
     .policy-view a{color:inherit;text-decoration:underline;text-decoration-color:var(--tint);text-underline-offset:4px}
     .policy-block {

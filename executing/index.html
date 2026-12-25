@@ -31,8 +31,8 @@
     } catch {}
   </script>
 <style>
-    :root {color-scheme:light;--bg:#faf8ff;--accent:var(--tone);--ink:#1d1730;--muted:#736d87;--line:#e9e1ff;--panel:#ffffff;--glass:rgba(255,255,255,.82);scroll-behavior:smooth}
-    [data-base="black"]{color-scheme:dark;--bg:#000000;--ink:#ffffff;--muted:#b3a9d6;--line:rgba(167,139,250,.24);--panel:rgba(255,255,255,.07);--glass:rgba(18,12,34,.78)}
+    :root {color-scheme:light;--bg:#faf8ff;--accent:var(--tone);--ink:#1d1730;--muted:#625b75;--line:#e9e1ff;--panel:#ffffff;--glass:rgba(255,255,255,.82);scroll-behavior:smooth}
+    [data-base="black"]{color-scheme:dark;--bg:#000000;--ink:#ffffff;--muted:#c5bdd9;--line:rgba(167,139,250,.24);--panel:rgba(255,255,255,.07);--glass:rgba(18,12,34,.78)}
     .hero{grid-template-columns:1fr;justify-items:center;text-align:center}
     .hero>div{display:flex;flex-direction:column;align-items:center;grid-column:1/-1}
     .hero p{margin-inline:auto}
@@ -333,6 +333,13 @@
     html:not([data-lite="true"]) .mobapp-teaser::before{animation:mobapp-glow-pulse 9s ease-in-out infinite alternate}
     @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
     @media(forced-colors:active){figure input{appearance:auto}}
+    /* Readability pass: site copy stays legible without changing the sample phone UI. */
+    nav a{font-size:.95rem}
+    figcaption small{font-size:.9rem}
+    .features p{font-size:1rem}
+    .preview-note{font-size:.9rem}
+    footer{font-size:.95rem}
+    @media(max-width:740px){nav a{font-size:.9rem}}
   </style>
 <link rel="stylesheet" href="/assets/lite.css">
 <script>

@@ -3,7 +3,7 @@
 @property --tone3 {syntax:"<color>";inherits:true;initial-value:#7c3aed}
 :root {
   color-scheme: light;
-  --bg:#faf8ff; --ink:#1d1730; --muted:#736d87; --line:#e9e1ff;
+  --bg:#faf8ff; --ink:#1d1730; --muted:#625b75; --line:#e9e1ff;
   --panel:#ffffff; --tone:#7c3aed; --tone2:#7c3aed; --tone3:#7c3aed; --accent:var(--tone);
 }
 /* Colour wave, same style as home: the root is the only palette animator.
@@ -15,7 +15,7 @@ html[data-auto-wave]{transition:--tone 2.2s ease-in-out 0s,--tone2 2.2s ease-in-
 :is(html[data-wave],html[data-auto-wave]) :is(a,figure label){transition:none}
 :is(html[data-wave],html[data-auto-wave]) figure input{transition:transform .3s cubic-bezier(.22,1.2,.36,1)}
 /* Theme depends on the home page choices (same localStorage keys). */
-[data-base="black"]{color-scheme:dark;--bg:#000000;--ink:#ffffff;--muted:#b3a9d6;--line:rgba(167,139,250,.24);--panel:rgba(255,255,255,.07)}
+[data-base="black"]{color-scheme:dark;--bg:#000000;--ink:#ffffff;--muted:#c5bdd9;--line:rgba(167,139,250,.24);--panel:rgba(255,255,255,.07)}
 [data-accent="neutral"]{--tone:#8e8e96;--tone2:#8e8e96;--tone3:#8e8e96}
 [data-accent="red"]{--tone:#e0243c;--tone2:#e0243c;--tone3:#e0243c}
 [data-accent="green"]{--tone:#0aa55f;--tone2:#0aa55f;--tone3:#0aa55f}
@@ -76,6 +76,13 @@ footer span {margin-right:auto}
   footer span {width:100%}
   header,footer {column-gap:16px}
 }
+
+/* Readability pass: stronger muted text and less tiny supporting copy. */
+:root{--muted:#625b75}
+[data-base="black"]{--muted:#c5bdd9}
+footer{font-size:.95rem}
+.preview-note{font-size:.9rem}
+figure small{font-size:.9rem}
 
 /* Aurora layers drift independently behind the glass. */
 body {isolation:isolate}
