@@ -836,20 +836,20 @@
       for (let x = 0; x < SW; x += step) {
         if (data[(y * SW + x) * 4 + 3] > 128) {
           const z = (Math.random() * 2 - 1) * .85;
-          particles.push({ hx: x / SS, hy: y / SS, hz: z, x: x / SS, y: y / SS, z, vx: 0, vy: 0, vz: 0, s: .8 + Math.random() * .5 });
+          particles.push({ hx: x / SS, hy: y / SS, hz: z, x: x / SS, y: y / SS, z, vx: 0, vy: 0, vz: 0, s: .93 + Math.random() * .14 });
         }
       }
     }
     return particles.length > 40;
   }
   const BANDS = [
-    { test: z => z < -.35, alpha: .55, scale: .8 },
-    { test: z => z >= -.35 && z < .35, alpha: .82, scale: 1 },
-    { test: z => z >= .35, alpha: 1, scale: 1.25 }
+    { test: z => z < -.35, alpha: .8, scale: .94 },
+    { test: z => z >= -.35 && z < .35, alpha: .93, scale: 1 },
+    { test: z => z >= .35, alpha: 1, scale: 1.06 }
   ];
   function drawParticles() {
     ctx.fillStyle = color;
-    const r0 = Math.max(1, gap * .4);
+    const r0 = Math.max(1.15, gap * .62);
     for (const b of BANDS) {
       ctx.globalAlpha = b.alpha;
       ctx.beginPath();
