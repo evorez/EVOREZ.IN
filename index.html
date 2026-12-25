@@ -435,12 +435,13 @@
   :is(html[data-wave],html[data-auto-wave]) .project-item { transition: transform .3s var(--spring); }
 
 
-  /* Evorez wordmark hero: big name, tap/click/Enter bursts particles (JS). */
-  .evz-hero{display:block;width:100%;margin:0 0 4px;padding:8px 2px 2px;border-radius:18px;text-align:center;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  /* Evorez wordmark hero: particle text — tap/drag scatters the dots, they spring back home. */
+  .evz-hero{position:relative;display:block;width:100%;margin:0 0 4px;padding:8px 2px 2px;border-radius:18px;text-align:center;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
+  .evz-hero:active{cursor:grabbing}
   .evz-hero:focus-visible{outline:2px solid var(--status-text);outline-offset:4px}
   .evz-word{display:block;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:clamp(2.7rem,12vw,5.4rem);font-weight:800;line-height:1.05;letter-spacing:.06em;color:var(--status-text);text-shadow:0 0 26px var(--link-accent-glow)}
-  .evz-letter{display:inline-block;will-change:transform}
-  .evz-canvas{position:fixed;inset:0;z-index:80;pointer-events:none}
+  .evz-hero.particles-on .evz-word{color:transparent;text-shadow:none}
+  .evz-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
   /* Compact, native expandable project collection. */
   #projects .project-summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;-webkit-tap-highlight-color:transparent}
@@ -556,7 +557,7 @@
   <main class="wrap"><div class="stack">
     <div class="lead">
     <section class="card" aria-labelledby="hero-title">
-      <div class="evz-hero" id="evzHero" role="button" tabindex="0" aria-label="Evorez — tap for an effect" title="Tap for an effect"><span class="evz-word">EVOREZ</span></div>
+      <div class="evz-hero" id="evzHero" role="button" tabindex="0" aria-label="Evorez — tap or drag for an effect" title="Tap for an effect"><span class="evz-word">EVOREZ</span></div>
       <h1 id="hero-title">Evolving <span class="hero-accent">&amp; Rising.</span></h1>
       <p class="intro">Building things. Exploring possibilities. Never standing still.</p>
     </section>
@@ -750,122 +751,159 @@
 </script>
 <script>
 (() => {
-  // Evorez wordmark hero: tap/click/Enter -> particle burst in the current
-  // theme accent + a staggered letter wave. User-initiated and short-lived,
-  // so it runs in Lite too; skipped entirely under reduced motion.
+  // Evorez particle-text hero (Farzi Omer-style, owner's permission): the
+  // wordmark is thousands of dots sampled from the glyphs. Tap = explosion
+  // impulse, drag/hover = dots repel from the pointer carving a circle,
+  // springs pull every dot back home; the loop sleeps when settled, so it
+  // also runs in Lite. Plain wordmark remains without canvas/sampling,
+  // and the whole system is skipped under reduced motion.
   const hero = document.getElementById('evzHero');
-  if (!hero) return;
+  if (!hero || !window.HTMLCanvasElement) return;
   const word = hero.querySelector('.evz-word');
-  if (word && !word.querySelector('.evz-letter')) {
-    const text = word.textContent.trim();
-    word.textContent = '';
-    text.split('').forEach(ch => {
-      const s = document.createElement('span');
-      s.className = 'evz-letter';
-      s.textContent = ch;
-      word.appendChild(s);
-    });
-    word.setAttribute('aria-hidden', 'true');
-  }
+  if (!word) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (reduced.matches) return;
   const canvas = document.createElement('canvas');
   canvas.className = 'evz-canvas';
   canvas.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(canvas);
   let ctx = null;
   try { ctx = canvas.getContext('2d'); } catch {}
-  let W = 0, H = 0;
-  function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth; H = window.innerHeight;
-    canvas.width = W * dpr; canvas.height = H * dpr;
-    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
-    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  resize();
-  window.addEventListener('resize', resize);
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const particles = [], rings = [];
+  if (!ctx) return;
+  hero.appendChild(canvas);
+
+  let particles = [];
+  let W = 0, H = 0, gap = 3, color = '#7c3aed';
   let raf = 0, last = 0;
-  function accentColor() {
+  const pointer = { x: 0, y: 0, inside: false, down: false };
+
+  function readColor() {
     const c = getComputedStyle(document.documentElement).getPropertyValue('--status-text').trim();
-    return c || '#7c3aed';
+    if (c) color = c;
   }
-  function burst(x, y) {
-    if (reduced.matches || !ctx) return;
-    const col = accentColor();
-    const n = matchMedia('(max-width:640px)').matches ? 22 : 34;
-    for (let i = 0; i < n; i++) {
-      const a = Math.random() * Math.PI * 2, sp = 1.1 + Math.random() * 4.4;
-      particles.push({
-        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - .7,
-        life: 1, decay: .011 + Math.random() * .02,
-        size: 1 + Math.random() * 2.6,
-        col: Math.random() < .25 ? '#ffffff' : col,
-        star: Math.random() < .3, rot: Math.random() * Math.PI
-      });
-    }
-    rings.push({ x, y, r: 6, alpha: .8 });
-    if (!raf && window.requestAnimationFrame) { last = performance.now(); raf = requestAnimationFrame(step); }
-  }
-  function step(now) {
-    const dt = Math.min(32, now - last) / 16.7; last = now;
-    ctx.clearRect(0, 0, W, H);
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
-      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += .045 * dt; p.vx *= .985; p.life -= p.decay * dt; p.rot += .02 * dt;
-      if (p.life <= 0) { particles.splice(i, 1); continue; }
-      ctx.save();
-      ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-      ctx.globalAlpha = Math.max(p.life, 0);
-      ctx.fillStyle = p.col; ctx.strokeStyle = p.col; ctx.lineWidth = 1.2;
-      if (p.star) {
-        const s = p.size * 3.2;
-        ctx.beginPath();
-        ctx.moveTo(0, -s); ctx.lineTo(0, s); ctx.moveTo(-s, 0); ctx.lineTo(s, 0);
-        ctx.stroke();
-      } else {
-        ctx.beginPath(); ctx.arc(0, 0, p.size * Math.max(p.life, .15), 0, Math.PI * 2); ctx.fill();
+  function build() {
+    readColor();
+    W = hero.clientWidth || word.offsetWidth || 600;
+    H = hero.clientHeight || word.offsetHeight || 120;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    gap = Math.max(3, Math.round(W / 190));
+    const off = document.createElement('canvas');
+    off.width = W; off.height = H;
+    const octx = off.getContext('2d');
+    if (!octx) return false;
+    const fontSize = parseFloat(getComputedStyle(word).fontSize) || 64;
+    octx.font = '800 ' + fontSize + 'px system-ui,-apple-system,"Segoe UI",sans-serif';
+    try { octx.letterSpacing = '0.06em'; } catch {}
+    octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.fillStyle = '#000';
+    octx.fillText('EVOREZ', W / 2, H / 2 + fontSize * 0.04);
+    let data;
+    try { data = octx.getImageData(0, 0, W, H).data; } catch { return false; }
+    particles = [];
+    for (let y = 0; y < H; y += gap) {
+      for (let x = 0; x < W; x += gap) {
+        if (data[(y * W + x) * 4 + 3] > 128) {
+          particles.push({ hx: x, hy: y, x, y, vx: 0, vy: 0, s: .8 + Math.random() * .5 });
+        }
       }
-      ctx.restore();
     }
-    for (let i = rings.length - 1; i >= 0; i--) {
-      const r = rings[i];
-      r.r += 3.4 * dt; r.alpha -= .022 * dt;
-      if (r.alpha <= 0) { rings.splice(i, 1); continue; }
-      ctx.globalAlpha = Math.max(r.alpha, 0);
-      ctx.strokeStyle = accentColor(); ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2); ctx.stroke();
-      ctx.globalAlpha = 1;
+    return particles.length > 40;
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = color;
+    const r = Math.max(1, gap * .4);
+    ctx.beginPath();
+    for (const p of particles) { ctx.moveTo(p.x + r * p.s, p.y); ctx.arc(p.x, p.y, r * p.s, 0, Math.PI * 2); }
+    ctx.fill();
+  }
+  function ensureLoop() {
+    if (!raf && window.requestAnimationFrame) { last = performance.now(); raf = requestAnimationFrame(frame); }
+  }
+  function frame(now) {
+    const dt = Math.min(50, now - last) / 16.7; last = now;
+    const s = Math.max(dt, .2);
+    const R = Math.min(Math.max(W * .22, 72), 150);
+    const damp = Math.pow(.86, s);
+    let maxDisp = 0, maxSpeed = 0;
+    for (const p of particles) {
+      p.vx += (p.hx - p.x) * .028 * s;
+      p.vy += (p.hy - p.y) * .028 * s;
+      if (pointer.inside) {
+        const dx = p.x - pointer.x, dy = p.y - pointer.y;
+        const d2 = dx * dx + dy * dy, Rr = pointer.down ? R : R * .55;
+        if (d2 < Rr * Rr && d2 > .01) {
+          const d = Math.sqrt(d2), f = (1 - d / Rr) * (pointer.down ? 2.4 : 1.1) * s;
+          p.vx += (dx / d) * f; p.vy += (dy / d) * f;
+        }
+      }
+      p.vx *= damp; p.vy *= damp;
+      p.x += p.vx * s; p.y += p.vy * s;
+      const disp = Math.abs(p.hx - p.x) + Math.abs(p.hy - p.y);
+      if (disp > maxDisp) maxDisp = disp;
+      const sp = Math.abs(p.vx) + Math.abs(p.vy);
+      if (sp > maxSpeed) maxSpeed = sp;
     }
-    if (particles.length || rings.length) raf = requestAnimationFrame(step);
-    else { raf = 0; ctx.clearRect(0, 0, W, H); }
+    draw();
+    if (!pointer.inside && maxDisp < .6 && maxSpeed < .08) {
+      raf = 0;
+      for (const p of particles) { p.x = p.hx; p.y = p.hy; p.vx = 0; p.vy = 0; }
+      draw();
+      return;
+    }
+    raf = requestAnimationFrame(frame);
   }
-  function waveLetters() {
-    if (reduced.matches) return;
-    hero.querySelectorAll('.evz-letter').forEach((el, i) => {
-      if (!el.animate) return;
-      el.animate([
-        { transform: 'translateY(0) scale(1) rotate(0deg)' },
-        { transform: 'translateY(-14px) scale(1.12) rotate(-2deg)', offset: .35 },
-        { transform: 'translateY(3px) scale(.98) rotate(0deg)', offset: .7 },
-        { transform: 'translateY(0) scale(1) rotate(0deg)' }
-      ], { duration: 520, delay: i * 45, easing: 'cubic-bezier(.22,1.2,.36,1)' });
-    });
+  function impulse(cx, cy) {
+    const R = Math.min(Math.max(W * .22, 72), 150) * 1.7;
+    for (const p of particles) {
+      const dx = p.x - cx, dy = p.y - cy;
+      const d = Math.hypot(dx, dy);
+      if (d < R && d > .01) {
+        const f = (1 - d / R) * (4 + Math.random() * 5);
+        p.vx += (dx / d) * f; p.vy += (dy / d) * f;
+      }
+    }
+    ensureLoop();
   }
-  function trigger(clientX, clientY) {
-    if (reduced.matches) return;
+  function rel(e) {
     const r = hero.getBoundingClientRect();
-    const x = typeof clientX === 'number' ? clientX : r.left + r.width / 2;
-    const y = typeof clientY === 'number' ? clientY : r.top + r.height / 2;
-    hero.dataset.bursts = String((+hero.dataset.bursts || 0) + 1);
-    burst(x, y);
-    waveLetters();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
   }
-  hero.addEventListener('pointerdown', e => trigger(e.clientX, e.clientY));
-  hero.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); trigger(); }
+  function bump() { hero.dataset.bursts = String((+hero.dataset.bursts || 0) + 1); }
+
+  if (!build()) { canvas.remove(); return; }
+  hero.classList.add('particles-on');
+  draw();
+
+  hero.addEventListener('pointermove', e => {
+    const p = rel(e); pointer.x = p.x; pointer.y = p.y; pointer.inside = true;
+    ensureLoop();
   });
-  window.__evzBurst = (x, y) => trigger(x, y);
+  hero.addEventListener('pointerdown', e => {
+    const p = rel(e); pointer.x = p.x; pointer.y = p.y; pointer.inside = true; pointer.down = true;
+    try { hero.setPointerCapture(e.pointerId); } catch {}
+    bump(); impulse(p.x, p.y);
+  });
+  const endPointer = () => { pointer.down = false; ensureLoop(); };
+  hero.addEventListener('pointerup', endPointer);
+  hero.addEventListener('pointercancel', endPointer);
+  hero.addEventListener('pointerleave', () => { pointer.inside = false; pointer.down = false; ensureLoop(); });
+  hero.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault(); bump();
+      impulse(W / 2, H / 2);
+    }
+  });
+  window.__evzBurst = (x, y) => { bump(); impulse(x ?? W / 2, y ?? H / 2); };
+
+  // Accent changes (theme picks / Auto wave) recolour the dots.
+  new MutationObserver(() => { readColor(); draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-accent', 'data-base'] });
+
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { if (build()) draw(); }, 160);
+  });
 })();
 </script>
   <script src="/executing/legal.js" defer></script>
