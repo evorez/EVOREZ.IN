@@ -11,6 +11,9 @@
 /favicon.ico
   Cache-Control: public, max-age=0, must-revalidate
 
+/favicon.png
+  Cache-Control: public, max-age=0, must-revalidate
+
 /icon-192.png
   Cache-Control: public, max-age=0, must-revalidate
 

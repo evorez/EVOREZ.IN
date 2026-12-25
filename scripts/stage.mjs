@@ -35,6 +35,7 @@ copyFile(join(root, "index.html"), join(site, "index.html"));
 copyFile(join(root, "_headers"), join(site, "_headers"));
 copyFile(join(root, "_redirects"), join(site, "_redirects"));
 copyFile(join(root, "favicon.ico"), join(site, "favicon.ico"));
+copyFile(join(root, "favicon.png"), join(site, "favicon.png"));
 copyFile(join(root, "icon-192.png"), join(site, "icon-192.png"));
 copyFile(join(root, "apple-touch-icon.png"), join(site, "apple-touch-icon.png"));
 copyFile(join(root, "robots.txt"), join(site, "robots.txt"));
