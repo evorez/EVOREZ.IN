@@ -60,8 +60,9 @@ figure li {gap:10px; padding:12px 0; border-top:1px solid var(--line); font-size
 b {display:grid; place-items:center; width:21px; height:21px; background:var(--tone2); color:var(--bg); border-radius:50%; line-height:1}
 .open {background:none; border:2px solid var(--muted)}
 .features {display:grid; grid-template-columns:repeat(3,1fr); gap:30px; padding:36px 0; border-block:1px solid var(--line)}
-#account,article h2 {margin-top:42px}
-#account,article {max-width:68ch}
+#account,#faq,article h2 {margin-top:42px}
+#account,#faq,article {max-width:68ch}
+#faq h3 {font-size:1.02rem;letter-spacing:-.01em;margin:22px 0 6px}
 article ul,article ol {padding-left:1.35em}
 article li {margin-bottom:10px; padding-left:4px}
 article li::marker {color:var(--tone2)}
