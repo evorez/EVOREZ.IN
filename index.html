@@ -440,7 +440,7 @@
   .lead>.card>h1:first-child{margin-top:0}
   .evz-hero:active{cursor:grabbing}
   .evz-hero:focus-visible{outline:2px solid var(--status-text);outline-offset:4px}
-  .evz-word{display:block;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:clamp(3.4rem,15.5vw,8rem);font-weight:800;line-height:1.05;letter-spacing:.06em;color:var(--status-text);text-shadow:0 0 26px var(--link-accent-glow)}
+  .evz-word{display:block;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:clamp(3.75rem,18.5vw,10rem);font-weight:800;line-height:1.05;letter-spacing:.06em;color:var(--status-text);text-shadow:0 0 26px var(--link-accent-glow)}
   .evz-hero.particles-on .evz-word{color:transparent;text-shadow:none}
   .evz-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
@@ -788,27 +788,32 @@
     readColor();
     W = hero.clientWidth || word.offsetWidth || 600;
     H = hero.clientHeight || word.offsetHeight || 150;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    gap = Math.max(3, Math.round(W / 190));
+    gap = Math.max(2, Math.round(W / 300));
+    const SS = 2, SW = Math.round(W * SS), SH = Math.round(H * SS);
     const off = document.createElement('canvas');
-    off.width = W; off.height = H;
+    off.width = SW; off.height = SH;
     const octx = off.getContext('2d');
     if (!octx) return false;
     const fontSize = parseFloat(getComputedStyle(word).fontSize) || 80;
-    octx.font = '800 ' + fontSize + 'px system-ui,-apple-system,"Segoe UI",sans-serif';
-    try { octx.letterSpacing = '0.06em'; } catch {}
+    const setFont = fs => { octx.font = '800 ' + fs + 'px system-ui,-apple-system,"Segoe UI",sans-serif'; try { octx.letterSpacing = '0.06em'; } catch {} };
+    setFont(fontSize * SS);
     octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.fillStyle = '#000';
-    octx.fillText('EVOREZ', W / 2, H / 2 + fontSize * 0.04);
+    let inkW = 0;
+    try { inkW = octx.measureText ? octx.measureText('EVOREZ').width : 0; } catch {}
+    if (inkW > SW * .98) setFont(fontSize * SS * (SW * .98 / inkW));
+    octx.fillText('EVOREZ', SW / 2, SH / 2 + fontSize * SS * 0.04);
     let data;
-    try { data = octx.getImageData(0, 0, W, H).data; } catch { return false; }
+    try { data = octx.getImageData(0, 0, SW, SH).data; } catch { return false; }
     particles = [];
-    for (let y = 0; y < H; y += gap) {
-      for (let x = 0; x < W; x += gap) {
-        if (data[(y * W + x) * 4 + 3] > 128) {
+    const step = gap * SS;
+    for (let y = 0; y < SH; y += step) {
+      for (let x = 0; x < SW; x += step) {
+        if (data[(y * SW + x) * 4 + 3] > 128) {
           const z = (Math.random() * 2 - 1) * .85;
-          particles.push({ hx: x, hy: y, hz: z, x, y, z, vx: 0, vy: 0, vz: 0, s: .8 + Math.random() * .5 });
+          particles.push({ hx: x / SS, hy: y / SS, hz: z, x: x / SS, y: y / SS, z, vx: 0, vy: 0, vz: 0, s: .8 + Math.random() * .5 });
         }
       }
     }
