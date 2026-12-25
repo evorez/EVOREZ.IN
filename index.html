@@ -443,9 +443,9 @@
   .lead>.card>h1:first-child{margin-top:0}
   .evz-hero:active{cursor:grabbing}
   .evz-hero:focus-visible{outline:2px solid var(--status-text);outline-offset:4px}
-  .evz-word{display:block;position:relative;z-index:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:clamp(3.75rem,18.5vw,10rem);font-weight:800;line-height:1.05;letter-spacing:.06em;color:var(--status-text);text-shadow:0 0 26px var(--link-accent-glow)}
+  .evz-word{display:block;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:clamp(3.75rem,18.5vw,10rem);font-weight:800;line-height:1.05;letter-spacing:.06em;color:var(--status-text);text-shadow:0 0 26px var(--link-accent-glow)}
   .evz-hero.particles-on .evz-word{color:transparent;text-shadow:none}
-  .evz-canvas{position:absolute;left:0;width:100%;pointer-events:none;z-index:1}
+  .evz-canvas{position:absolute;left:0;width:100%;pointer-events:none}
 
   /* Compact, native expandable project collection. */
   #projects .project-summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;-webkit-tap-highlight-color:transparent}
@@ -806,7 +806,6 @@
   let W = 0, H = 0, gap = 3, color = '#7c3aed';
   let curRGB = [124, 58, 237], tgtRGB = [124, 58, 237], colorInit = false, lastColorAt = 0;
   let raf = 0, last = 0, PADY = 0;
-  let bhMode = 'particles', bhMorph = null, bhLastDraw = 0;
   const pointer = { x: 0, y: 0, inside: false, down: false, vx: 0, vy: 0, lx: 0, ly: 0 };
   let tiltX = 0, tiltY = 0, targetRX = 0, targetRY = 0;
 
@@ -840,15 +839,13 @@
     if (!colorInit) { curRGB = tgtRGB.slice(); color = 'rgb(' + curRGB.join(',') + ')'; colorInit = true; }
     W = hero.clientWidth || word.offsetWidth || 600;
     H = hero.clientHeight || word.offsetHeight || 150;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    // Extra vertical room lets the same particle field open into a disc
-    // without clipping or changing the hero's layout.
-    PADY = Math.round(Math.max(H * .6, Math.min(220, Math.max(96, W * .28))));
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    PADY = Math.round(H * .6);
     canvas.width = Math.round(W * dpr); canvas.height = Math.round((H + PADY * 2) * dpr);
     canvas.style.top = (-PADY) + 'px';
     canvas.style.height = (H + PADY * 2) + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, PADY * dpr);
-    gap = Math.max(3, Math.round(W / 300));
+    gap = Math.max(2, Math.round(W / 300));
     const SS = 2, SW = Math.round(W * SS), SH = Math.round(H * SS);
     const off = document.createElement('canvas');
     off.width = SW; off.height = SH;
@@ -881,20 +878,19 @@
     { test: z => z >= -.35 && z < .35, alpha: .93, scale: 1 },
     { test: z => z >= .35, alpha: 1, scale: 1.06 }
   ];
-  function drawParticles(amount = 0, fast = false) {
+  function drawParticles() {
     ctx.fillStyle = color;
     const r0 = Math.max(1.3, gap * .7);
     for (const b of BANDS) {
-      ctx.globalAlpha = b.alpha * (1 - amount * .12);
-      if (!fast) ctx.beginPath();
+      ctx.globalAlpha = b.alpha;
+      ctx.beginPath();
       const r = r0 * b.scale;
       for (const p of particles) {
         if (!b.test(p.z)) continue;
-        const size = r * p.s * (1 + amount * ((p.bhSize || 1) - 1));
-        if (fast) ctx.fillRect(p.x - size, p.y - size, size * 2, size * 2);
-        else { ctx.moveTo(p.x + size, p.y); ctx.arc(p.x, p.y, size, 0, Math.PI * 2); }
+        ctx.moveTo(p.x + r * p.s, p.y);
+        ctx.arc(p.x, p.y, r * p.s, 0, Math.PI * 2);
       }
-      if (!fast) ctx.fill();
+      ctx.fill();
     }
     ctx.globalAlpha = 1;
   }
@@ -907,20 +903,6 @@
     if (!raf && window.requestAnimationFrame) { last = performance.now(); raf = requestAnimationFrame(frame); }
   }
   function frame(now) {
-    // Blackhole and morph phases share this very same animation loop and
-    // particle array; normal spring physics resumes after the return morph.
-    if (bhMode === 'blackhole' || bhMorph) {
-      // Morphs stay at display refresh rate; the settled hole uses a cheaper
-      // 30fps cadence so phones and software renderers stay responsive.
-      if (bhMode === 'blackhole' && !bhMorph && now - bhLastDraw < 32) {
-        raf = requestAnimationFrame(frame);
-        return;
-      }
-      bhLastDraw = now;
-      blackholeTick(now);
-      raf = requestAnimationFrame(frame);
-      return;
-    }
     const dt = Math.min(50, now - last) / 16.7; last = now;
     const s = Math.max(dt, .2);
     const R = Math.min(Math.max(W * .22, 72), 150);
@@ -1014,178 +996,8 @@
   }
   function bump() { hero.dataset.bursts = String((+hero.dataset.bursts || 0) + 1); }
 
-  // Blackhole is a morph of the very same EVOREZ glyph particles. There is
-  // no second particle field or canvas: word dots become a particle-formed
-  // accretion disc/photon ring, then ease back into the wordmark.
-  const BH_PHASE_MS = 2000;
-  const BH_TOUCH_DELAY_MS = 4000;
-  const BH_ENTER_MS = 950;
-  const BH_EXIT_MS = 900;
-  let bhCore = 40, bhEpoch = 0, bhTimer = 0, bhCycleStart = 0;
-  const orbitTarget = {x: 0, y: 0, z: 0};
-
-  function hash01(n) {
-    const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
-    return x - Math.floor(x);
-  }
-  function prepareBlackhole() {
-    bhCore = Math.max(18, Math.min(W * .16, H * .42, 88));
-    const cx = W / 2, cy = H / 2;
-    particles.forEach((p, i) => {
-      // Deterministic variation keeps every particle identifiable across
-      // resize and repeat cycles instead of creating a new random field.
-      const a = hash01(i + 1), b = hash01(i + 101), c = hash01(i + 201);
-      const band = Math.floor(a * 12);
-      let radius, flatten;
-      if (band < 7) {
-        // Broad, flattened accretion disk made only from existing dots.
-        radius = bhCore * (1.35 + b * 1.85);
-        flatten = .28 + c * .14;
-      } else if (band < 10) {
-        // Dense circular photon ring around the dark center.
-        radius = bhCore * (1.03 + b * .18);
-        flatten = .88 + c * .12;
-      } else {
-        // Outer lensed matter adds depth without any separate ring drawing.
-        radius = bhCore * (1.5 + b * .9);
-        flatten = .52 + c * .18;
-      }
-      p.bhAngle = Math.atan2(p.hy - cy, p.hx - cx) + (b - .5) * 1.1;
-      p.bhRadius = radius;
-      p.bhFlatten = flatten;
-      p.bhSpeed = (.65 + c * 1.25) * (band < 10 ? 1.2 : .8);
-      p.bhSwirl = 14 + a * 38;
-      p.bhSize = .78 + b * .55;
-      p.bhDelay = a * .14;
-    });
-  }
-  function setOrbitTarget(p, now) {
-    const elapsed = Math.max(0, now - bhEpoch);
-    const angle = p.bhAngle + elapsed * .001 * p.bhSpeed;
-    const pulse = 1 + Math.sin(elapsed * .002 + p.bhAngle * 3) * .025;
-    orbitTarget.x = W / 2 + Math.cos(angle) * p.bhRadius * pulse;
-    orbitTarget.y = H / 2 + Math.sin(angle) * p.bhRadius * p.bhFlatten * pulse;
-    orbitTarget.z = p.hz * .35;
-  }
-  function easeMorph(t) {
-    return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  }
-  function captureParticles() {
-    return particles.map(p => ({x: p.x, y: p.y, z: p.z}));
-  }
-  function blackholeTick(now) {
-    const dt = Math.min(50, now - last);
-    last = now;
-    stepColor(dt);
-    let amount = bhMode === 'blackhole' ? 1 : 0;
-
-    if (bhMorph) {
-      const m = bhMorph;
-      const t = Math.max(0, Math.min(1, (now - m.start) / m.duration));
-      amount = m.type === 'enter' ? easeMorph(t) : 1 - easeMorph(t);
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        const f = m.from[i] || {x: p.hx, y: p.hy, z: p.hz};
-        let tx, ty, tz;
-        if (m.type === 'enter') {
-          setOrbitTarget(p, now);
-          tx = orbitTarget.x; ty = orbitTarget.y; tz = orbitTarget.z;
-        } else {
-          tx = p.hx; ty = p.hy; tz = p.hz;
-        }
-        const delay = m.type === 'enter' ? (p.bhDelay || 0) : 0;
-        const local = Math.max(0, Math.min(1, (t - delay) / (1 - delay)));
-        const e = easeMorph(local);
-        const dx = tx - f.x, dy = ty - f.y;
-        const len = Math.hypot(dx, dy) || 1;
-        // Curved, eased paths avoid a linear teleport between word and hole.
-        const swirl = Math.sin(Math.PI * e) * (p.bhSwirl || 0) * (m.type === 'enter' ? 1 : -.65);
-        p.x = f.x + dx * e + (-dy / len) * swirl;
-        p.y = f.y + dy * e + (dx / len) * swirl * .35;
-        p.z = f.z + (tz - f.z) * e;
-        p.vx = 0; p.vy = 0; p.vz = 0;
-      }
-      if (t >= 1) {
-        bhMorph = null;
-        if (m.type === 'enter') amount = 1;
-        else {
-          amount = 0;
-          for (const p of particles) { p.x = p.hx; p.y = p.hy; p.z = p.hz; p.vx = 0; p.vy = 0; p.vz = 0; }
-        }
-      }
-    } else if (bhMode === 'blackhole') {
-      for (const p of particles) {
-        setOrbitTarget(p, now);
-        p.x = orbitTarget.x; p.y = orbitTarget.y; p.z = orbitTarget.z;
-        p.vx = 0; p.vy = 0; p.vz = 0;
-      }
-      amount = 1;
-    }
-
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = 1;
-    ctx.clearRect(0, -PADY, W, H + PADY * 2);
-    // Settled holes keep circular dots; morphs and unusually dense fields use
-    // the cheaper rectangle path to protect low-end rendering.
-    drawParticles(amount, !!bhMorph || particles.length > 1800);
-    // The dark core is the negative space inside the particle ring. Draw it
-    // over the infalling dots with the same eased opacity, so the horizon stays
-    // clean without a hard cut during either direction of the morph.
-    if (amount > .001) {
-      const core = bhCore * .76 * (.72 + .28 * amount);
-      ctx.save();
-      ctx.globalAlpha = amount;
-      ctx.fillStyle = '#000';
-      ctx.beginPath(); ctx.arc(W / 2, H / 2, core, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
-  }
-  function setBlackholeMode(on) {
-    const now = performance.now();
-    bhMode = on ? 'blackhole' : 'particles';
-    hero.classList.toggle('blackhole-on', on);
-    hero.dataset.evzMode = bhMode;
-    if (on) { bhEpoch = now; bhLastDraw = 0; }
-    bhMorph = {
-      type: on ? 'enter' : 'exit',
-      start: now,
-      duration: on ? BH_ENTER_MS : BH_EXIT_MS,
-      from: captureParticles()
-    };
-    for (const p of particles) { p.vx = 0; p.vy = 0; p.vz = 0; }
-    pointer.down = false;
-    ensureLoop();
-  }
-  function scheduleCycleTick() {
-    const now = performance.now();
-    const index = Math.max(0, Math.floor((now - bhCycleStart) / BH_PHASE_MS));
-    const nextMode = index % 2 === 0 ? 'blackhole' : 'particles';
-    if (nextMode !== bhMode) setBlackholeMode(nextMode === 'blackhole');
-    const nextBoundary = bhCycleStart + (index + 1) * BH_PHASE_MS;
-    bhTimer = setTimeout(scheduleCycleTick, Math.max(0, nextBoundary - now));
-  }
-  function blackholePhase() {
-    bhTimer = 0;
-    bhCycleStart = performance.now();
-    setBlackholeMode(true);
-    scheduleCycleTick();
-  }
-  function scheduleBlackhole(delay) {
-    clearTimeout(bhTimer);
-    // Do not change the current mode here: touch never causes an immediate
-    // blackhole switch. The delayed phase starts a fresh smooth morph.
-    const start = performance.now() + delay;
-    bhCycleStart = start;
-    bhTimer = setTimeout(() => {
-      bhCycleStart = start;
-      setBlackholeMode(true);
-      scheduleCycleTick();
-    }, delay);
-  }
-
   if (!build()) { canvas.remove(); return; }
   hero.classList.add('particles-on');
-  prepareBlackhole();
   draw();
 
   hero.addEventListener('pointermove', e => {
@@ -1223,40 +1035,14 @@
   });
   window.__evzBurst = (x, y) => { bump(); impulse(x ?? W / 2, y ?? H / 2); };
 
-  // Pointer down covers touch and mouse presses; the click fallback also
-  // supports keyboard/programmatic clicks without a second immediate effect.
-  hero.addEventListener('pointerdown', () => scheduleBlackhole(BH_TOUCH_DELAY_MS));
-  hero.addEventListener('touchstart', () => scheduleBlackhole(BH_TOUCH_DELAY_MS), {passive: true});
-  hero.addEventListener('click', e => { if (!e.detail) scheduleBlackhole(BH_TOUCH_DELAY_MS); });
-  hero.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') scheduleBlackhole(BH_TOUCH_DELAY_MS);
-  });
-
   // Accent changes (theme picks / Auto wave) recolour the dots.
   new MutationObserver(() => { readColor(); lastColorAt = performance.now(); ensureLoop(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-accent', 'data-base'] });
 
   let resizeTimer = 0;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      if (build()) {
-        prepareBlackhole();
-        if (bhMode === 'blackhole') {
-          setBlackholeMode(true);
-        } else {
-          bhMorph = null;
-          for (const p of particles) { p.x = p.hx; p.y = p.hy; p.z = p.hz; p.vx = 0; p.vy = 0; p.vz = 0; }
-          draw();
-          ensureLoop();
-        }
-      }
-    }, 160);
+    resizeTimer = setTimeout(() => { if (build()) draw(); }, 160);
   });
-
-  // Load timeline: blackhole at 0s, EVOREZ particles at 2s, blackhole at
-  // 4s, then alternate every 2s. A touch restarts this continuous cycle only
-  // after its four-second delay; it never triggers the blackhole inline.
-  blackholePhase();
 })();
 </script>
   <script src="/executing/legal.js" defer></script>
