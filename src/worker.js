@@ -28,29 +28,29 @@ export default {
         // If assets returned 404 and we have a proxy origin, try proxy.
         if (res.status === 404 && env.PROXY_ORIGIN) {
           const proxied = await proxyOrigin(request, env.PROXY_ORIGIN);
-          if (proxied) return withHeaders(proxied, hostname);
+          if (proxied) return withHeaders(proxied, hostname, url.pathname);
         }
       } else if (env.PROXY_ORIGIN) {
         // No ASSETS binding (e.g. local dev without _site) -> proxy
         const proxied = await proxyOrigin(request, env.PROXY_ORIGIN);
-        if (proxied) return withHeaders(proxied, hostname);
+        if (proxied) return withHeaders(proxied, hostname, url.pathname);
         // fallback
-        return withHeaders(new Response("Not found — add _site/index.html or set PROXY_ORIGIN", { status: 404 }), hostname);
+        return withHeaders(new Response("Not found — add _site/index.html or set PROXY_ORIGIN", { status: 404 }), hostname, url.pathname);
       }
     } catch (e) {
       // If assets threw, try proxy as fallback
       if (env.PROXY_ORIGIN) {
         const proxied = await proxyOrigin(request, env.PROXY_ORIGIN);
-        if (proxied) return withHeaders(proxied, hostname);
+        if (proxied) return withHeaders(proxied, hostname, url.pathname);
       }
-      return withHeaders(new Response("Worker error: " + (e && e.message ? e.message : e), { status: 500 }), hostname);
+      return withHeaders(new Response("Worker error: " + (e && e.message ? e.message : e), { status: 500 }), hostname, url.pathname);
     }
 
     if (!res) {
-      return withHeaders(new Response("Not found", { status: 404 }), hostname);
+      return withHeaders(new Response("Not found", { status: 404 }), hostname, url.pathname);
     }
 
-    return withHeaders(res, hostname);
+    return withHeaders(res, hostname, url.pathname);
   },
 };
 
@@ -78,7 +78,7 @@ async function proxyOrigin(request, origin) {
   }
 }
 
-function withHeaders(res, hostname) {
+function withHeaders(res, hostname, pathname = "") {
   const h = new Headers(res.headers);
 
   // Security headers (mirror _headers)
@@ -98,8 +98,11 @@ function withHeaders(res, hostname) {
 
   // Cache control: respect existing, otherwise set sensible defaults
   const ct = (h.get("Content-Type") || "").toLowerCase();
-  const path = ""; // we don't have path here, use content-type heuristics
-  if (!h.has("Cache-Control")) {
+  const isFavicon = pathname === "/favicon.ico" || pathname === "/assets/favicon.png";
+  if (isFavicon) {
+    // Favicon files are replaced in deploys; never let an old icon live in a year-long cache.
+    h.set("Cache-Control", "public, max-age=0, must-revalidate");
+  } else if (!h.has("Cache-Control")) {
     if (ct.includes("text/html")) h.set("Cache-Control", "public, max-age=300, must-revalidate");
     else if (ct.includes("image/") || ct.includes("font/") || ct.includes("audio/")) h.set("Cache-Control", "public, max-age=31536000, immutable");
     else h.set("Cache-Control", "public, max-age=3600");
