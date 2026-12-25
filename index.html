@@ -436,10 +436,11 @@
 
 
   /* Evorez wordmark hero: particle text — tap/drag scatters the dots, they spring back home. */
-  .evz-hero{position:relative;display:block;width:100%;margin:0 0 4px;padding:8px 2px 2px;border-radius:18px;text-align:center;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
+  .evz-hero{position:relative;display:block;width:100%;margin:10px auto 20px;padding:6px 2px 2px;border-radius:18px;text-align:center;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y;transform:perspective(820px) rotateX(var(--evz-rx,0deg)) rotateY(var(--evz-ry,0deg));will-change:transform}
+  .lead>.card>h1:first-child{margin-top:0}
   .evz-hero:active{cursor:grabbing}
   .evz-hero:focus-visible{outline:2px solid var(--status-text);outline-offset:4px}
-  .evz-word{display:block;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:clamp(2.7rem,12vw,5.4rem);font-weight:800;line-height:1.05;letter-spacing:.06em;color:var(--status-text);text-shadow:0 0 26px var(--link-accent-glow)}
+  .evz-word{display:block;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:clamp(3.4rem,15.5vw,8rem);font-weight:800;line-height:1.05;letter-spacing:.06em;color:var(--status-text);text-shadow:0 0 26px var(--link-accent-glow)}
   .evz-hero.particles-on .evz-word{color:transparent;text-shadow:none}
   .evz-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
@@ -551,13 +552,12 @@
 <body>
   <header class="topbar">
     <div class="avatar"><span aria-hidden="true">E.</span><img src="/assets/evorez-profile.jpg" alt="Evorez profile" width="50" height="50" onerror="this.style.display='none'"></div>
-    <div class="brand-wrap"><div class="brand">EVOREZ <span class="dot"></span></div><div class="brand-sub">Personal space / EST. 2026</div></div>
     <button class="theme-btn" id="themeBtn" aria-label="Appearance settings" aria-expanded="false" aria-haspopup="dialog"></button>
   </header>
   <main class="wrap"><div class="stack">
     <div class="lead">
+    <div class="evz-hero" id="evzHero" role="button" tabindex="0" aria-label="Evorez — tap or drag for an effect" title="Tap for an effect"><span class="evz-word">EVOREZ</span></div>
     <section class="card" aria-labelledby="hero-title">
-      <div class="evz-hero" id="evzHero" role="button" tabindex="0" aria-label="Evorez — tap or drag for an effect" title="Tap for an effect"><span class="evz-word">EVOREZ</span></div>
       <h1 id="hero-title">Evolving <span class="hero-accent">&amp; Rising.</span></h1>
       <p class="intro">Building things. Exploring possibilities. Never standing still.</p>
     </section>
@@ -751,12 +751,15 @@
 </script>
 <script>
 (() => {
-  // Evorez particle-text hero (Farzi Omer-style, owner's permission): the
-  // wordmark is thousands of dots sampled from the glyphs. Tap = explosion
-  // impulse, drag/hover = dots repel from the pointer carving a circle,
-  // springs pull every dot back home; the loop sleeps when settled, so it
-  // also runs in Lite. Plain wordmark remains without canvas/sampling,
-  // and the whole system is skipped under reduced motion.
+  // Evorez particle-text hero (Farzi-style): thousands of dots sampled from
+  // the glyphs, each with a depth (z). Tap = explosion impulse, drag/hover
+  // = repulsion carving a circle + pointer-velocity entrainment so the
+  // letters flow like liquid; a grid velocity-diffusion pass makes
+  // neighbours drag together, destination-out fading leaves gooey trails,
+  // depth bands + z springs give a soft 3D pop, and the whole plane tilts
+  // in perspective toward the pointer. Springs pull every dot home and
+  // the loop sleeps when settled (Lite-safe). Plain wordmark remains as
+  // fallback; skipped entirely under reduced motion.
   const hero = document.getElementById('evzHero');
   if (!hero || !window.HTMLCanvasElement) return;
   const word = hero.querySelector('.evz-word');
@@ -774,7 +777,8 @@
   let particles = [];
   let W = 0, H = 0, gap = 3, color = '#7c3aed';
   let raf = 0, last = 0;
-  const pointer = { x: 0, y: 0, inside: false, down: false };
+  const pointer = { x: 0, y: 0, inside: false, down: false, vx: 0, vy: 0, lx: 0, ly: 0 };
+  let tiltX = 0, tiltY = 0, targetRX = 0, targetRY = 0;
 
   function readColor() {
     const c = getComputedStyle(document.documentElement).getPropertyValue('--status-text').trim();
@@ -783,7 +787,7 @@
   function build() {
     readColor();
     W = hero.clientWidth || word.offsetWidth || 600;
-    H = hero.clientHeight || word.offsetHeight || 120;
+    H = hero.clientHeight || word.offsetHeight || 150;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -792,7 +796,7 @@
     off.width = W; off.height = H;
     const octx = off.getContext('2d');
     if (!octx) return false;
-    const fontSize = parseFloat(getComputedStyle(word).fontSize) || 64;
+    const fontSize = parseFloat(getComputedStyle(word).fontSize) || 80;
     octx.font = '800 ' + fontSize + 'px system-ui,-apple-system,"Segoe UI",sans-serif';
     try { octx.letterSpacing = '0.06em'; } catch {}
     octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.fillStyle = '#000';
@@ -803,19 +807,38 @@
     for (let y = 0; y < H; y += gap) {
       for (let x = 0; x < W; x += gap) {
         if (data[(y * W + x) * 4 + 3] > 128) {
-          particles.push({ hx: x, hy: y, x, y, vx: 0, vy: 0, s: .8 + Math.random() * .5 });
+          const z = (Math.random() * 2 - 1) * .85;
+          particles.push({ hx: x, hy: y, hz: z, x, y, z, vx: 0, vy: 0, vz: 0, s: .8 + Math.random() * .5 });
         }
       }
     }
     return particles.length > 40;
   }
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
+  const BANDS = [
+    { test: z => z < -.35, alpha: .55, scale: .8 },
+    { test: z => z >= -.35 && z < .35, alpha: .82, scale: 1 },
+    { test: z => z >= .35, alpha: 1, scale: 1.25 }
+  ];
+  function drawParticles() {
     ctx.fillStyle = color;
-    const r = Math.max(1, gap * .4);
-    ctx.beginPath();
-    for (const p of particles) { ctx.moveTo(p.x + r * p.s, p.y); ctx.arc(p.x, p.y, r * p.s, 0, Math.PI * 2); }
-    ctx.fill();
+    const r0 = Math.max(1, gap * .4);
+    for (const b of BANDS) {
+      ctx.globalAlpha = b.alpha;
+      ctx.beginPath();
+      const r = r0 * b.scale;
+      for (const p of particles) {
+        if (!b.test(p.z)) continue;
+        ctx.moveTo(p.x + r * p.s, p.y);
+        ctx.arc(p.x, p.y, r * p.s, 0, Math.PI * 2);
+      }
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  function draw() {
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.clearRect(0, 0, W, H);
+    drawParticles();
   }
   function ensureLoop() {
     if (!raf && window.requestAnimationFrame) { last = performance.now(); raf = requestAnimationFrame(frame); }
@@ -824,30 +847,71 @@
     const dt = Math.min(50, now - last) / 16.7; last = now;
     const s = Math.max(dt, .2);
     const R = Math.min(Math.max(W * .22, 72), 150);
-    const damp = Math.pow(.86, s);
+    const damp = Math.pow(.88, s);
     let maxDisp = 0, maxSpeed = 0;
     for (const p of particles) {
-      p.vx += (p.hx - p.x) * .028 * s;
-      p.vy += (p.hy - p.y) * .028 * s;
+      p.vx += (p.hx - p.x) * .02 * s;
+      p.vy += (p.hy - p.y) * .02 * s;
+      p.vz += (p.hz - p.z) * .03 * s;
       if (pointer.inside) {
         const dx = p.x - pointer.x, dy = p.y - pointer.y;
         const d2 = dx * dx + dy * dy, Rr = pointer.down ? R : R * .55;
         if (d2 < Rr * Rr && d2 > .01) {
-          const d = Math.sqrt(d2), f = (1 - d / Rr) * (pointer.down ? 2.4 : 1.1) * s;
-          p.vx += (dx / d) * f; p.vy += (dy / d) * f;
+          const d = Math.sqrt(d2), fall = 1 - d / Rr;
+          p.vx += (dx / d) * fall * (pointer.down ? 2.4 : 1.1) * s;
+          p.vy += (dy / d) * fall * (pointer.down ? 2.4 : 1.1) * s;
+          p.vz += fall * 1.1 * s;
+        }
+        const R2 = R * 1.3;
+        if (d2 < R2 * R2) {
+          const fall2 = 1 - Math.sqrt(d2) / R2;
+          const drag = pointer.down ? .16 : .06;
+          p.vx += pointer.vx * fall2 * drag * s;
+          p.vy += pointer.vy * fall2 * drag * s;
         }
       }
-      p.vx *= damp; p.vy *= damp;
-      p.x += p.vx * s; p.y += p.vy * s;
-      const disp = Math.abs(p.hx - p.x) + Math.abs(p.hy - p.y);
+      p.vx *= damp; p.vy *= damp; p.vz *= damp;
+      p.x += p.vx * s; p.y += p.vy * s; p.z += p.vz * s;
+      if (p.z > 1.4) { p.z = 1.4; p.vz *= -.4; } else if (p.z < -1.4) { p.z = -1.4; p.vz *= -.4; }
+      const disp = Math.abs(p.hx - p.x) + Math.abs(p.hy - p.y) + Math.abs(p.hz - p.z) * 8;
       if (disp > maxDisp) maxDisp = disp;
-      const sp = Math.abs(p.vx) + Math.abs(p.vy);
+      const sp = Math.abs(p.vx) + Math.abs(p.vy) + Math.abs(p.vz);
       if (sp > maxSpeed) maxSpeed = sp;
     }
-    draw();
-    if (!pointer.inside && maxDisp < .6 && maxSpeed < .08) {
+    // Liquid viscosity: neighbours within a coarse cell share velocity.
+    const cell = Math.max(8, gap * 4);
+    const sums = new Map();
+    for (const p of particles) {
+      const key = (Math.floor(p.x / cell) + 512) * 2048 + (Math.floor(p.y / cell) + 512);
+      let a = sums.get(key);
+      if (!a) { a = { x: 0, y: 0, n: 0 }; sums.set(key, a); }
+      a.x += p.vx; a.y += p.vy; a.n++;
+    }
+    for (const p of particles) {
+      const a = sums.get((Math.floor(p.x / cell) + 512) * 2048 + (Math.floor(p.y / cell) + 512));
+      if (a && a.n > 1) {
+        p.vx += (a.x / a.n - p.vx) * .16 * s;
+        p.vy += (a.y / a.n - p.vy) * .16 * s;
+      }
+    }
+    pointer.vx *= Math.pow(.8, s); pointer.vy *= Math.pow(.8, s);
+    // Gooey trails: fade previous frame instead of clearing it.
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = 'rgba(0,0,0,.32)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'source-over';
+    drawParticles();
+    // 3D plane tilt easing toward the pointer.
+    const ease = Math.min(1, .1 * s);
+    tiltX += (targetRX - tiltX) * ease;
+    tiltY += (targetRY - tiltY) * ease;
+    hero.style.setProperty('--evz-rx', tiltX.toFixed(2) + 'deg');
+    hero.style.setProperty('--evz-ry', tiltY.toFixed(2) + 'deg');
+    if (!pointer.inside && maxDisp < .6 && maxSpeed < .08 && Math.abs(tiltX) < .02 && Math.abs(tiltY) < .02) {
       raf = 0;
-      for (const p of particles) { p.x = p.hx; p.y = p.hy; p.vx = 0; p.vy = 0; }
+      for (const p of particles) { p.x = p.hx; p.y = p.hy; p.z = p.hz; p.vx = 0; p.vy = 0; p.vz = 0; }
+      hero.style.setProperty('--evz-rx', '0deg');
+      hero.style.setProperty('--evz-ry', '0deg');
       draw();
       return;
     }
@@ -861,6 +925,7 @@
       if (d < R && d > .01) {
         const f = (1 - d / R) * (4 + Math.random() * 5);
         p.vx += (dx / d) * f; p.vy += (dy / d) * f;
+        p.vz += (1 - d / R) * (Math.random() * 3 - .6);
       }
     }
     ensureLoop();
@@ -876,18 +941,32 @@
   draw();
 
   hero.addEventListener('pointermove', e => {
-    const p = rel(e); pointer.x = p.x; pointer.y = p.y; pointer.inside = true;
+    const p = rel(e);
+    pointer.vx = pointer.vx * .6 + (p.x - pointer.lx) * .4;
+    pointer.vy = pointer.vy * .6 + (p.y - pointer.ly) * .4;
+    pointer.x = p.x; pointer.y = p.y; pointer.lx = p.x; pointer.ly = p.y; pointer.inside = true;
+    if (W > 0 && H > 0) {
+      targetRY = (p.x / W * 2 - 1) * 7;
+      targetRX = -(p.y / H * 2 - 1) * 5;
+    }
     ensureLoop();
   });
   hero.addEventListener('pointerdown', e => {
-    const p = rel(e); pointer.x = p.x; pointer.y = p.y; pointer.inside = true; pointer.down = true;
+    const p = rel(e);
+    pointer.x = p.x; pointer.y = p.y; pointer.lx = p.x; pointer.ly = p.y;
+    pointer.vx = 0; pointer.vy = 0;
+    pointer.inside = true; pointer.down = true;
     try { hero.setPointerCapture(e.pointerId); } catch {}
     bump(); impulse(p.x, p.y);
   });
   const endPointer = () => { pointer.down = false; ensureLoop(); };
   hero.addEventListener('pointerup', endPointer);
   hero.addEventListener('pointercancel', endPointer);
-  hero.addEventListener('pointerleave', () => { pointer.inside = false; pointer.down = false; ensureLoop(); });
+  hero.addEventListener('pointerleave', () => {
+    pointer.inside = false; pointer.down = false;
+    targetRX = 0; targetRY = 0;
+    ensureLoop();
+  });
   hero.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault(); bump();
