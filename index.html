@@ -787,9 +787,9 @@
 </script>
 <script>
 (() => {
-  // EVOREZ particle hero: a particle asteroid slides from behind the avatar,
-  // gathers into a rotating 3D ball, breaks into rigid chunks, and those same
-  // particles morph into the wordmark. The break uses balanced particle
+  // EVOREZ particle hero: particles slide straight from behind the avatar
+  // directly into a rotating 3D ball, then break into clusters and form the
+  // wordmark. No separate introductory body stage. The break uses balanced particle
   // clusters, not a flat polygon overlay; the same dots form the letters.
   // Thousands of dots are sampled from the glyphs, each with a depth (z).
   // Tap = ball burst, drag/hover
@@ -932,7 +932,7 @@
     hero.dataset.evzMorph = mode;
     clearTimeout(morphTimer);
     morphTimer = 0;
-    if (mode !== 'asteroid') {
+    if (mode !== 'flight') {
       if (introFading && introCtx) {
         canvas.style.transition = 'opacity .24s ease';
         introCanvas.style.transition = 'opacity .24s ease';
@@ -969,8 +969,8 @@
   }
   function rebuild() {
     if (!build()) return false;
-    if (morphMode === 'asteroid') {
-      playAsteroidIntro();
+    if (morphMode === 'flight') {
+      playBallFlight();
       return true;
     }
     if (morphMode === 'ball' || morphMode === 'break') formBall(true);
@@ -1124,7 +1124,7 @@
     introCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     return true;
   }
-  function playAsteroidIntro() {
+  function playBallFlight() {
     clearTextMorph();
     const avatar = document.querySelector('.avatar');
     const startRect = avatar && avatar.getBoundingClientRect();
@@ -1141,8 +1141,8 @@
     canvas.style.transition = '';
     if (introCtx) introCanvas.style.transition = '';
     morphTimer = 0;
-    morphMode = 'asteroid';
-    hero.dataset.evzMorph = 'asteroid';
+    morphMode = 'flight';
+    hero.dataset.evzMorph = 'flight';
     pointer.inside = false;
     pointer.down = false;
     targetRX = targetRY = tiltX = tiltY = 0;
@@ -1153,51 +1153,53 @@
 
     const sx = startRect.left + startRect.width / 2 - heroRect.left;
     const sy = startRect.top + startRect.height / 2 - heroRect.top;
-    const ex = W / 2, ey = H / 2;
-    const spread = Math.min(16, startRect.width * .32);
-    const cluster = Math.min(26, ballRadius * .28);
+    const startRadius = Math.min(18, ballRadius * .22);
+    const startScale = startRadius / Math.max(1, ballRadius);
+    const spinCos = Math.cos(ballSpin), spinSin = Math.sin(ballSpin);
     introStart = performance.now();
     particles.forEach(p => {
-      const a = Math.random() * Math.PI * 2;
-      const r = Math.sqrt(Math.random()) * spread;
-      const endA = Math.random() * Math.PI * 2;
-      const endR = Math.sqrt(Math.random()) * cluster;
+      const ux = p.ux * spinCos + p.uz * spinSin;
+      const uz = -p.ux * spinSin + p.uz * spinCos;
+      const perspective = 1 / (1 - uz * .12);
       p.intro = {
-        sx: sx + Math.cos(a) * r, sy: sy + Math.sin(a) * r,
-        ex: ex + Math.cos(endA) * endR, ey: ey + Math.sin(endA) * endR,
-        delay: 0, duration: 950,
-        sz: (Math.random() - .5) * 1.2, ez: (Math.random() - .5) * 1.2
+        sx: sx + ux * startRadius * perspective,
+        sy: sy + p.uy * startRadius * perspective,
+        ex: W / 2 + ux * ballRadius * perspective,
+        ey: H / 2 + p.uy * ballRadius * perspective,
+        ez: uz * .9,
+        delay: 0, duration: 1000,
+        sz: uz * .9 * startScale
       };
       p.x = p.intro.sx; p.y = p.intro.sy; p.z = p.intro.sz;
       p.px = p.x; p.py = p.y;
       p.vx = p.vy = p.vz = 0;
-      p.visible = false;
+      p.visible = true;
     });
-    morphTimer = setTimeout(finishIntro, 1250);
+    morphTimer = setTimeout(finishFlight, 1150);
     draw();
-    drawIntro();
+    drawFlight();
     ensureLoop();
   }
-  function finishIntro() {
-    if (morphMode !== 'asteroid') return;
+  function finishFlight() {
+    if (morphMode !== 'flight') return;
     for (const p of particles) {
       if (!p.intro) continue;
       p.x = p.intro.ex; p.y = p.intro.ey; p.z = p.intro.ez;
       p.px = p.x; p.py = p.y; p.visible = true;
     }
-    drawIntro();
+    drawFlight();
     introFading = true;
     formBall(false);
     draw();
   }
-  function updateIntro(now, dt) {
+  function updateFlight(now, dt) {
     let allDone = true;
     for (const p of particles) {
       const q = p.intro;
       if (!q) continue;
       const raw = (now - introStart - q.delay) / q.duration;
       if (raw <= 0) {
-        p.visible = false;
+        p.visible = true;
         allDone = false;
         continue;
       }
@@ -1207,28 +1209,28 @@
       p.px = oldX; p.py = oldY;
       p.x = q.sx + (q.ex - q.sx) * e;
       p.y = q.sy + (q.ey - q.sy) * e;
-      p.z = (1 - e) * q.sz + e * q.ez + Math.sin(e * Math.PI) * .35;
+      p.z = (1 - e) * q.sz + e * q.ez;
       p.vx = (p.x - oldX) / Math.max(1, dt);
       p.vy = (p.y - oldY) / Math.max(1, dt);
       p.visible = true;
       if (raw < 1) allDone = false;
     }
-    if (allDone) finishIntro();
+    if (allDone) finishFlight();
   }
-  function drawIntro() {
-    if (!introCtx || morphMode !== 'asteroid') return;
+  function drawFlight() {
+    if (!introCtx || morphMode !== 'flight') return;
     const r = hero.getBoundingClientRect();
     introCtx.clearRect(0, 0, introW, introH);
-    drawParticles(introCtx, r.left - introLeft, r.top - introTop, Math.min(160, particles.length));
+    drawParticles(introCtx, r.left - introLeft, r.top - introTop, Math.min(160, particles.length), 1.35);
   }
   const BANDS = [
     { test: z => z < -.35, alpha: .8, scale: .94 },
     { test: z => z >= -.35 && z < .35, alpha: .93, scale: 1 },
     { test: z => z >= .35, alpha: 1, scale: 1.06 }
   ];
-  function drawParticles(target = ctx, ox = 0, oy = 0, limit = particles.length) {
+  function drawParticles(target = ctx, ox = 0, oy = 0, limit = particles.length, dotScale = 1) {
     target.fillStyle = color;
-    const r0 = Math.max(1.3, gap * .7);
+    const r0 = Math.max(1.3, gap * .7) * dotScale;
     for (const b of BANDS) {
       target.globalAlpha = b.alpha;
       target.beginPath();
@@ -1255,10 +1257,10 @@
     const now = performance.now();
     const dt = Math.min(50, Math.max(0, now - last)) / 16.7; last = now;
     const s = Math.max(dt, .2);
-    if (morphMode === 'asteroid') {
-      updateIntro(now, s);
-      if (morphMode === 'asteroid') {
-        drawIntro();
+    if (morphMode === 'flight') {
+      updateFlight(now, s);
+      if (morphMode === 'flight') {
+        drawFlight();
         raf = requestAnimationFrame(frame);
         return;
       }
@@ -1364,7 +1366,7 @@
     raf = requestAnimationFrame(frame);
   }
   function impulse(cx, cy) {
-    if (morphMode === 'asteroid') return;
+    if (morphMode === 'flight') return;
     formBall(false);
     const R = Math.min(Math.max(W * .22, 72), 150) * 1.7;
     for (const p of particles) {
@@ -1388,13 +1390,13 @@
   hero.classList.add('particles-on');
   canvas.style.opacity = '0';
   draw();
-  playAsteroidIntro();
+  playBallFlight();
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => { if (morphMode === 'text') rebuild(); });
   }
 
   hero.addEventListener('pointermove', e => {
-    if (morphMode === 'asteroid') return;
+    if (morphMode === 'flight') return;
     const p = rel(e);
     pointer.vx = pointer.vx * .6 + (p.x - pointer.lx) * .4;
     pointer.vy = pointer.vy * .6 + (p.y - pointer.ly) * .4;
@@ -1406,7 +1408,7 @@
     ensureLoop();
   });
   hero.addEventListener('pointerdown', e => {
-    if (morphMode === 'asteroid') return;
+    if (morphMode === 'flight') return;
     const p = rel(e);
     pointer.x = p.x; pointer.y = p.y; pointer.lx = p.x; pointer.ly = p.y;
     pointer.vx = 0; pointer.vy = 0;
