@@ -454,13 +454,18 @@
 
   /* Evorez particle stage: the wordmark stays readable without JavaScript;
      the larger canvas area gives every silhouette room to breathe. */
-  .evz-hero{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:clamp(180px,24vw,280px);margin:10px auto 20px;padding:0;border-radius:18px;text-align:center;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y;transform:perspective(820px) rotateX(var(--evz-rx,0deg)) rotateY(var(--evz-ry,0deg));will-change:transform;container-type:inline-size}
+  .evz-hero{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:clamp(270px,36vw,420px);margin:10px auto 20px;padding:0;border-radius:18px;text-align:center;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y;transform:perspective(820px) rotateX(var(--evz-rx,0deg)) rotateY(var(--evz-ry,0deg));will-change:transform;container-type:inline-size}
   .lead>.card>h1:first-child{margin-top:0}
   .evz-hero:active{cursor:grabbing}
   .evz-hero:focus-visible{outline:2px solid var(--status-text);outline-offset:4px}
   .evz-word{display:block;flex:none;width:100%;font-family:"Anthropic Serif Text",Georgia,"Times New Roman",serif;font-size:clamp(3.75rem,18.5vw,10rem);font-size:clamp(3.75rem,21cqw,10rem);font-weight:400;line-height:1.05;letter-spacing:.06em;color:var(--status-text);text-shadow:0 0 26px var(--link-accent-glow)}
   .evz-hero.particles-on .evz-word{color:transparent;text-shadow:none}
-  .evz-canvas{position:absolute;left:0;width:100%;pointer-events:none}
+  .evz-canvas{position:absolute;left:0;width:100%;pointer-events:none;z-index:1}
+  .evz-word{position:relative;z-index:1}
+  .evz-hero.particles-on::before,.evz-hero.particles-on::after{content:"";position:absolute;pointer-events:none;z-index:0;border-radius:50%}
+  .evz-hero.particles-on::before{inset:12% 12%;background:radial-gradient(ellipse,var(--link-accent-glow),transparent 68%);opacity:.45}
+  .evz-hero.particles-on::after{left:20%;right:20%;bottom:8%;height:12%;background:radial-gradient(ellipse,rgba(0,0,0,.22),transparent 70%);opacity:.55}
+  [data-lite="true"] .evz-hero.particles-on::before,[data-lite="true"] .evz-hero.particles-on::after{display:none}
 
   /* Compact, native expandable project collection. */
   #projects .project-summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;-webkit-tap-highlight-color:transparent}
@@ -593,10 +598,6 @@
   <main class="wrap"><div class="stack">
     <div class="lead">
     <div class="evz-hero" id="evzHero" role="button" tabindex="0" aria-label="Evorez — tap to play the particle sequence; drag to disturb the particles" title="Tap to play · drag to disturb"><span class="evz-word">EVOREZ</span></div>
-    <section class="card" aria-labelledby="hero-title">
-      <h1 id="hero-title">Android apps <span class="hero-accent">&amp; tools I build</span></h1>
-      <p class="intro">Useful Android apps &amp; tools, designed and built by <span class="evz-brand">Evorez</span>.</p>
-    </section>
     <nav class="links" aria-label="Quick links">
       <a href="#projects" class="accent" hidden style="display:none!important"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="evz-brand">Evorez Labs</span></a>
       <a href="mailto:evorez.in@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>Email</a>
@@ -793,7 +794,7 @@
 </script>
 <script>
 (() => {
-  // EVOREZ particle hero: ball + EVOREZ + 15 shape styles, auto-played after tap.
+  // EVOREZ particle hero: ball + EVOREZ + 25 shape styles, auto-played after 2 seconds.
   // The same dots form every silhouette; no external image assets are required.
   const hero = document.getElementById('evzHero');
   if (!hero || !window.HTMLCanvasElement) return;
@@ -816,7 +817,7 @@
     { id: 'blackhole', label: 'Blackhole' },
     { id: 'flower', label: 'Flower' },
     { id: 'sword', label: 'Sword' },
-    { id: 'gun', label: 'Gun' },
+    { id: 'gun', label: 'AK-47' },
     { id: 'star', label: 'Star' },
     { id: 'rocket', label: 'Rocket' },
     { id: 'heart', label: 'Heart' },
@@ -824,10 +825,27 @@
     { id: 'lightning', label: 'Lightning' },
     { id: 'crown', label: 'Crown' },
     { id: 'planet', label: 'Planet' },
-    { id: 'galaxy', label: 'Galaxy' }
+    { id: 'galaxy', label: 'Galaxy' },
+    { id: 'dragon', label: 'Dragon' },
+    { id: 'wolf', label: 'Wolf' },
+    { id: 'shark', label: 'Shark' },
+    { id: 'snake', label: 'Snake' },
+    { id: 'butterfly', label: 'Butterfly' },
+    { id: 'fox', label: 'Fox' },
+    { id: 'eagle', label: 'Eagle' },
+    { id: 'turtle', label: 'Turtle' },
+    { id: 'octopus', label: 'Octopus' },
+    { id: 'crab', label: 'Crab' }
   ];
+  // Detailed replacements and new designs reuse the original particle budget.
+  const BUDGET_SHAPE_IDS = new Set([
+    'crescent', 'blackhole', 'flower', 'sword', 'star', 'rocket',
+    'heart', 'skull', 'lightning', 'crown', 'planet', 'galaxy'
+  ]);
   const SEQUENCE = SHAPES.reduce((list, shape) => list.concat(shape.id, 'text'), []);
   const TEXT = 'text';
+  const SCALE = 1.5;
+  const AUTOPLAY_DELAY = 2000;
 
   let particles = [];
   let textPoints = [];
@@ -841,8 +859,8 @@
   let fontLoaded = false;
   let canvasFontLoaded = false;
   let fontStartTimer = 0;
-  let introTimer = 0, sequenceTimer = 0;
-  let sequenceActive = false, sequenceIndex = -1;
+  let introTimer = 0, sequenceTimer = 0, autoplayTimer = 0;
+  let sequenceActive = false, sequenceIndex = -1, sequenceFromAutoplay = false;
   const pointer = { x: 0, y: 0, inside: false, down: false, vx: 0, vy: 0, lx: 0, ly: 0 };
   let tiltX = 0, tiltY = 0, targetRX = 0, targetRY = 0, lastTiltX = 0, lastTiltY = 0;
 
@@ -877,7 +895,8 @@
   // turns its alpha channel into particle targets, so every shape stays crisp.
   function drawShape(c, id, SW, SH) {
     const cx = SW / 2, cy = SH / 2;
-    const size = Math.min(SW * .82, SH * .88), u = size / 100;
+    const big = id === 'trex';
+    const size = Math.min(SW * (big ? .94 : .82), SH * (big ? .98 : .88)), u = size / 100;
     const X = x => cx + (x - 50) * u, Y = y => cy + (y - 50) * u, R = r => r * u;
     const poly = (pts, close = true) => {
       c.beginPath();
@@ -900,11 +919,21 @@
     c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
 
     if (id === 'trex') {
-      fill([[7,55],[24,45],[38,43],[45,30],[58,24],[72,27],[82,35],[92,39],[88,47],[76,49],[69,46],[63,55],[55,62],[50,75],[43,75],[45,61],[35,67],[25,63],[15,61]]);
-      stroke([[42,61],[38,82],[28,86]], 7);
-      stroke([[57,60],[62,82],[73,85]], 7);
-      stroke([[65,49],[78,55],[84,51]], 4);
-      cutEll(76,35,2.2,2.2);
+      // A large, low-slung predator with a heavy tail, brow, jaws and claws.
+      fill([[3,34],[18,38],[33,46],[40,52],[34,59],[19,53],[7,45]]);
+      fill([[24,42],[22,29],[31,38],[35,25],[42,37],[49,27],[53,39]]);
+      fill([[35,61],[44,62],[43,77],[36,88],[27,88],[33,77]]);
+      fill([[52,61],[59,61],[64,75],[72,84],[68,89],[58,82],[53,72]]);
+      ell(43,52,22,16,-.18);
+      stroke([[57,47],[68,53],[77,50]],4);
+      stroke([[62,49],[70,58],[79,55]],3);
+      fill([[52,43],[57,27],[68,18],[82,20],[93,28],[97,35],[91,43],[82,48],[72,52],[61,51]]);
+      fill([[67,22],[82,20],[88,24],[75,25]]);
+      cutPoly([[73,35],[96,33],[92,43],[82,46],[73,43]]);
+      cutEll(76,27,2.2,2.2);
+      fill([[76,34],[78,42],[80,34]]); fill([[82,34],[84,41],[86,34]]); fill([[88,34],[89,40],[91,34]]);
+      fill([[78,45],[80,39],[82,45]]); fill([[85,44],[87,39],[89,44]]);
+      stroke([[34,86],[29,91]],2); stroke([[67,86],[73,90]],2);
     } else if (id === 'crescent') {
       ell(47,50,38,38); cutEll(63,40,32,32);
     } else if (id === 'blackhole') {
@@ -920,8 +949,21 @@
       fill([[50,4],[59,18],[56,62],[44,62],[41,18]]);
       stroke([[25,64],[75,64]], 6); stroke([[50,64],[50,88]], 8); ell(50,91,5,5);
     } else if (id === 'gun') {
-      fill([[18,32],[82,32],[82,45],[57,45],[57,52],[45,52],[38,82],[20,82],[29,49],[18,45]]);
-      stroke([[45,52],[55,66],[65,58]], 4); stroke([[25,38],[72,38]], 3);
+      // AK-47 profile: angular stock, receiver, gas tube, barrel and curved magazine.
+      fill([[3,31],[19,35],[30,43],[26,50],[15,51],[5,46],[2,38]]);
+      stroke([[4,30],[4,47]],3);
+      fill([[24,34],[65,34],[68,44],[61,50],[31,50],[24,45]]);
+      stroke([[63,38],[94,38]],3.5); fill([[91,34],[98,34],[98,42],[91,42]]);
+      stroke([[60,31],[85,31]],3); fill([[82,27],[87,27],[87,38],[82,38]]);
+      fill([[34,28],[43,28],[43,35],[34,35]]);
+      fill([[27,49],[38,49],[35,65],[28,73],[20,70],[23,60]]);
+      c.beginPath(); c.moveTo(X(43),Y(49)); c.lineTo(X(56),Y(49));
+      c.bezierCurveTo(X(60),Y(62),X(56),Y(78),X(46),Y(86));
+      c.lineTo(X(35),Y(80)); c.bezierCurveTo(X(42),Y(68),X(40),Y(58),X(43),Y(49));
+      c.closePath(); c.fill();
+      stroke([[31,50],[34,63],[45,63],[50,51]],2.5); stroke([[39,51],[41,59]],2);
+      cutPoly([[35,55],[43,55],[44,59],[36,59]]);
+      stroke([[29,39],[45,39]],2);
     } else if (id === 'star') {
       const pts = [];
       for (let i = 0; i < 10; i++) {
@@ -962,8 +1004,155 @@
         }
         c.lineWidth = 3 * u; c.stroke();
       }
+    } else if (id === 'dragon') {
+      fill([[43,43],[25,15],[30,42],[12,30],[25,55],[40,58]]);
+      fill([[53,42],[70,12],[66,40],[86,25],[72,55],[56,60]]);
+      ell(46,55,18,15,-.15);
+      fill([[54,45],[60,32],[70,28],[78,32],[74,42],[64,48]]);
+      fill([[68,28],[78,22],[90,27],[94,34],[85,39],[74,37]]);
+      stroke([[34,60],[20,70],[8,64]],5);
+      stroke([[72,25],[70,14]],2); stroke([[80,25],[86,15]],2);
+      stroke([[42,68],[34,84],[25,88]],4); stroke([[56,68],[64,84],[73,88]],4);
+      cutEll(84,29,1.8,1.8);
+    } else if (id === 'wolf') {
+      stroke([[24,52],[10,40],[5,25]],5);
+      ell(42,55,22,13,-.15);
+      fill([[59,38],[62,20],[68,8],[74,24],[82,22],[86,12],[88,32],[96,20],[94,39],[84,48],[72,52],[62,48]]);
+      stroke([[32,64],[28,82],[20,88]],5); stroke([[50,65],[55,82],[64,87]],5);
+      cutEll(79,31,1.8,1.8); cutPoly([[88,38],[96,35],[91,43]]);
+    } else if (id === 'shark') {
+      fill([[18,48],[5,25],[22,42]]); fill([[18,62],[6,82],[25,65]]);
+      fill([[5,52],[20,45],[38,40],[58,38],[75,42],[91,50],[96,55],[82,60],[65,64],[48,66],[32,62],[18,68],[8,78],[12,60]]);
+      fill([[42,40],[50,18],[58,40]]); fill([[48,62],[38,82],[58,66]]);
+      cutEll(80,49,1.8,1.8);
+    } else if (id === 'snake') {
+      c.beginPath(); c.moveTo(X(12),Y(82));
+      c.bezierCurveTo(X(25),Y(62),X(55),Y(82),X(62),Y(60));
+      c.bezierCurveTo(X(68),Y(42),X(48),Y(34),X(58),Y(22));
+      c.bezierCurveTo(X(62),Y(16),X(68),Y(22),X(72),Y(25));
+      c.lineWidth = 8 * u; c.stroke();
+      ell(80,25,12,8,-.2); stroke([[89,25],[98,20]],1.5); stroke([[89,27],[98,32]],1.5);
+      cutEll(83,22,1.6,1.6);
+    } else if (id === 'butterfly') {
+      fill([[46,45],[30,20],[12,22],[18,45],[8,58],[28,62],[42,58]]);
+      fill([[54,45],[70,20],[88,22],[82,45],[92,58],[72,62],[58,58]]);
+      fill([[44,58],[25,65],[20,84],[38,78],[48,65]]);
+      fill([[56,58],[75,65],[80,84],[62,78],[52,65]]);
+      ell(50,55,4,25); stroke([[47,32],[38,15]],1.5); stroke([[53,32],[62,15]],1.5);
+      cutEll(28,40,5,7); cutEll(72,40,5,7);
+    } else if (id === 'fox') {
+      fill([[22,35],[25,8],[40,28]]); fill([[60,28],[75,8],[78,35]]);
+      fill([[25,30],[40,22],[60,22],[75,30],[70,58],[58,72],[50,82],[42,72],[30,58]]);
+      fill([[42,52],[50,82],[58,52]]);
+      cutEll(38,42,2.2,2.2); cutEll(62,42,2.2,2.2); cutEll(50,65,2,1.5);
+    } else if (id === 'eagle') {
+      fill([[43,40],[28,18],[12,12],[16,30],[5,35],[20,48],[10,58],[36,58],[45,54]]);
+      fill([[57,40],[72,18],[88,12],[84,30],[95,35],[80,48],[90,58],[64,58],[55,54]]);
+      ell(50,52,10,24); ell(50,25,11,10); fill([[56,25],[70,30],[56,35]]);
+      fill([[42,70],[50,92],[58,70]]); cutEll(54,23,1.5,1.5);
+    } else if (id === 'turtle') {
+      fill([[25,38],[10,25],[18,48]]); fill([[75,38],[90,25],[82,48]]);
+      fill([[28,65],[15,82],[34,75]]); fill([[72,65],[85,82],[66,75]]);
+      ell(50,52,30,22); ell(82,48,10,8); cutEll(85,45,1.5,1.5);
+    } else if (id === 'octopus') {
+      ell(50,35,22,20);
+      stroke([[35,48],[25,65],[15,85]],6); stroke([[43,52],[40,72],[32,90]],6);
+      stroke([[50,52],[52,75],[48,94]],6); stroke([[57,52],[65,72],[75,88]],6);
+      stroke([[65,48],[78,62],[88,80]],6);
+      cutEll(42,32,2.2,2.2); cutEll(58,32,2.2,2.2);
+    } else if (id === 'crab') {
+      ell(50,52,26,18);
+      stroke([[30,45],[15,55],[8,70]],4); stroke([[70,45],[85,55],[92,70]],4);
+      stroke([[32,58],[18,72],[12,86]],4); stroke([[68,58],[82,72],[88,86]],4);
+      stroke([[40,40],[36,25]],3); stroke([[60,40],[64,25]],3);
+      ell(17,35,10,8,-.3); ell(83,35,10,8,.3);
+      fill([[8,32],[2,22],[14,27],[20,20],[22,34]]); fill([[92,32],[98,22],[86,27],[80,20],[78,34]]);
+      cutEll(36,24,1.5,1.5); cutEll(64,24,1.5,1.5);
     } else {
       ell(50,50,38,38);
+    }
+
+    // A radial light map turns the alpha mask into a shaded height field.
+    // source-atop preserves every cutout and every original silhouette pixel.
+    const lightX = SW * .32, lightY = SH * .25;
+    const light = c.createRadialGradient(lightX, lightY, 0, lightX, lightY, Math.max(SW, SH) * .52);
+    light.addColorStop(0, '#ffffff'); light.addColorStop(.22, '#e8e8e8');
+    light.addColorStop(.52, '#a0a0a0'); light.addColorStop(1, '#303030');
+    c.globalCompositeOperation = 'source-atop'; c.fillStyle = light; c.fillRect(0, 0, SW, SH);
+    c.globalCompositeOperation = 'source-over';
+
+    // Surface accents recolor existing pixels only; they do not add particles.
+    const line = (pts, width = 1, color = '#fff') => {
+      c.globalCompositeOperation = 'source-atop'; c.strokeStyle = color; c.lineWidth = width * u;
+      poly(pts, false); c.stroke(); c.globalCompositeOperation = 'source-over';
+    };
+    const dot = (x, y, rx, ry, color = '#fff', rot = 0) => {
+      c.globalCompositeOperation = 'source-atop'; c.fillStyle = color; ell(x, y, rx, ry, rot, true); c.globalCompositeOperation = 'source-over';
+    };
+    const ring = (x, y, rx, ry, rot = 0, width = 1, color = '#fff') => {
+      c.globalCompositeOperation = 'source-atop'; c.strokeStyle = color; ell(x, y, rx, ry, rot, false, width); c.globalCompositeOperation = 'source-over';
+    };
+
+    if (id === 'trex') {
+      line([[29,47],[38,42],[47,44]],1.4,'#fff'); line([[51,55],[58,63],[62,73]],1.2,'#555');
+      line([[70,53],[76,51]],1,'#fff'); line([[76,35],[78,41]],.8,'#fff');
+      line([[82,35],[84,40]],.8,'#fff'); line([[35,78],[31,85]],1,'#fff');
+    } else if (id === 'gun') {
+      line([[28,37],[61,37]],1.2,'#fff'); line([[66,36],[91,36]],1,'#fff');
+      line([[44,54],[47,66],[43,79]],1.2,'#ddd'); line([[35,57],[43,57]],1,'#555');
+      line([[7,36],[18,39],[26,44]],1,'#fff'); dot(84,32,1.2,1.2,'#fff');
+    } else if (id === 'crescent') {
+      ring(47,50,38,38,0,1.2,'#fff'); ring(47,50,32,32,0,1,'#555');
+    } else if (id === 'blackhole') {
+      ring(50,50,43,25,-.25,1.2,'#fff'); ring(50,50,25,13,-.25,1,'#555');
+    } else if (id === 'flower') {
+      dot(50,35,5,5,'#fff'); line([[50,48],[50,82]],1,'#fff');
+      line([[39,70],[48,58]],.8,'#ddd'); line([[61,78],[54,62]],.8,'#555');
+    } else if (id === 'sword') {
+      line([[50,10],[50,57]],1.3,'#fff'); line([[29,64],[71,64]],1,'#ddd'); dot(50,91,2,2,'#fff');
+    } else if (id === 'star') {
+      line([[50,50],[50,10]],1,'#fff'); line([[50,50],[82,65]],1,'#555'); dot(50,50,4,4,'#fff');
+    } else if (id === 'rocket') {
+      ring(50,30,7,7,0,1.2,'#fff'); line([[43,48],[43,60]],1,'#fff'); line([[57,48],[57,60]],1,'#555');
+    } else if (id === 'heart') {
+      line([[23,34],[29,23],[40,20]],1.5,'#fff'); line([[67,70],[77,58],[82,43]],1.2,'#555');
+    } else if (id === 'skull') {
+      ring(50,40,30,28,0,1,'#fff'); line([[40,65],[40,78]],1,'#fff'); line([[50,65],[50,78]],1,'#fff'); line([[60,65],[60,78]],1,'#fff');
+    } else if (id === 'lightning') {
+      line([[54,10],[35,49],[48,49]],1.2,'#fff'); line([[43,88],[68,43]],1,'#555');
+    } else if (id === 'crown') {
+      dot(20,27,2,2,'#fff'); dot(50,15,2,2,'#fff'); dot(80,27,2,2,'#fff'); line([[20,79],[80,79]],1,'#555');
+    } else if (id === 'planet') {
+      ring(50,50,45,15,-.25,1.2,'#fff'); ring(50,50,27,27,0,1,'#555');
+    } else if (id === 'galaxy') {
+      dot(50,50,7,5,'#fff'); line([[50,50],[70,35],[82,30]],1,'#fff'); line([[50,50],[30,65],[18,70]],1,'#555');
+    } else if (id === 'dragon') {
+      line([[31,38],[42,48],[52,45]],1,'#fff'); line([[75,30],[86,29]],1,'#fff');
+      line([[34,60],[25,69],[15,68]],1,'#ddd'); ring(46,55,15,12,-.15,1,'#555');
+    } else if (id === 'wolf') {
+      line([[65,25],[72,18],[77,27]],1,'#fff'); line([[82,39],[91,34]],1,'#fff');
+      line([[30,51],[42,47],[53,51]],1,'#ddd');
+    } else if (id === 'shark') {
+      line([[48,43],[50,27],[54,42]],1,'#fff'); line([[72,54],[84,53]],1,'#fff');
+      line([[38,48],[48,45],[58,45]],1,'#ddd');
+    } else if (id === 'snake') {
+      line([[20,75],[34,69],[48,70]],1,'#fff'); line([[65,48],[57,38],[60,28]],1,'#ddd'); dot(83,22,1,1,'#fff');
+    } else if (id === 'butterfly') {
+      line([[45,45],[30,28],[20,28]],1,'#fff'); line([[55,45],[70,28],[80,28]],1,'#fff');
+      dot(28,40,3,4,'#fff'); dot(72,40,3,4,'#fff'); line([[50,40],[50,72]],1,'#ddd');
+    } else if (id === 'fox') {
+      line([[29,31],[34,18],[38,29]],1,'#fff'); line([[62,29],[71,18],[74,32]],1,'#fff');
+      line([[42,55],[50,74],[58,55]],1,'#ddd');
+    } else if (id === 'eagle') {
+      line([[37,37],[20,25],[10,27]],1,'#fff'); line([[63,37],[80,25],[90,27]],1,'#fff');
+      line([[50,42],[50,67]],1,'#ddd'); line([[45,76],[50,86],[55,76]],1,'#fff');
+    } else if (id === 'turtle') {
+      ring(50,52,25,17,0,1,'#fff'); line([[50,35],[50,69]],1,'#555'); line([[28,52],[72,52]],1,'#ddd');
+    } else if (id === 'octopus') {
+      ring(50,35,19,17,0,1,'#fff'); line([[35,62],[27,76],[20,83]],1,'#fff'); line([[57,62],[66,76],[74,84]],1,'#ddd');
+    } else if (id === 'crab') {
+      ring(50,52,22,14,0,1,'#fff'); line([[17,35],[12,29]],1,'#fff'); line([[83,35],[88,29]],1,'#fff');
+      line([[35,55],[50,60],[65,55]],1,'#ddd');
     }
     c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
   }
@@ -981,7 +1170,7 @@
     return {
       x:q.x + (hash01(i + 1) - .5) * spread,
       y:q.y + (hash01(i + 1009) - .5) * spread,
-      z:q.z
+      z:q.z, light:q.light ?? .72
     };
   }
 
@@ -990,6 +1179,9 @@
     if (!colorInit) { curRGB = tgtRGB.slice(); color = 'rgb(' + curRGB.join(',') + ')'; colorInit = true; }
     W = hero.clientWidth || word.offsetWidth || 600;
     H = hero.clientHeight || word.offsetHeight || 180;
+    // Sample at the original stage size, then enlarge the silhouettes. This
+    // preserves the exact particle population and the responsive wordmark fit.
+    const baseH = H / SCALE;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const lite = document.documentElement.dataset.lite === 'true';
     PADY = Math.round(H * .75);
@@ -1001,18 +1193,28 @@
     try { particleImage = ctx.createImageData(canvas.width, canvas.height); } catch {}
     if (!particleImage) return false;
     gap = lite ? Math.max(3, Math.round(W / 180)) : Math.max(2, Math.round(W / 340));
-    const SS = 1.5, SW = Math.round(W * SS), SH = Math.round(H * SS);
+    const SS = 1.5, SW = Math.round(W * SS), SH = Math.round(baseH * SS);
     const off = document.createElement('canvas'); off.width = SW; off.height = SH;
     const octx = off.getContext('2d');
     if (!octx) return false;
-    const sample = draw => {
+    const sample = (draw, scale = 1, shaded = false) => {
       octx.setTransform(1,0,0,1,0,0); octx.globalCompositeOperation = 'source-over'; octx.globalAlpha = 1;
       octx.clearRect(0,0,SW,SH); draw(octx,SW,SH);
       let data;
       try { data = octx.getImageData(0,0,SW,SH).data; } catch { return []; }
       const pts = [], step = Math.max(1, Math.round(gap * SS));
       for (let y = 0; y < SH; y += step) for (let x = 0; x < SW; x += step) {
-        if (data[(y * SW + x) * 4 + 3] > 80) pts.push({ x:x / SS, y:y / SS, z:(Math.random() * 2 - 1) * .85 });
+        const pixel = (y * SW + x) * 4;
+        if (data[pixel + 3] > 80) {
+          const bx = x / SS, by = y / SS;
+          const light = shaded ? Math.max(0, Math.min(1, (data[pixel] + data[pixel + 1] + data[pixel + 2]) / 765)) : .72;
+          pts.push({
+            x: W / 2 + (bx - W / 2) * scale,
+            y: H / 2 + (by - baseH / 2) * scale,
+            z: shaded ? (light - .5) * 1.1 + (Math.random() - .5) * .16 : (Math.random() * 2 - 1) * .85,
+            light
+          });
+        }
       }
       return pts;
     };
@@ -1035,23 +1237,23 @@
     let maxPoints = textPoints.length;
     for (const shape of SHAPES) {
       if (shape.id === 'ball') continue;
-      const pts = sample((c, sw, sh) => drawShape(c, shape.id, sw, sh));
+      const pts = sample((c, sw, sh) => drawShape(c, shape.id, sw, sh), SCALE, true);
       shapePoints[shape.id] = pts.length > 20 ? pts : textPoints;
-      maxPoints = Math.max(maxPoints, shapePoints[shape.id].length);
+      if (BUDGET_SHAPE_IDS.has(shape.id)) maxPoints = Math.max(maxPoints, shapePoints[shape.id].length);
     }
     const cap = lite ? 1200 : (W < 500 ? 2200 : 3600);
     const count = Math.min(cap, maxPoints);
     particles = [];
-    ballRadius = Math.min(W * .28, H * .42, 150);
+    ballRadius = Math.min(W * .28, baseH * .42, 150) * SCALE;
     for (let i = 0; i < count; i++) {
       const q = targetFor(textPoints, i, count);
       const theta = Math.random() * Math.PI * 2, phi = Math.acos(2 * Math.random() - 1), radial = Math.pow(Math.random(), 1 / 3);
       particles.push({
-        hx:q.x, hy:q.y, hz:q.z, tx:q.x, ty:q.y, tz:q.z,
+        hx:q.x, hy:q.y, hz:q.z, tx:q.x, ty:q.y, tz:q.z, tl:q.light,
         ux:Math.sin(phi) * Math.cos(theta) * radial,
         uy:Math.sin(phi) * Math.sin(theta) * radial,
         uz:Math.cos(phi) * radial,
-        x:q.x, y:q.y, z:q.z, vx:0, vy:0, vz:0, s:.88 + Math.random() * .24,
+        x:q.x, y:q.y, z:q.z, light:q.light, hl:q.light, vx:0, vy:0, vz:0, s:.88 + Math.random() * .24,
         visible:true, morph:null
       });
     }
@@ -1067,18 +1269,19 @@
       p.hx = W / 2 + ux * ballRadius * perspective;
       p.hy = H / 2 + p.uy * ballRadius * perspective;
       p.hz = uz * .9;
+      p.hl = Math.max(0, Math.min(1, .62 - p.uy * .25 - p.ux * .12 + uz * .12));
     }
   }
   function setTargets(mode) {
     if (mode === 'ball') { updateBallTargets(); return; }
     if (mode === TEXT) {
-      for (const p of particles) { p.hx = p.tx; p.hy = p.ty; p.hz = p.tz; }
+      for (const p of particles) { p.hx = p.tx; p.hy = p.ty; p.hz = p.tz; p.hl = p.tl; }
       return;
     }
     const pts = shapePoints[mode] || textPoints;
     particles.forEach((p, i) => {
       const q = targetFor(pts, i, particles.length);
-      p.hx = q.x; p.hy = q.y; p.hz = q.z;
+      p.hx = q.x; p.hy = q.y; p.hz = q.z; p.hl = q.light;
     });
   }
   function transitionTo(mode, snap = false) {
@@ -1091,7 +1294,7 @@
     for (const p of particles) {
       p.visible = true; p.vx = p.vy = p.vz = 0;
       if (snap) {
-        p.x = p.hx; p.y = p.hy; p.z = p.hz; p.morph = null;
+        p.x = p.hx; p.y = p.hy; p.z = p.hz; p.light = p.hl; p.morph = null;
       } else {
         const dx = p.hx - p.x, dy = p.hy - p.y;
         const distance = Math.sqrt(dx * dx + dy * dy), len = distance || 1;
@@ -1099,12 +1302,17 @@
         p.morph = {
           sx:p.x, sy:p.y, sz:p.z, tx:p.hx, ty:p.hy, tz:p.hz, dx, dy,
           cx:-dy / len * curve, cy:dx / len * curve,
-          start:now, delay:Math.random() * 55, duration:420 + Math.random() * 180,
-          lift:(Math.random() - .5) * .7
+          start:now, delay:Math.random() * 45, duration:560 + Math.random() * 220,
+          lift:(Math.random() - .5) * .7, sl:p.light, tl:p.hl
         };
       }
     }
-    if (snap) { transitionActive = false; draw(); }
+    if (snap) {
+      transitionActive = false; dirtyRect = null;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      draw();
+    }
     ensureLoop();
   }
   function updateTransition(now) {
@@ -1115,11 +1323,12 @@
       const raw = (now - m.start - m.delay) / m.duration;
       if (raw < 0) { active = true; continue; }
       const t = Math.min(1, raw);
-      const e = t < .5 ? 4 * t * t * t : 1 - 4 * (1 - t) * (1 - t) * (1 - t);
+      const e = t * t * t * (t * (t * 6 - 15) + 10);
       const arc = 4 * t * (1 - t);
       p.x = m.sx + m.dx * e + m.cx * arc;
       p.y = m.sy + m.dy * e + m.cy * arc;
       p.z = m.sz + (m.tz - m.sz) * e + m.lift * arc;
+      p.light = m.sl + (m.tl - m.sl) * e;
       p.visible = true;
       if (t < 1) active = true;
       else { p.x = m.tx; p.y = m.ty; p.z = m.tz; p.morph = null; }
@@ -1131,12 +1340,14 @@
     transitionTo('ball', snap);
     introTimer = setTimeout(() => { if (!sequenceActive) transitionTo(TEXT); }, snap ? 1000 : 800);
   }
-  function stageDuration(mode) { return mode === TEXT ? 800 : 1100; }
+  function stageDuration(mode) { return mode === TEXT ? 900 : 1250; }
   function stopSequence() {
     const wasActive = sequenceActive;
     sequenceActive = false;
+    sequenceFromAutoplay = false;
     clearTimeout(sequenceTimer); sequenceTimer = 0;
     clearTimeout(introTimer); introTimer = 0;
+    clearTimeout(autoplayTimer); autoplayTimer = 0;
     hero.dataset.evzPlaying = 'false';
     if (heroStarted && particles.length && (wasActive || morphMode === 'ball')) transitionTo(TEXT, true);
   }
@@ -1149,11 +1360,16 @@
     clearTimeout(sequenceTimer);
     sequenceTimer = setTimeout(advanceSequence, stageDuration(mode));
   }
-  function startSequence() {
-    if (!heroStarted || reduced.matches || sequenceActive) return;
+  function startSequence(fromAutoplay = false) {
+    if (!heroStarted || reduced.matches) return;
+    // A manual tap can restart an auto-started sequence; repeated taps during
+    // a manual sequence keep the existing disturb-only behavior.
+    if (sequenceActive && (fromAutoplay || !sequenceFromAutoplay)) return;
+    clearTimeout(autoplayTimer); autoplayTimer = 0;
     clearTimeout(introTimer); clearTimeout(sequenceTimer);
     introTimer = 0; sequenceTimer = 0;
-    sequenceActive = true; sequenceIndex = -1; hero.dataset.evzPlaying = 'true';
+    sequenceActive = true; sequenceFromAutoplay = fromAutoplay;
+    sequenceIndex = -1; hero.dataset.evzPlaying = 'true';
     advanceSequence();
   }
   function rebuild() {
@@ -1176,14 +1392,24 @@
     if (!particleImage) return;
     const data = particleImage.data;
     data.fill(0);
-    const cr = Math.round(curRGB[0]), cg = Math.round(curRGB[1]), cb = Math.round(curRGB[2]);
+    const shades = [];
+    for (let i = 0; i < 16; i++) {
+      const light = i / 15, shade = .38 + light * .92, highlight = Math.max(0, light - .68) * 1.5;
+      const channel = v => {
+        const base = Math.min(255, v * shade);
+        return Math.round(base + (255 - base) * highlight);
+      };
+      shades.push([channel(curRGB[0]), channel(curRGB[1]), channel(curRGB[2])]);
+    }
     const r0 = Math.max(1.35, gap * .68) * pixelRatio;
     const width = canvas.width, height = canvas.height;
     let minDirtyX = width, minDirtyY = height, maxDirtyX = -1, maxDirtyY = -1;
     for (const p of particles) {
       if (p.visible === false) continue;
-      const depth = p.z < -.35 ? .88 : (p.z > .35 ? 1 : .96);
+      const depth = Math.max(.62, Math.min(1.08, .88 + (p.z || 0) * .12));
       const radius = Math.max(.65, r0 * depth * p.s);
+      const lightIndex = Math.max(0, Math.min(15, Math.round((p.light ?? .72) * 15)));
+      const sc = shades[lightIndex];
       const x = p.x * pixelRatio, y = (p.y + PADY) * pixelRatio;
       const minX = Math.max(0, Math.floor(x - radius)), maxX = Math.min(width - 1, Math.ceil(x + radius));
       const minY = Math.max(0, Math.floor(y - radius)), maxY = Math.min(height - 1, Math.ceil(y + radius));
@@ -1197,10 +1423,10 @@
           const dx = px + .5 - x, d2 = dx * dx + dy * dy;
           if (d2 > r2) continue;
           const coverage = d2 <= inner2 ? 1 : Math.max(0, Math.min(1, radius - Math.sqrt(d2) + .5));
-          const alpha = Math.round(255 * depth * coverage);
+          const alpha = Math.round(255 * Math.min(1, depth) * coverage);
           const index = (py * width + px) * 4;
           if (data[index + 3] < alpha) {
-            data[index] = cr; data[index + 1] = cg; data[index + 2] = cb; data[index + 3] = alpha;
+            data[index] = sc[0]; data[index + 1] = sc[1]; data[index + 2] = sc[2]; data[index + 3] = alpha;
           }
         }
       }
@@ -1228,14 +1454,17 @@
     const now = performance.now();
     const dt = Math.min(50, Math.max(0, now - last)) / 16.7; last = now;
     const s = Math.max(dt, .2);
-    if (morphMode === 'ball') { ballSpin += .008 * s; updateBallTargets(); }
+    if (morphMode === 'ball') {
+      ballSpin += .008 * s; updateBallTargets();
+      for (const p of particles) p.light += (p.hl - p.light) * Math.min(1, .12 * s);
+    }
     if (transitionActive) {
       const active = updateTransition(now);
       stepColor(dt * 16.7); ctx.globalCompositeOperation = 'source-over'; drawParticles();
       if (!active) { transitionActive = false; for (const p of particles) { p.vx = p.vy = p.vz = 0; } }
       raf = requestAnimationFrame(frame); return;
     }
-    const R = Math.min(Math.max(W * .22, 72), 150), damp = Math.pow(.88, s);
+    const R = Math.min(Math.max(W * .22 * SCALE, 72 * SCALE), 150 * SCALE), damp = Math.pow(.88, s);
     let maxDisp = 0, maxSpeed = 0;
     for (const p of particles) {
       p.vx += (p.hx - p.x) * .02 * s; p.vy += (p.hy - p.y) * .02 * s; p.vz += (p.hz - p.z) * .03 * s;
@@ -1273,7 +1502,7 @@
   }
   function impulse(cx, cy) {
     if (!heroStarted || !particles.length) return;
-    const R = Math.min(Math.max(W * .22,72),150) * 1.7;
+    const R = Math.min(Math.max(W * .22 * SCALE,72 * SCALE),150 * SCALE) * 1.7;
     for (const p of particles) {
       const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx,dy);
       if (d < R && d > .01) {
@@ -1288,7 +1517,16 @@
   function startHero() {
     if (heroStarted) return;
     heroStarted = true;
-    if (!build()) { canvas.remove(); heroStarted = false; return; }
+    // Start the delay before sampling so initialization does not extend it.
+    clearTimeout(autoplayTimer);
+    autoplayTimer = setTimeout(() => {
+      autoplayTimer = 0;
+      if (heroStarted && !sequenceActive && !reduced.matches) startSequence(true);
+    }, AUTOPLAY_DELAY);
+    if (!build()) {
+      clearTimeout(autoplayTimer); autoplayTimer = 0;
+      canvas.remove(); heroStarted = false; return;
+    }
     canvasFontLoaded = fontLoaded; hero.classList.add('particles-on'); hero.dataset.evzPlaying = 'false';
     hero.dataset.evzShapeCount = String(SHAPES.length); formBall(true);
   }
@@ -1334,7 +1572,11 @@
     stopSequence(); transitionTo(id,true);
   };
 
-  new MutationObserver(() => { readColor(); lastColorAt = performance.now(); ensureLoop(); }).observe(document.documentElement,{ attributes:true, attributeFilter:['data-accent','data-base'] });
+  new MutationObserver(records => {
+    readColor(); lastColorAt = performance.now();
+    if (heroStarted && records.some(record => record.attributeName === 'data-lite')) rebuild();
+    ensureLoop();
+  }).observe(document.documentElement,{ attributes:true, attributeFilter:['data-accent','data-base','data-lite'] });
   let resizeTimer = 0;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
