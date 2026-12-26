@@ -454,11 +454,11 @@
 
   /* Evorez particle stage: the wordmark stays readable without JavaScript;
      the larger canvas area gives every silhouette room to breathe. */
-  .evz-hero{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:clamp(180px,24vw,280px);margin:10px auto 20px;padding:0;border-radius:18px;text-align:center;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y;transform:perspective(820px) rotateX(var(--evz-rx,0deg)) rotateY(var(--evz-ry,0deg));will-change:transform}
+  .evz-hero{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:clamp(180px,24vw,280px);margin:10px auto 20px;padding:0;border-radius:18px;text-align:center;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y;transform:perspective(820px) rotateX(var(--evz-rx,0deg)) rotateY(var(--evz-ry,0deg));will-change:transform;container-type:inline-size}
   .lead>.card>h1:first-child{margin-top:0}
   .evz-hero:active{cursor:grabbing}
   .evz-hero:focus-visible{outline:2px solid var(--status-text);outline-offset:4px}
-  .evz-word{display:block;flex:none;width:100%;font-family:"Anthropic Serif Text",Georgia,"Times New Roman",serif;font-size:clamp(3.75rem,18.5vw,10rem);font-weight:400;line-height:1.05;letter-spacing:.06em;color:var(--status-text);text-shadow:0 0 26px var(--link-accent-glow)}
+  .evz-word{display:block;flex:none;width:100%;font-family:"Anthropic Serif Text",Georgia,"Times New Roman",serif;font-size:clamp(3.75rem,18.5vw,10rem);font-size:clamp(3.75rem,21cqw,10rem);font-weight:400;line-height:1.05;letter-spacing:.06em;color:var(--status-text);text-shadow:0 0 26px var(--link-accent-glow)}
   .evz-hero.particles-on .evz-word{color:transparent;text-shadow:none}
   .evz-canvas{position:absolute;left:0;width:100%;pointer-events:none}
 
