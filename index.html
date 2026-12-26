@@ -786,7 +786,8 @@
 </script>
 <script>
 (() => {
-  // EVOREZ particle hero: a 3D ball forms first, then morphs into the wordmark.
+  // EVOREZ particle hero: the profile launches as an asteroid, bounces and
+  // shatters into particles that morph into the wordmark.
   // Thousands of dots are sampled from the glyphs, each with a depth (z).
   // Tap = ball burst, drag/hover
   // = repulsion carving a circle + pointer-velocity entrainment so the
@@ -815,6 +816,7 @@
   let curRGB = [124, 58, 237], tgtRGB = [124, 58, 237], colorInit = false, lastColorAt = 0;
   let raf = 0, last = 0, PADY = 0;
   let morphMode = 'text', morphTimer = 0, ballSpin = 0, ballRadius = 0;
+  let asteroidActive = false;
   const pointer = { x: 0, y: 0, inside: false, down: false, vx: 0, vy: 0, lx: 0, ly: 0 };
   let tiltX = 0, tiltY = 0, targetRX = 0, targetRY = 0;
 
@@ -934,6 +936,86 @@
     draw();
     return true;
   }
+  function shatterToText(cx, cy) {
+    morphMode = 'text';
+    hero.dataset.evzMorph = 'text';
+    asteroidActive = false;
+    clearTimeout(morphTimer);
+    morphTimer = 0;
+    canvas.style.opacity = '1';
+    const spread = Math.min(W, H) * .32;
+    for (const p of particles) {
+      const angle = Math.random() * Math.PI * 2;
+      const radius = Math.random() * spread;
+      p.x = cx + Math.cos(angle) * radius;
+      p.y = cy + Math.sin(angle) * radius;
+      p.z = Math.random() * 2 - 1;
+      p.vx = Math.cos(angle) * (2 + Math.random() * 4);
+      p.vy = Math.sin(angle) * (2 + Math.random() * 4) - 1;
+      p.vz = (Math.random() - .5) * 3;
+      p.hx = p.tx; p.hy = p.ty; p.hz = p.tz;
+    }
+    draw();
+    ensureLoop();
+  }
+  function playAsteroidIntro() {
+    const avatar = document.querySelector('.avatar');
+    const profileImage = avatar && avatar.querySelector('img');
+    const heroRect = hero.getBoundingClientRect();
+    const targetX = heroRect.left + heroRect.width / 2;
+    const targetY = heroRect.top + heroRect.height / 2;
+    const impact = () => {
+      const rect = hero.getBoundingClientRect();
+      shatterToText(targetX - rect.left, targetY - rect.top);
+    };
+    if (!avatar || !profileImage || !profileImage.src) { impact(); return; }
+    const start = avatar.getBoundingClientRect();
+    if (!start.width || !start.height) { impact(); return; }
+    const asteroid = document.createElement('img');
+    asteroid.src = profileImage.currentSrc || profileImage.src;
+    asteroid.alt = '';
+    asteroid.setAttribute('aria-hidden', 'true');
+    Object.assign(asteroid.style, {
+      position: 'fixed', left: `${start.left}px`, top: `${start.top}px`,
+      width: `${start.width}px`, height: `${start.height}px`, margin: '0',
+      borderRadius: '50%', objectFit: 'cover', pointerEvents: 'none', zIndex: '9999',
+      transformOrigin: 'center', willChange: 'transform, opacity',
+      boxShadow: '0 0 18px var(--link-accent-glow), 0 0 42px var(--link-accent-glow)'
+    });
+    if (typeof asteroid.animate !== 'function') { impact(); return; }
+    asteroidActive = true;
+    hero.dataset.evzMorph = 'asteroid';
+    avatar.style.visibility = 'hidden';
+    document.body.appendChild(asteroid);
+    const dx = targetX - (start.left + start.width / 2);
+    const dy = targetY - (start.top + start.height / 2);
+    const arc = Math.min(180, Math.max(50, Math.abs(dx) * .22));
+    const frames = [
+      { transform: 'translate(0,0) rotate(0deg) scale(1)', opacity: 1, offset: 0 },
+      { transform: `translate(${dx * .55}px, ${dy * .55 - arc}px) rotate(420deg) scale(.72)`, opacity: 1, offset: .48 },
+      { transform: `translate(${dx}px, ${dy}px) rotate(720deg) scale(.38)`, opacity: 1, offset: .72 },
+      { transform: `translate(${dx}px, ${dy - 18}px) rotate(790deg) scale(.28)`, opacity: .9, offset: .84 },
+      { transform: `translate(${dx}px, ${dy}px) rotate(900deg) scale(0)`, opacity: 0, offset: 1 }
+    ];
+    let fallback = 0;
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(fallback);
+      asteroid.remove();
+      avatar.style.visibility = '';
+      impact();
+    };
+    try {
+      const animation = asteroid.animate(frames, {
+        duration: 1350, easing: 'cubic-bezier(.2,.65,.25,1)', fill: 'forwards'
+      });
+      animation.onfinish = finish;
+      animation.oncancel = finish;
+      fallback = setTimeout(finish, 1700);
+    } catch { finish(); }
+  }
   const BANDS = [
     { test: z => z < -.35, alpha: .8, scale: .94 },
     { test: z => z >= -.35 && z < .35, alpha: .93, scale: 1 },
@@ -1043,6 +1125,7 @@
     raf = requestAnimationFrame(frame);
   }
   function impulse(cx, cy) {
+    if (asteroidActive) return;
     formBall(false);
     const R = Math.min(Math.max(W * .22, 72), 150) * 1.7;
     for (const p of particles) {
@@ -1064,8 +1147,9 @@
 
   if (!build()) { canvas.remove(); return; }
   hero.classList.add('particles-on');
-  formBall(true);
+  canvas.style.opacity = '0';
   draw();
+  playAsteroidIntro();
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => { rebuild(); });
   }
