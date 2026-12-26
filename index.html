@@ -264,7 +264,7 @@
   .theme-menu.open{ visibility:visible; opacity:1; pointer-events:auto; }
   .theme-backdrop{ position:absolute; inset:0; background: rgba(0,0,0,.09); backdrop-filter: blur(10px) saturate(120%); -webkit-backdrop-filter: blur(10px) saturate(120%); opacity:0; transition: opacity .22s ease; }
   .theme-menu.open .theme-backdrop{ opacity:1; }
-  .theme-panel{ position:absolute; top:68px; right:16px; width:340px; max-width: calc(100vw - 32px); background: linear-gradient(180deg, rgba(28,28,28,.98), rgba(18,18,18,.98)); border:1px solid rgba(255,255,255,.14); border-radius: 20px; padding: 18px 18px 20px; backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); box-shadow: 0 18px 44px rgba(0,0,0,.42), 0 4px 14px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.08); transform: scale(.94) translateY(-6px); transform-origin: var(--origin-x, 88%) var(--origin-y, 0%); opacity:0; transition: transform .42s var(--spring), opacity .28s ease; will-change: transform, opacity; overflow:hidden; isolation:isolate; }
+  .theme-panel{ position:absolute; top:68px; right:16px; width:360px; max-width: calc(100vw - 32px); background: linear-gradient(180deg, rgba(28,28,28,.98), rgba(18,18,18,.98)); border:1px solid rgba(255,255,255,.14); border-radius: 20px; padding: 18px 18px 20px; backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); box-shadow: 0 18px 44px rgba(0,0,0,.42), 0 4px 14px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.08); transform: scale(.94) translateY(-6px); transform-origin: var(--origin-x, 88%) var(--origin-y, 0%); opacity:0; transition: transform .42s var(--spring), opacity .28s ease; will-change: transform, opacity; overflow:hidden; isolation:isolate; }
   [data-base="white"] .theme-panel{ background: #ffffff; border-color: rgba(0,0,0,.08); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 14px 38px rgba(0,0,0,.11), 0 3px 10px rgba(0,0,0,.06), 0 0 0 1px rgba(0,0,0,.05); }
   .theme-menu.open .theme-panel{ transform: scale(1) translateY(0); opacity:1; }
   .theme-menu.closing .theme-panel{ transform: scale(.94) translateY(-6px); opacity:0; }
@@ -291,6 +291,9 @@
   .pill-preview{ width:18px;height:18px; border-radius:50%; border:1px solid rgba(0,0,0,.1); flex-shrink:0; }
   .pill-preview.white{ background:#fff; border-color: rgba(0,0,0,.15); }
   .pill-preview.black{ background:#000; border-color: rgba(255,255,255,.225); }
+  .base-row .theme-pill{ justify-content:center; min-width:72px; padding:10px; }
+  .base-row .pill-preview{ width:22px; height:22px; }
+  .animations-btn{ white-space:nowrap; padding:8px 10px; font-size:11px; }
   .accent-row{ gap:8px; justify-content: flex-start; padding: 4px 2px; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; -ms-overflow-style:none; }
   .accent-row::-webkit-scrollbar{ display:none; }
   .theme-dot{ width:48px;height:48px; border-radius:50%; border: 2.5px solid rgba(255,255,255,0); background: radial-gradient(120% 120% at 30% 20%, rgba(255,255,255,.45), transparent 50%), var(--dot); cursor:pointer; position:relative; box-shadow: 0 6px 14px rgba(0,0,0,.18), 0 1px 4px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.35); transition: transform .28s var(--spring), box-shadow .28s ease, border-color .28s ease, filter .2s ease; flex-shrink:0; }
@@ -626,9 +629,9 @@
     <div class="theme-backdrop" id="themeBackdrop"></div>
     <div class="theme-panel" id="themePanel" role="dialog" aria-modal="true" aria-label="Theme menu">
       <div class="menu-header"><div class="menu-title">Theme</div><button class="menu-close" id="themeClose" aria-label="Close">✕</button></div>
-      <div class="mode-row"><button class="auto-btn" id="autoBtn" aria-pressed="false">◎ Auto</button><button class="lite-btn" id="liteBtn" aria-pressed="false">◎ Lite</button><span class="mode-hint">Fixed accent by default · Lite = blur + motion off</span></div>
-      <div class="menu-section"><div class="menu-label">Base appearance</div><div class="theme-row"><button class="theme-pill" data-base-opt="white"><span class="pill-preview white"></span> White</button><button class="theme-pill" data-base-opt="black"><span class="pill-preview black"></span> Black</button></div></div>
-      <div class="menu-section"><div class="menu-label">Accent colour</div><div class="theme-row accent-row"><div class="theme-dot-group"><button class="theme-dot" data-accent-opt="neutral" style="--dot:#8e8e96" aria-label="Neutral" aria-pressed="false"></button><span>Neutral</span></div><div class="theme-dot-group"><button class="theme-dot" data-accent-opt="red" style="--dot:#e0243c" aria-label="Crimson" aria-pressed="false"></button><span>Crimson</span></div><div class="theme-dot-group"><button class="theme-dot" data-accent-opt="green" style="--dot:#0aa55f" aria-label="Emerald" aria-pressed="false"></button><span>Emerald</span></div><div class="theme-dot-group"><button class="theme-dot" data-accent-opt="purple" style="--dot:#7c3aed" aria-label="Amethyst" aria-pressed="false"></button><span>Amethyst</span></div><div class="theme-dot-group"><button class="theme-dot" data-accent-opt="blue" style="--dot:#2f6bff" aria-label="Sapphire" aria-pressed="false"></button><span>Sapphire</span></div><div class="theme-dot-group"><button class="theme-dot" data-accent-opt="golden" style="--dot:#c99812" aria-label="Golden" aria-pressed="false"></button><span>Golden</span></div><div class="theme-dot-group"><button class="theme-dot" data-accent-opt="chocolate" style="--dot:#9a6238" aria-label="Chocolate" aria-pressed="false"></button><span>Choco</span></div></div></div>
+      <div class="mode-row"><button class="auto-btn" id="autoBtn" aria-pressed="false" aria-label="Cycle accent colors automatically">◎ Auto</button><button class="lite-btn" id="liteBtn" aria-pressed="false" aria-label="Toggle Lite mode">◎ Lite</button><button class="auto-btn animations-btn" id="animationsBtn" aria-pressed="true" aria-label="Turn off autoplay animations">◎ Animations</button></div>
+      <div class="menu-section"><div class="theme-row base-row"><button class="theme-pill" data-base-opt="white" aria-label="White theme" aria-pressed="false"><span class="pill-preview white" aria-hidden="true"></span></button><button class="theme-pill" data-base-opt="black" aria-label="Black theme" aria-pressed="false"><span class="pill-preview black" aria-hidden="true"></span></button></div></div>
+      <div class="menu-section"><div class="theme-row accent-row"><button class="theme-dot" data-accent-opt="neutral" style="--dot:#8e8e96" aria-label="Neutral" aria-pressed="false"></button><button class="theme-dot" data-accent-opt="red" style="--dot:#e0243c" aria-label="Crimson" aria-pressed="false"></button><button class="theme-dot" data-accent-opt="green" style="--dot:#0aa55f" aria-label="Emerald" aria-pressed="false"></button><button class="theme-dot" data-accent-opt="purple" style="--dot:#7c3aed" aria-label="Amethyst" aria-pressed="false"></button><button class="theme-dot" data-accent-opt="blue" style="--dot:#2f6bff" aria-label="Sapphire" aria-pressed="false"></button><button class="theme-dot" data-accent-opt="golden" style="--dot:#c99812" aria-label="Golden" aria-pressed="false"></button><button class="theme-dot" data-accent-opt="chocolate" style="--dot:#9a6238" aria-label="Chocolate" aria-pressed="false"></button></div></div>
     </div>
   </div>
 <script>
@@ -655,6 +658,7 @@
   const LEGACY_KEY='evorez-theme';
   const AUTO_KEY='evorez-auto';
   const LITE_KEY='evorez-lite';
+  const ANIMATIONS_KEY='evorez-animations';
   const validBase=['white','black'];
   const validAccent=['neutral','red','green','blue','purple','golden','chocolate'];
   const orderAccent=['red','blue','green','purple','golden','chocolate'];
@@ -665,6 +669,7 @@
   const backdrop=document.getElementById('themeBackdrop');
   const autoBtn=document.getElementById('autoBtn');
   const liteBtn=document.getElementById('liteBtn');
+  const animationsBtn=document.getElementById('animationsBtn');
   const storage={getItem(k){try{return localStorage.getItem(k)}catch{return null}},setItem(k,v){try{localStorage.setItem(k,v)}catch{}}};
   // Fixed accent is the default. Clear an old Auto preference once; later explicit Auto choices persist.
   if (!storage.getItem('evorez-fixed-accent-v1')) {
@@ -684,6 +689,7 @@
   }
   let auto = storage.getItem(AUTO_KEY) === '1';
   let lite = storage.getItem(LITE_KEY) === '1';
+  let animations = storage.getItem(ANIMATIONS_KEY) !== '0';
   let autoTimer=null;
   let isOpen=false;
   // Icons - minimal line icons matching site style (no emojis)
@@ -704,6 +710,17 @@
     if(save) storage.setItem(LITE_KEY, v?'1':'0');
     // Auto and Lite are independent: toggling Lite never stops Auto.
     if (auto) startAuto();
+  }
+  function setAnimations(v,save=true){
+    animations=v;
+    document.documentElement.dataset.animations=v?'on':'off';
+    animationsBtn.classList.toggle('on',v);
+    animationsBtn.setAttribute('aria-pressed',String(v));
+    animationsBtn.setAttribute('aria-label',v?'Turn off autoplay animations':'Turn on autoplay animations');
+    animationsBtn.textContent=v?'◉ Animations':'◎ Animations';
+    if(save) storage.setItem(ANIMATIONS_KEY,v?'1':'0');
+    // The hero listens for this event; manual tap/drag effects are not changed.
+    window.dispatchEvent(new CustomEvent('evorez-animations-change',{detail:{enabled:v}}));
   }
   let waveTimer=null;
   function applyTheme(b,a,save=true,wave=false){
@@ -782,8 +799,10 @@
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',syncAuto);
   autoBtn.addEventListener('click', ()=>{ if(auto) stopAuto(); else startAuto(); });
   liteBtn.addEventListener('click', ()=> setLite(!lite));
+  animationsBtn.addEventListener('click', ()=> setAnimations(!animations));
   applyTheme(base, accent, false);
   setLite(lite,false);
+  setAnimations(animations,false);
 
   // System theme change detect - update icon (no emoji, proper SVG)
   const mql = window.matchMedia('(prefers-color-scheme: dark)');
@@ -861,6 +880,7 @@
   let fontStartTimer = 0;
   let introTimer = 0, sequenceTimer = 0, autoplayTimer = 0;
   let sequenceActive = false, sequenceIndex = -1, sequenceFromAutoplay = false;
+  let animationsEnabled = document.documentElement.dataset.animations !== 'off';
   const pointer = { x: 0, y: 0, inside: false, down: false, vx: 0, vy: 0, lx: 0, ly: 0 };
   let tiltX = 0, tiltY = 0, targetRX = 0, targetRY = 0, lastTiltX = 0, lastTiltY = 0;
 
@@ -1338,7 +1358,7 @@
   function formBall(snap = false) {
     clearTimeout(introTimer);
     transitionTo('ball', snap);
-    introTimer = setTimeout(() => { if (!sequenceActive) transitionTo(TEXT); }, snap ? 1000 : 800);
+    introTimer = setTimeout(() => { if (!sequenceActive && animationsEnabled) transitionTo(TEXT); }, snap ? 1000 : 800);
   }
   function stageDuration(mode) { return mode === TEXT ? 900 : 1250; }
   function stopSequence() {
@@ -1353,6 +1373,7 @@
   }
   function advanceSequence() {
     if (!sequenceActive) return;
+    if (sequenceFromAutoplay && !animationsEnabled) { stopSequence(); return; }
     sequenceIndex = (sequenceIndex + 1) % SEQUENCE.length;
     const mode = SEQUENCE[sequenceIndex];
     transitionTo(mode, false);
@@ -1361,7 +1382,7 @@
     sequenceTimer = setTimeout(advanceSequence, stageDuration(mode));
   }
   function startSequence(fromAutoplay = false) {
-    if (!heroStarted || reduced.matches) return;
+    if (!heroStarted || reduced.matches || (fromAutoplay && !animationsEnabled)) return;
     // A manual tap can restart an auto-started sequence; repeated taps during
     // a manual sequence keep the existing disturb-only behavior.
     if (sequenceActive && (fromAutoplay || !sequenceFromAutoplay)) return;
@@ -1371,6 +1392,25 @@
     sequenceActive = true; sequenceFromAutoplay = fromAutoplay;
     sequenceIndex = -1; hero.dataset.evzPlaying = 'true';
     advanceSequence();
+  }
+  function scheduleAutoplay(delay = AUTOPLAY_DELAY) {
+    clearTimeout(autoplayTimer); autoplayTimer = 0;
+    if (!heroStarted || !animationsEnabled || reduced.matches || sequenceActive) return;
+    autoplayTimer = setTimeout(() => {
+      autoplayTimer = 0;
+      if (heroStarted && animationsEnabled && !sequenceActive && !reduced.matches) startSequence(true);
+    }, delay);
+  }
+  function syncAnimations(enabled) {
+    animationsEnabled = enabled;
+    if (!animationsEnabled) {
+      clearTimeout(autoplayTimer); autoplayTimer = 0;
+      clearTimeout(introTimer); introTimer = 0;
+      if (sequenceActive && sequenceFromAutoplay) stopSequence();
+      else if (!sequenceActive && morphMode === 'ball') transitionTo(TEXT, true);
+      return;
+    }
+    scheduleAutoplay();
   }
   function rebuild() {
     if (!heroStarted || !build()) return false;
@@ -1382,7 +1422,7 @@
     } else {
       transitionTo(mode, true);
       if (mode === 'ball') {
-        clearTimeout(introTimer); introTimer = setTimeout(() => transitionTo(TEXT), 800);
+        clearTimeout(introTimer); introTimer = setTimeout(() => { if (!sequenceActive && animationsEnabled) transitionTo(TEXT); }, 800);
       }
     }
     draw(); ensureLoop(); return true;
@@ -1518,17 +1558,15 @@
     if (heroStarted) return;
     heroStarted = true;
     // Start the delay before sampling so initialization does not extend it.
-    clearTimeout(autoplayTimer);
-    autoplayTimer = setTimeout(() => {
-      autoplayTimer = 0;
-      if (heroStarted && !sequenceActive && !reduced.matches) startSequence(true);
-    }, AUTOPLAY_DELAY);
+    scheduleAutoplay();
     if (!build()) {
       clearTimeout(autoplayTimer); autoplayTimer = 0;
       canvas.remove(); heroStarted = false; return;
     }
     canvasFontLoaded = fontLoaded; hero.classList.add('particles-on'); hero.dataset.evzPlaying = 'false';
-    hero.dataset.evzShapeCount = String(SHAPES.length); formBall(true);
+    hero.dataset.evzShapeCount = String(SHAPES.length);
+    if (animationsEnabled) formBall(true);
+    else transitionTo(TEXT, true);
   }
   function refreshCanvasFont() { if (!heroStarted || canvasFontLoaded || !fontLoaded) return; canvasFontLoaded = rebuild(); }
   function startWhenFontReady() {
@@ -1571,6 +1609,9 @@
     if (id !== TEXT && !SHAPES.some(shape => shape.id === id)) return;
     stopSequence(); transitionTo(id,true);
   };
+  window.addEventListener('evorez-animations-change', event => {
+    syncAnimations(!event.detail || event.detail.enabled !== false);
+  });
 
   new MutationObserver(records => {
     readColor(); lastColorAt = performance.now();
