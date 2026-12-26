@@ -26,6 +26,12 @@
 /assets/favicon.png
   Cache-Control: public, max-age=0, must-revalidate
 
+/assets/projects/executing.webp
+  Cache-Control: public, max-age=0, must-revalidate
+
+/assets/projects/evo.webp
+  Cache-Control: public, max-age=0, must-revalidate
+
 /assets/og-cover.png
   Cache-Control: public, max-age=0, must-revalidate
 

@@ -1,4 +1,4 @@
-/* Anthropic Serif Text Regular for EVOREZ wordmarks and standalone brand labels. */
+/* Anthropic Serif Text Regular for every visible Evorez brand occurrence. */
 @font-face {
   font-family: "Anthropic Serif Text";
   src: url("/assets/fonts/AnthropicSerif-Text-Regular.otf") format("opentype");
@@ -11,7 +11,8 @@
 .foot-name,
 .word,
 #projects .summary-label,
-.brand-name {
+.brand-name,
+.evz-brand {
   font-family: "Anthropic Serif Text", Georgia, "Times New Roman", serif;
   font-weight: 400;
 }

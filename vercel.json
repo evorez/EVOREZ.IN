@@ -73,6 +73,24 @@
       ]
     },
     {
+      "source": "/assets/projects/executing.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/assets/projects/evo.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
       "source": "/assets/og-cover.png",
       "headers": [
         {
