@@ -787,11 +787,10 @@
 <script>
 (() => {
   // EVOREZ particle hero: particles slide straight from behind the avatar
-  // directly into a rotating 3D ball, then break into clusters and form the
-  // wordmark. No separate introductory body stage. The break uses balanced particle
-  // clusters, not a flat polygon overlay; the same dots form the letters.
+  // into a rotating 3D ball, then flow directly into the wordmark.
+  // The same dots form the letters without an intermediate phase.
   // Thousands of dots are sampled from the glyphs, each with a depth (z).
-  // Tap = ball burst, drag/hover
+  // Tap = ball pulse, drag/hover
   // = repulsion carving a circle + pointer-velocity entrainment so the
   // letters flow like liquid; a grid velocity-diffusion pass makes
   // neighbours drag together, destination-out fading leaves gooey trails,
@@ -822,7 +821,7 @@
   try { introCtx = introCanvas.getContext('2d'); } catch {}
   if (introCtx) document.body.appendChild(introCanvas);
 
-  let particles = [], chunks = [];
+  let particles = [];
   let W = 0, H = 0, gap = 3, color = '#7c3aed';
   let curRGB = [124, 58, 237], tgtRGB = [124, 58, 237], colorInit = false, lastColorAt = 0;
   let raf = 0, last = 0, PADY = 0;
@@ -926,7 +925,6 @@
   }
   function setMorph(mode, snap = false) {
     clearTextMorph();
-    if (mode !== 'break') chunks = [];
     morphMode = mode;
     hero.dataset.evzMorph = mode;
     clearTimeout(morphTimer);
@@ -964,7 +962,7 @@
   }
   function formBall(snap = false) {
     setMorph('ball', snap);
-    morphTimer = setTimeout(breakBall, snap ? 1000 : 800);
+    morphTimer = setTimeout(releaseToText, snap ? 1000 : 800);
   }
   function rebuild() {
     if (!build()) return false;
@@ -972,13 +970,13 @@
       playBallFlight();
       return true;
     }
-    if (morphMode === 'ball' || morphMode === 'break') formBall(true);
+    if (morphMode === 'ball') formBall(true);
     else setMorph('text', true);
     draw();
     return true;
   }
   function releaseToText() {
-    if (morphMode !== 'break') return;
+    if (morphMode !== 'ball' || !particles.length) return;
     morphMode = 'text';
     hero.dataset.evzMorph = 'text';
     clearTimeout(morphTimer);
@@ -986,104 +984,16 @@
     const now = performance.now();
     textMorphActive = true;
     for (const p of particles) {
-      const c = chunks[p.chunk];
-      const dx = p.tx - p.x, dy = p.ty - p.y;
-      const len = Math.max(1, Math.hypot(dx, dy));
-      const bend = (Math.random() - .5) * Math.min(24, len * .14);
       p.hx = p.tx; p.hy = p.ty; p.hz = p.tz;
       p.morph = {
         sx: p.x, sy: p.y, sz: p.z, start: now,
-        delay: (c ? c.delay : 0) + Math.random() * 60,
-        duration: 600 + Math.random() * 160,
-        arcX: -dy / len * bend, arcY: dx / len * bend
+        delay: Math.random() * 60,
+        duration: 600 + Math.random() * 160
       };
       p.visible = true;
       p.vx = p.vy = p.vz = 0;
-      p.chunk = -1;
     }
-    chunks = [];
     ensureLoop();
-  }
-  function breakBall() {
-    if (morphMode !== 'ball' || !particles.length) return;
-    clearTextMorph();
-    morphMode = 'break';
-    hero.dataset.evzMorph = 'break';
-    clearTimeout(morphTimer);
-    morphTimer = 0;
-    const cx = W / 2, cy = H / 2;
-    const count = Math.max(7, Math.min(10, Math.round(particles.length / 220)));
-    const seeds = Array.from({length: count}, () => {
-      const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * ballRadius * .76;
-      return {x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r};
-    });
-    chunks = seeds.map(s => ({x: s.x, y: s.y, vx: 0, vy: 0, angle: 0, spin: 0, delay: 0}));
-    const groups = Array.from({length: count}, () => []);
-    for (let iteration = 0; iteration < 4; iteration++) {
-      for (const group of groups) group.length = 0;
-      for (const p of particles) {
-        let best = 0, bestD = Infinity;
-        for (let i = 0; i < seeds.length; i++) {
-          const dx = p.x - seeds[i].x, dy = p.y - seeds[i].y, d = dx * dx + dy * dy;
-          if (d < bestD) { bestD = d; best = i; }
-        }
-        groups[best].push(p);
-      }
-      groups.forEach((group, index) => {
-        if (!group.length) return;
-        let x = 0, y = 0;
-        for (const p of group) { x += p.x; y += p.y; }
-        seeds[index].x = x / group.length; seeds[index].y = y / group.length;
-      });
-    }
-    const avatar = document.querySelector('.avatar');
-    const heroRect = hero.getBoundingClientRect();
-    const avatarRect = avatar && avatar.getBoundingClientRect();
-    const fromX = avatarRect ? avatarRect.left + avatarRect.width / 2 - heroRect.left : cx - 160;
-    const fromY = avatarRect ? avatarRect.top + avatarRect.height / 2 - heroRect.top : cy - 80;
-    const impactLength = Math.max(1, Math.hypot(cx - fromX, cy - fromY));
-    const impactX = (cx - fromX) / impactLength, impactY = (cy - fromY) / impactLength;
-    groups.forEach((group, index) => {
-      if (!group.length) return;
-      let x = 0, y = 0;
-      for (const p of group) { x += p.x; y += p.y; }
-      const c = chunks[index];
-      c.x = x / group.length; c.y = y / group.length;
-      const dx = c.x - cx, dy = c.y - cy, d = Math.max(1, Math.hypot(dx, dy));
-      const direction = Math.random() * Math.PI * 2;
-      const speed = .35 + Math.random() * .55;
-      c.vx = impactX * .35 + Math.cos(direction) * speed + dx / d * .15;
-      c.vy = impactY * .35 + Math.sin(direction) * speed + dy / d * .15 + .1;
-      c.spin = (Math.random() - .5) * .08;
-      c.delay = Math.random() * 80;
-      for (const p of group) {
-        p.chunk = index;
-        p.chunkOX = p.x - c.x; p.chunkOY = p.y - c.y; p.chunkZ = p.z;
-        p.hx = p.x; p.hy = p.y; p.hz = p.z;
-        p.vx = c.vx; p.vy = c.vy; p.vz = 0;
-      }
-    });
-    morphTimer = setTimeout(releaseToText, 1000);
-    draw();
-    ensureLoop();
-  }
-  function updateChunks(s) {
-    for (const c of chunks) {
-      c.x += c.vx * s; c.y += c.vy * s;
-      c.vy += .025 * s;
-      c.vx *= Math.pow(.992, s); c.vy *= Math.pow(.992, s);
-      c.angle += c.spin * s;
-    }
-    for (const p of particles) {
-      const c = chunks[p.chunk];
-      if (!c) continue;
-      const cos = Math.cos(c.angle), sin = Math.sin(c.angle);
-      p.x = c.x + p.chunkOX * cos - p.chunkOY * sin;
-      p.y = c.y + p.chunkOX * sin + p.chunkOY * cos;
-      p.z = p.chunkZ;
-      p.hx = p.x; p.hy = p.y; p.hz = p.z;
-      p.vx = c.vx; p.vy = c.vy; p.vz = 0;
-    }
   }
   function updateTextMorph(now) {
     let active = false;
@@ -1094,10 +1004,9 @@
       if (raw < 0) { active = true; continue; }
       const t = Math.min(1, raw);
       const e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      const arc = Math.sin(t * Math.PI);
-      p.x = m.sx + (p.tx - m.sx) * e + m.arcX * arc;
-      p.y = m.sy + (p.ty - m.sy) * e + m.arcY * arc;
-      p.z = m.sz + (p.tz - m.sz) * e + arc * .22;
+      p.x = m.sx + (p.tx - m.sx) * e;
+      p.y = m.sy + (p.ty - m.sy) * e;
+      p.z = m.sz + (p.tz - m.sz) * e;
       p.visible = true;
       if (t < 1) active = true;
       else { p.x = p.tx; p.y = p.ty; p.z = p.tz; p.morph = null; }
@@ -1282,13 +1191,10 @@
       raf = requestAnimationFrame(frame);
       return;
     }
-    const rigidBreak = morphMode === 'break';
-    if (rigidBreak) updateChunks(s);
     const R = Math.min(Math.max(W * .22, 72), 150);
     const damp = Math.pow(.88, s);
     let maxDisp = 0, maxSpeed = 0;
     for (const p of particles) {
-      if (rigidBreak) continue;
       p.vx += (p.hx - p.x) * .02 * s;
       p.vy += (p.hy - p.y) * .02 * s;
       p.vz += (p.hz - p.z) * .03 * s;
@@ -1317,36 +1223,28 @@
       const sp = Math.abs(p.vx) + Math.abs(p.vy) + Math.abs(p.vz);
       if (sp > maxSpeed) maxSpeed = sp;
     }
-    if (!rigidBreak) {
-      // Liquid viscosity: neighbours within a coarse cell share velocity.
-      const cell = Math.max(8, gap * 4);
-      const sums = new Map();
-      for (const p of particles) {
-        const key = (Math.floor(p.x / cell) + 512) * 2048 + (Math.floor(p.y / cell) + 512);
-        let a = sums.get(key);
-        if (!a) { a = { x: 0, y: 0, n: 0 }; sums.set(key, a); }
-        a.x += p.vx; a.y += p.vy; a.n++;
-      }
-      for (const p of particles) {
-        const a = sums.get((Math.floor(p.x / cell) + 512) * 2048 + (Math.floor(p.y / cell) + 512));
-        if (a && a.n > 1) {
-          p.vx += (a.x / a.n - p.vx) * .16 * s;
-          p.vy += (a.y / a.n - p.vy) * .16 * s;
-        }
+    // Liquid viscosity: neighbours within a coarse cell share velocity.
+    const cell = Math.max(8, gap * 4);
+    const sums = new Map();
+    for (const p of particles) {
+      const key = (Math.floor(p.x / cell) + 512) * 2048 + (Math.floor(p.y / cell) + 512);
+      let a = sums.get(key);
+      if (!a) { a = { x: 0, y: 0, n: 0 }; sums.set(key, a); }
+      a.x += p.vx; a.y += p.vy; a.n++;
+    }
+    for (const p of particles) {
+      const a = sums.get((Math.floor(p.x / cell) + 512) * 2048 + (Math.floor(p.y / cell) + 512));
+      if (a && a.n > 1) {
+        p.vx += (a.x / a.n - p.vx) * .16 * s;
+        p.vy += (a.y / a.n - p.vy) * .16 * s;
       }
     }
     pointer.vx *= Math.pow(.8, s); pointer.vy *= Math.pow(.8, s);
     const colorDelta = stepColor(dt * 16.7);
-    if (rigidBreak) {
-      // Rigid shards stay crisp; only the liquid text phase keeps trails.
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.clearRect(0, -PADY, W, H + PADY * 2);
-    } else {
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.fillStyle = 'rgba(0,0,0,.32)';
-      ctx.fillRect(0, -PADY, W, H + PADY * 2);
-      ctx.globalCompositeOperation = 'source-over';
-    }
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = 'rgba(0,0,0,.32)';
+    ctx.fillRect(0, -PADY, W, H + PADY * 2);
+    ctx.globalCompositeOperation = 'source-over';
     drawParticles();
     // 3D plane tilt easing toward the pointer.
     const ease = Math.min(1, .1 * s);
