@@ -99,9 +99,14 @@ function withHeaders(res, hostname, pathname = "") {
   // Cache control: respect existing, otherwise set sensible defaults
   const ct = (h.get("Content-Type") || "").toLowerCase();
   const isFavicon = ["/favicon.ico", "/favicon.png", "/icon-192.png", "/apple-touch-icon.png", "/assets/favicon.png"].includes(pathname);
+  const isRevalidatedAsset = [
+    "/assets/og-cover.png", "/assets/og-cover-1200.webp",
+    "/assets/evorez-profile.jpg", "/assets/evorez-logo.jpg",
+    "/assets/evorez-logo-favicon.jpg", "/assets/profile.png", "/assets/profile.webp"
+  ].includes(pathname);
   const isHtml = pathname === "/" || pathname === "/index.html" || ct.includes("text/html");
-  if (isFavicon || isHtml) {
-    // HTML and replaced favicon files must be revalidated so deploys are visible promptly.
+  if (isFavicon || isRevalidatedAsset || isHtml) {
+    // HTML and replaceable brand/OG assets must revalidate so deploys are visible promptly.
     h.set("Cache-Control", "public, max-age=0, must-revalidate");
   } else if (!h.has("Cache-Control")) {
     if (ct.includes("text/html")) h.set("Cache-Control", "public, max-age=300, must-revalidate");
