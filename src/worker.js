@@ -98,7 +98,7 @@ function withHeaders(res, hostname, pathname = "") {
 
   // Cache control: respect existing, otherwise set sensible defaults
   const ct = (h.get("Content-Type") || "").toLowerCase();
-  const isFavicon = ["/favicon.ico", "/favicon.png", "/icon-192.png", "/apple-touch-icon.png", "/assets/favicon.png"].includes(pathname);
+  const isFavicon = ["/favicon.ico", "/favicon.png", "/favicon-128.png", "/icon-192.png", "/apple-touch-icon.png", "/assets/favicon.png"].includes(pathname);
   const isRevalidatedAsset = [
     "/assets/og-cover.png", "/assets/og-cover-1200.webp",
     "/assets/evorez-profile.jpg", "/assets/evorez-logo.jpg",
