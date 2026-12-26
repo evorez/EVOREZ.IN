@@ -451,10 +451,9 @@
   .lead>.card>h1:first-child{margin-top:0}
   .evz-hero:active{cursor:grabbing}
   .evz-hero:focus-visible{outline:2px solid var(--status-text);outline-offset:4px}
-  .evz-word{position:relative;z-index:0;display:block;font-family:"Times New Roman",Times,serif;font-size:clamp(3.75rem,18.5vw,10rem);font-weight:500;line-height:1.05;letter-spacing:.06em;color:var(--status-text);text-shadow:0 0 26px var(--link-accent-glow)}
+  .evz-word{display:block;font-family:"Times New Roman",Times,serif;font-size:clamp(3.75rem,18.5vw,10rem);font-weight:500;line-height:1.05;letter-spacing:.06em;color:var(--status-text);text-shadow:0 0 26px var(--link-accent-glow)}
   .evz-hero.particles-on .evz-word{color:transparent;text-shadow:none}
-  .evz-canvas{position:absolute;left:0;width:100%;pointer-events:none;z-index:2}
-  .evz-orbit-canvas{position:absolute;pointer-events:none;z-index:1}
+  .evz-canvas{position:absolute;left:0;width:100%;pointer-events:none}
 
   /* Compact, native expandable project collection. */
   #projects .project-summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;-webkit-tap-highlight-color:transparent}
@@ -787,8 +786,9 @@
 </script>
 <script>
 (() => {
-  // Evorez particle-text hero (Farzi-style): thousands of dots sampled from
-  // the glyphs, each with a depth (z). Tap = explosion impulse, drag/hover
+  // EVOREZ particle hero: a 3D ball forms first, then morphs into the wordmark.
+  // Thousands of dots are sampled from the glyphs, each with a depth (z).
+  // Tap = ball burst, drag/hover
   // = repulsion carving a circle + pointer-velocity entrainment so the
   // letters flow like liquid; a grid velocity-diffusion pass makes
   // neighbours drag together, destination-out fading leaves gooey trails,
@@ -814,6 +814,7 @@
   let W = 0, H = 0, gap = 3, color = '#7c3aed';
   let curRGB = [124, 58, 237], tgtRGB = [124, 58, 237], colorInit = false, lastColorAt = 0;
   let raf = 0, last = 0, PADY = 0;
+  let morphMode = 'text', morphTimer = 0, ballSpin = 0, ballRadius = 0;
   const pointer = { x: 0, y: 0, inside: false, down: false, vx: 0, vy: 0, lx: 0, ly: 0 };
   let tiltX = 0, tiltY = 0, targetRX = 0, targetRY = 0;
 
@@ -871,15 +872,67 @@
     try { data = octx.getImageData(0, 0, SW, SH).data; } catch { return false; }
     particles = [];
     const step = gap * SS;
+    ballRadius = Math.min(W * .22, H * .58, 110);
     for (let y = 0; y < SH; y += step) {
       for (let x = 0; x < SW; x += step) {
         if (data[(y * SW + x) * 4 + 3] > 128) {
-          const z = (Math.random() * 2 - 1) * .85;
-          particles.push({ hx: x / SS, hy: y / SS, hz: z, x: x / SS, y: y / SS, z, vx: 0, vy: 0, vz: 0, s: .93 + Math.random() * .14 });
+          const tx = x / SS, ty = y / SS;
+          const tz = (Math.random() * 2 - 1) * .85;
+          const theta = Math.random() * Math.PI * 2;
+          const phi = Math.acos(2 * Math.random() - 1);
+          const radial = Math.pow(Math.random(), 1 / 3);
+          const ux = Math.sin(phi) * Math.cos(theta) * radial;
+          const uy = Math.sin(phi) * Math.sin(theta) * radial;
+          const uz = Math.cos(phi) * radial;
+          particles.push({
+            hx: tx, hy: ty, hz: tz, tx, ty, tz, ux, uy, uz,
+            x: tx, y: ty, z: tz, vx: 0, vy: 0, vz: 0, s: .93 + Math.random() * .14
+          });
         }
       }
     }
     return particles.length > 40;
+  }
+  function updateBallTargets() {
+    if (morphMode !== 'ball') return;
+    const c = Math.cos(ballSpin), s = Math.sin(ballSpin);
+    for (const p of particles) {
+      const ux = p.ux * c + p.uz * s;
+      const uz = -p.ux * s + p.uz * c;
+      const perspective = 1 / (1 - uz * .12);
+      p.hx = W / 2 + ux * ballRadius * perspective;
+      p.hy = H / 2 + p.uy * ballRadius * perspective;
+      p.hz = uz * .9;
+    }
+  }
+  function setMorph(mode, snap = false) {
+    morphMode = mode;
+    hero.dataset.evzMorph = mode;
+    clearTimeout(morphTimer);
+    morphTimer = 0;
+    if (mode === 'ball') updateBallTargets();
+    for (const p of particles) {
+      if (mode !== 'ball') {
+        p.hx = p.tx; p.hy = p.ty; p.hz = p.tz;
+      }
+      if (snap) {
+        p.x = p.hx; p.y = p.hy; p.z = p.hz;
+        p.vx = 0; p.vy = 0; p.vz = 0;
+      }
+    }
+    if (snap) draw();
+    ensureLoop();
+  }
+  function formBall(snap = false) {
+    setMorph('ball', snap);
+    morphTimer = setTimeout(() => setMorph('text'), snap ? 900 : 700);
+  }
+  function rebuild() {
+    if (!build()) return false;
+    if (morphMode === 'ball') formBall(true);
+    else setMorph('text', true);
+    draw();
+    return true;
   }
   const BANDS = [
     { test: z => z < -.35, alpha: .8, scale: .94 },
@@ -913,6 +966,10 @@
   function frame(now) {
     const dt = Math.min(50, now - last) / 16.7; last = now;
     const s = Math.max(dt, .2);
+    if (morphMode === 'ball') {
+      ballSpin += .008 * s;
+      updateBallTargets();
+    }
     const R = Math.min(Math.max(W * .22, 72), 150);
     const damp = Math.pow(.88, s);
     let maxDisp = 0, maxSpeed = 0;
@@ -975,7 +1032,7 @@
     tiltY += (targetRY - tiltY) * ease;
     hero.style.setProperty('--evz-rx', tiltX.toFixed(2) + 'deg');
     hero.style.setProperty('--evz-ry', tiltY.toFixed(2) + 'deg');
-    if (!pointer.inside && maxDisp < .6 && maxSpeed < .08 && Math.abs(tiltX) < .02 && Math.abs(tiltY) < .02 && colorDelta < 2.5 && performance.now() - lastColorAt > (document.documentElement.hasAttribute('data-auto-wave') ? 2600 : 850)) {
+    if (morphMode !== 'ball' && !pointer.inside && maxDisp < .6 && maxSpeed < .08 && Math.abs(tiltX) < .02 && Math.abs(tiltY) < .02 && colorDelta < 2.5 && performance.now() - lastColorAt > (document.documentElement.hasAttribute('data-auto-wave') ? 2600 : 850)) {
       raf = 0;
       for (const p of particles) { p.x = p.hx; p.y = p.hy; p.z = p.hz; p.vx = 0; p.vy = 0; p.vz = 0; }
       hero.style.setProperty('--evz-rx', '0deg');
@@ -986,6 +1043,7 @@
     raf = requestAnimationFrame(frame);
   }
   function impulse(cx, cy) {
+    formBall(false);
     const R = Math.min(Math.max(W * .22, 72), 150) * 1.7;
     for (const p of particles) {
       const dx = p.x - cx, dy = p.y - cy;
@@ -1006,9 +1064,10 @@
 
   if (!build()) { canvas.remove(); return; }
   hero.classList.add('particles-on');
+  formBall(true);
   draw();
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => { if (build()) draw(); });
+    document.fonts.ready.then(() => { rebuild(); });
   }
 
   hero.addEventListener('pointermove', e => {
@@ -1052,11 +1111,10 @@
   let resizeTimer = 0;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { if (build()) draw(); }, 160);
+    resizeTimer = setTimeout(() => { rebuild(); }, 160);
   });
 })();
 </script>
-  <script src="/assets/evorez-orbit.js?v=1" defer></script>
   <script src="/executing/legal.js" defer></script>
   <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
   <script defer src="/_vercel/insights/script.js"></script>
