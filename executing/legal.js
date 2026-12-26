@@ -19,7 +19,7 @@
     const b = store.get('evorez-base'), a = store.get('evorez-accent');
     de.dataset.base = validBase.includes(b) ? b : 'white';
     de.dataset.accent = validAccent.includes(a) ? a : 'purple';
-    if (store.get('evorez-lite') !== '0') de.dataset.lite = 'true'; else delete de.dataset.lite;
+    if (store.get('evorez-lite') === '1') de.dataset.lite = 'true'; else delete de.dataset.lite;
   }
   function stopAuto(){ if (timer){clearInterval(timer); timer=null;} de.removeAttribute('data-auto-wave'); }
   function startAuto(){

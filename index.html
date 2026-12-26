@@ -572,9 +572,8 @@
     if (b === 'white' || b === 'black') document.documentElement.dataset.base = b;
     if (['neutral','red','green','blue','purple','golden','chocolate'].includes(a)) document.documentElement.dataset.accent = a;
   } catch {}
-  document.documentElement.dataset.lite = 'true';
   try {
-    if (localStorage.getItem('evorez-lite') === '0') delete document.documentElement.dataset.lite;
+    if (localStorage.getItem('evorez-lite') === '1') document.documentElement.dataset.lite = 'true';
   } catch {}
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('can-reveal');
 </script>
@@ -676,7 +675,7 @@
     if(validAccent.includes(legacy)) accent=legacy; else accent='purple';
   }
   let auto = storage.getItem(AUTO_KEY) === '1';
-  let lite = storage.getItem(LITE_KEY) !== '0';
+  let lite = storage.getItem(LITE_KEY) === '1';
   let autoTimer=null;
   let isOpen=false;
   // Icons - minimal line icons matching site style (no emojis)

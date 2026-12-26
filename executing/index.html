@@ -27,7 +27,7 @@
       de.dataset.base = localStorage.getItem('evorez-base') === 'black' ? 'black' : 'white';
       const accent = localStorage.getItem('evorez-accent');
       de.dataset.accent = ['neutral','red','green','blue','purple','golden','chocolate'].includes(accent) ? accent : 'purple';
-      if (localStorage.getItem('evorez-lite') !== '0') de.dataset.lite = 'true';
+      if (localStorage.getItem('evorez-lite') === '1') de.dataset.lite = 'true';
     } catch {}
   </script>
 <style>
@@ -344,7 +344,7 @@
 <link rel="stylesheet" href="/assets/lite.css">
 <script>
   try {
-    if (localStorage.getItem('evorez-lite') !== '0') document.documentElement.dataset.lite = 'true';
+    if (localStorage.getItem('evorez-lite') === '1') document.documentElement.dataset.lite = 'true';
   } catch {}
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('can-reveal');
 </script>
