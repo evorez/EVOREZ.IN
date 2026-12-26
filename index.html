@@ -451,9 +451,10 @@
   .lead>.card>h1:first-child{margin-top:0}
   .evz-hero:active{cursor:grabbing}
   .evz-hero:focus-visible{outline:2px solid var(--status-text);outline-offset:4px}
-  .evz-word{display:block;font-family:"Times New Roman",Times,serif;font-size:clamp(3.75rem,18.5vw,10rem);font-weight:500;line-height:1.05;letter-spacing:.06em;color:var(--status-text);text-shadow:0 0 26px var(--link-accent-glow)}
+  .evz-word{position:relative;z-index:0;display:block;font-family:"Times New Roman",Times,serif;font-size:clamp(3.75rem,18.5vw,10rem);font-weight:500;line-height:1.05;letter-spacing:.06em;color:var(--status-text);text-shadow:0 0 26px var(--link-accent-glow)}
   .evz-hero.particles-on .evz-word{color:transparent;text-shadow:none}
-  .evz-canvas{position:absolute;left:0;width:100%;pointer-events:none}
+  .evz-canvas{position:absolute;left:0;width:100%;pointer-events:none;z-index:2}
+  .evz-orbit-canvas{position:absolute;pointer-events:none;z-index:1}
 
   /* Compact, native expandable project collection. */
   #projects .project-summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;-webkit-tap-highlight-color:transparent}
@@ -1055,6 +1056,7 @@
   });
 })();
 </script>
+  <script src="/assets/evorez-orbit.js?v=1" defer></script>
   <script src="/executing/legal.js" defer></script>
   <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
   <script defer src="/_vercel/insights/script.js"></script>
