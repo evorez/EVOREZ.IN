@@ -452,12 +452,13 @@
   :is(html[data-wave],html[data-auto-wave]) .project-item { transition: transform .3s var(--spring); }
 
 
-  /* Evorez wordmark hero: particle text — tap/drag scatters the dots, they spring back home. */
-  .evz-hero{position:relative;display:block;width:100%;margin:10px auto 20px;padding:6px 2px 2px;border-radius:18px;text-align:center;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y;transform:perspective(820px) rotateX(var(--evz-rx,0deg)) rotateY(var(--evz-ry,0deg));will-change:transform}
+  /* Evorez particle stage: the wordmark stays readable without JavaScript;
+     the larger canvas area gives every silhouette room to breathe. */
+  .evz-hero{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:clamp(180px,24vw,280px);margin:10px auto 20px;padding:0;border-radius:18px;text-align:center;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y;transform:perspective(820px) rotateX(var(--evz-rx,0deg)) rotateY(var(--evz-ry,0deg));will-change:transform}
   .lead>.card>h1:first-child{margin-top:0}
   .evz-hero:active{cursor:grabbing}
   .evz-hero:focus-visible{outline:2px solid var(--status-text);outline-offset:4px}
-  .evz-word{display:block;font-family:"Anthropic Serif Text",Georgia,"Times New Roman",serif;font-size:clamp(3.75rem,18.5vw,10rem);font-weight:400;line-height:1.05;letter-spacing:.06em;color:var(--status-text);text-shadow:0 0 26px var(--link-accent-glow)}
+  .evz-word{display:block;flex:none;width:100%;font-family:"Anthropic Serif Text",Georgia,"Times New Roman",serif;font-size:clamp(3.75rem,18.5vw,10rem);font-weight:400;line-height:1.05;letter-spacing:.06em;color:var(--status-text);text-shadow:0 0 26px var(--link-accent-glow)}
   .evz-hero.particles-on .evz-word{color:transparent;text-shadow:none}
   .evz-canvas{position:absolute;left:0;width:100%;pointer-events:none}
 
@@ -591,7 +592,7 @@
   </header>
   <main class="wrap"><div class="stack">
     <div class="lead">
-    <div class="evz-hero" id="evzHero" role="button" tabindex="0" aria-label="Evorez — tap or drag for an effect" title="Tap for an effect"><span class="evz-word">EVOREZ</span></div>
+    <div class="evz-hero" id="evzHero" role="button" tabindex="0" aria-label="Evorez — tap to play the particle sequence; drag to disturb the particles" title="Tap to play · drag to disturb"><span class="evz-word">EVOREZ</span></div>
     <section class="card" aria-labelledby="hero-title">
       <h1 id="hero-title">Android apps <span class="hero-accent">&amp; tools I build</span></h1>
       <p class="intro">Useful Android apps &amp; tools, designed and built by <span class="evz-brand">Evorez</span>.</p>
@@ -792,17 +793,8 @@
 </script>
 <script>
 (() => {
-  // EVOREZ particle hero: only a rotating 3D ball followed by the wordmark.
-  // There is no intermediate stage; the same dots form the letters.
-  // Thousands of dots are sampled from the glyphs, each with a depth (z).
-  // Tap = ball pulse, drag/hover
-  // = repulsion carving a circle + pointer-velocity entrainment so the
-  // letters flow like liquid; a grid velocity-diffusion pass makes
-  // neighbours drag together, destination-out fading leaves gooey trails,
-  // depth bands + z springs give a soft 3D pop, and the whole plane tilts
-  // in perspective toward the pointer. Springs pull every dot home and
-  // the loop sleeps when settled (Lite-safe). Plain wordmark remains as
-  // fallback; skipped entirely under reduced motion.
+  // EVOREZ particle hero: ball + EVOREZ + 15 shape styles, auto-played after tap.
+  // The same dots form every silhouette; no external image assets are required.
   const hero = document.getElementById('evzHero');
   if (!hero || !window.HTMLCanvasElement) return;
   const word = hero.querySelector('.evz-word');
@@ -817,17 +809,42 @@
   if (!ctx) return;
   hero.appendChild(canvas);
 
+  const SHAPES = [
+    { id: 'ball', label: 'Ball' },
+    { id: 'trex', label: 'T-Rex' },
+    { id: 'crescent', label: 'Crescent' },
+    { id: 'blackhole', label: 'Blackhole' },
+    { id: 'flower', label: 'Flower' },
+    { id: 'sword', label: 'Sword' },
+    { id: 'gun', label: 'Gun' },
+    { id: 'star', label: 'Star' },
+    { id: 'rocket', label: 'Rocket' },
+    { id: 'heart', label: 'Heart' },
+    { id: 'skull', label: 'Skull' },
+    { id: 'lightning', label: 'Lightning' },
+    { id: 'crown', label: 'Crown' },
+    { id: 'planet', label: 'Planet' },
+    { id: 'galaxy', label: 'Galaxy' }
+  ];
+  const SEQUENCE = SHAPES.reduce((list, shape) => list.concat(shape.id, 'text'), []);
+  const TEXT = 'text';
+
   let particles = [];
+  let textPoints = [];
+  let shapePoints = {};
   let W = 0, H = 0, gap = 3, color = '#7c3aed';
-  let curRGB = [124, 58, 237], tgtRGB = [124, 58, 237], colorInit = false, lastColorAt = 0;
-  let raf = 0, last = 0, PADY = 0;
-  let morphMode = 'text', morphTimer = 0, ballSpin = 0, ballRadius = 0;
-  let textMorphActive = false;
+  let curRGB = [124, 58, 237], tgtRGB = [124, 58, 237], colorInit = false, lastColorAt = 0, lastColorRead = 0;
+  let raf = 0, last = 0, PADY = 0, pixelRatio = 1, particleImage = null, dirtyRect = null;
+  let morphMode = TEXT, ballSpin = 0, ballRadius = 0;
+  let transitionActive = false;
   let heroStarted = false;
   let fontLoaded = false;
   let canvasFontLoaded = false;
+  let fontStartTimer = 0;
+  let introTimer = 0, sequenceTimer = 0;
+  let sequenceActive = false, sequenceIndex = -1;
   const pointer = { x: 0, y: 0, inside: false, down: false, vx: 0, vy: 0, lx: 0, ly: 0 };
-  let tiltX = 0, tiltY = 0, targetRX = 0, targetRY = 0;
+  let tiltX = 0, tiltY = 0, targetRX = 0, targetRY = 0, lastTiltX = 0, lastTiltY = 0;
 
   function parseRGB(c) {
     if (!c) return null;
@@ -847,141 +864,250 @@
     if (rgb) tgtRGB = rgb;
   }
   function stepColor(dtms) {
-    readColor();
+    const now = performance.now();
+    if (now - lastColorRead > 120) { readColor(); lastColorRead = now; }
     const auto = document.documentElement.hasAttribute('data-auto-wave');
     const k = 1 - Math.exp(-Math.max(dtms, 1) / (auto ? 420 : 160));
     for (let i = 0; i < 3; i++) curRGB[i] += (tgtRGB[i] - curRGB[i]) * k;
     color = 'rgb(' + curRGB.map(v => Math.round(v)).join(',') + ')';
     return Math.max(Math.abs(tgtRGB[0] - curRGB[0]), Math.abs(tgtRGB[1] - curRGB[1]), Math.abs(tgtRGB[2] - curRGB[2]));
   }
+
+  // Draw one normalized silhouette into an offscreen canvas. The sampler below
+  // turns its alpha channel into particle targets, so every shape stays crisp.
+  function drawShape(c, id, SW, SH) {
+    const cx = SW / 2, cy = SH / 2;
+    const size = Math.min(SW * .82, SH * .88), u = size / 100;
+    const X = x => cx + (x - 50) * u, Y = y => cy + (y - 50) * u, R = r => r * u;
+    const poly = (pts, close = true) => {
+      c.beginPath();
+      pts.forEach((p, i) => i ? c.lineTo(X(p[0]), Y(p[1])) : c.moveTo(X(p[0]), Y(p[1])));
+      if (close) c.closePath();
+    };
+    const fill = pts => { poly(pts); c.fill(); };
+    const stroke = (pts, width = 3, close = false) => { poly(pts, close); c.lineWidth = width * u; c.stroke(); };
+    const ell = (x, y, rx, ry, rot = 0, filled = true, width = 3) => {
+      c.beginPath(); c.ellipse(X(x), Y(y), R(rx), R(ry), rot, 0, Math.PI * 2);
+      if (filled) c.fill(); else { c.lineWidth = width * u; c.stroke(); }
+    };
+    const cutEll = (x, y, rx, ry, rot = 0) => {
+      c.globalCompositeOperation = 'destination-out'; ell(x, y, rx, ry, rot, true); c.globalCompositeOperation = 'source-over';
+    };
+    const cutPoly = pts => {
+      c.globalCompositeOperation = 'destination-out'; poly(pts); c.fill(); c.globalCompositeOperation = 'source-over';
+    };
+    c.fillStyle = '#000'; c.strokeStyle = '#000'; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+
+    if (id === 'trex') {
+      fill([[7,55],[24,45],[38,43],[45,30],[58,24],[72,27],[82,35],[92,39],[88,47],[76,49],[69,46],[63,55],[55,62],[50,75],[43,75],[45,61],[35,67],[25,63],[15,61]]);
+      stroke([[42,61],[38,82],[28,86]], 7);
+      stroke([[57,60],[62,82],[73,85]], 7);
+      stroke([[65,49],[78,55],[84,51]], 4);
+      cutEll(76,35,2.2,2.2);
+    } else if (id === 'crescent') {
+      ell(47,50,38,38); cutEll(63,40,32,32);
+    } else if (id === 'blackhole') {
+      ell(50,50,43,25,-.25,false,7); ell(50,50,25,13,-.25,false,4);
+    } else if (id === 'flower') {
+      for (let i = 0; i < 6; i++) {
+        const a = i * Math.PI / 3;
+        ell(50 + Math.cos(a) * 20, 35 + Math.sin(a) * 20, 8, 17, a - Math.PI / 2, true);
+      }
+      ell(50,35,9,9); stroke([[50,48],[50,88]], 4);
+      ell(39,70,10,5,-.5,true); ell(61,78,10,5,.5,true);
+    } else if (id === 'sword') {
+      fill([[50,4],[59,18],[56,62],[44,62],[41,18]]);
+      stroke([[25,64],[75,64]], 6); stroke([[50,64],[50,88]], 8); ell(50,91,5,5);
+    } else if (id === 'gun') {
+      fill([[18,32],[82,32],[82,45],[57,45],[57,52],[45,52],[38,82],[20,82],[29,49],[18,45]]);
+      stroke([[45,52],[55,66],[65,58]], 4); stroke([[25,38],[72,38]], 3);
+    } else if (id === 'star') {
+      const pts = [];
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 18 : 43;
+        pts.push([50 + Math.cos(a) * r, 50 + Math.sin(a) * r]);
+      }
+      fill(pts);
+    } else if (id === 'rocket') {
+      fill([[50,4],[63,22],[65,62],[35,62],[37,22]]);
+      fill([[35,48],[20,70],[36,65]]); fill([[65,48],[80,70],[64,65]]);
+      fill([[42,65],[50,92],[58,65]]); cutEll(50,30,7,7);
+    } else if (id === 'heart') {
+      c.beginPath(); c.moveTo(X(50),Y(84));
+      c.bezierCurveTo(X(42),Y(74),X(12),Y(55),X(12),Y(32));
+      c.bezierCurveTo(X(12),Y(12),X(38),Y(8),X(50),Y(27));
+      c.bezierCurveTo(X(62),Y(8),X(88),Y(12),X(88),Y(32));
+      c.bezierCurveTo(X(88),Y(55),X(58),Y(74),X(50),Y(84)); c.fill();
+    } else if (id === 'skull') {
+      ell(50,40,32,30); fill([[28,54],[72,54],[68,82],[32,82]]);
+      cutEll(38,40,8,10); cutEll(62,40,8,10); cutPoly([[50,48],[44,58],[56,58]]);
+      stroke([[40,65],[40,78]], 2); stroke([[50,65],[50,78]], 2); stroke([[60,65],[60,78]], 2);
+    } else if (id === 'lightning') {
+      fill([[55,3],[25,52],[45,52],[35,95],[75,40],[53,40],[68,3]]);
+    } else if (id === 'crown') {
+      fill([[15,75],[20,30],[35,48],[50,18],[65,48],[80,30],[85,75]]);
+      fill([[15,75],[85,75],[85,88],[15,88]]);
+      ell(20,27,4,4); ell(50,15,4,4); ell(80,27,4,4);
+    } else if (id === 'planet') {
+      ell(50,50,28,28); ell(50,50,45,15,-.25,false,5);
+    } else if (id === 'galaxy') {
+      ell(50,50,10,7);
+      for (let arm = 0; arm < 2; arm++) {
+        c.beginPath();
+        for (let i = 0; i <= 90; i++) {
+          const t = i / 90, a = arm * Math.PI + t * Math.PI * 3.2, r = 4 + t * 40;
+          const x = 50 + Math.cos(a) * r, y = 50 + Math.sin(a) * r * .55;
+          if (!i) c.moveTo(X(x),Y(y)); else c.lineTo(X(x),Y(y));
+        }
+        c.lineWidth = 3 * u; c.stroke();
+      }
+    } else {
+      ell(50,50,38,38);
+    }
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+  }
+
+  // Resample every silhouette onto the same particle population. This keeps
+  // the wordmark and shapes equally detailed instead of thinning large shapes.
+  function hash01(n) {
+    const v = Math.sin(n) * 43758.5453;
+    return v - Math.floor(v);
+  }
+  function targetFor(pts, i, count) {
+    if (!pts.length) return { x:W / 2, y:H / 2, z:0 };
+    const q = pts[Math.floor(i * pts.length / count) % pts.length] || pts[0];
+    const spread = pts.length < count ? gap * .9 : gap * .42;
+    return {
+      x:q.x + (hash01(i + 1) - .5) * spread,
+      y:q.y + (hash01(i + 1009) - .5) * spread,
+      z:q.z
+    };
+  }
+
   function build() {
     readColor();
     if (!colorInit) { curRGB = tgtRGB.slice(); color = 'rgb(' + curRGB.join(',') + ')'; colorInit = true; }
     W = hero.clientWidth || word.offsetWidth || 600;
-    H = hero.clientHeight || word.offsetHeight || 150;
-    const dpr = Math.min(window.devicePixelRatio || 1, 3);
-    PADY = Math.round(H * .6);
+    H = hero.clientHeight || word.offsetHeight || 180;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const lite = document.documentElement.dataset.lite === 'true';
+    PADY = Math.round(H * .75);
     canvas.width = Math.round(W * dpr); canvas.height = Math.round((H + PADY * 2) * dpr);
-    canvas.style.top = (-PADY) + 'px';
-    canvas.style.height = (H + PADY * 2) + 'px';
+    canvas.style.top = (-PADY) + 'px'; canvas.style.height = (H + PADY * 2) + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, PADY * dpr);
-    gap = Math.max(2, Math.round(W / 300));
-    const SS = 2, SW = Math.round(W * SS), SH = Math.round(H * SS);
-    const off = document.createElement('canvas');
-    off.width = SW; off.height = SH;
+    pixelRatio = dpr;
+    particleImage = null; dirtyRect = null;
+    try { particleImage = ctx.createImageData(canvas.width, canvas.height); } catch {}
+    if (!particleImage) return false;
+    gap = lite ? Math.max(3, Math.round(W / 180)) : Math.max(2, Math.round(W / 340));
+    const SS = 1.5, SW = Math.round(W * SS), SH = Math.round(H * SS);
+    const off = document.createElement('canvas'); off.width = SW; off.height = SH;
     const octx = off.getContext('2d');
     if (!octx) return false;
-    const fontSize = parseFloat(getComputedStyle(word).fontSize) || 80;
-    const setFont = fs => { octx.font = '400 ' + fs + 'px "Anthropic Serif Text", Georgia, "Times New Roman", serif'; try { octx.letterSpacing = '0.06em'; } catch {} };
-    setFont(fontSize * SS);
-    octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.fillStyle = '#000';
-    let inkW = 0;
-    try { inkW = octx.measureText ? octx.measureText('EVOREZ').width : 0; } catch {}
-    if (inkW > SW * .98) setFont(fontSize * SS * (SW * .98 / inkW));
-    octx.fillText('EVOREZ', SW / 2, SH / 2 + fontSize * SS * 0.04);
-    let data;
-    try { data = octx.getImageData(0, 0, SW, SH).data; } catch { return false; }
-    particles = [];
-    const step = gap * SS;
-    ballRadius = Math.min(W * .22, H * .58, 110);
-    for (let y = 0; y < SH; y += step) {
-      for (let x = 0; x < SW; x += step) {
-        if (data[(y * SW + x) * 4 + 3] > 128) {
-          const tx = x / SS, ty = y / SS;
-          const tz = (Math.random() * 2 - 1) * .85;
-          const theta = Math.random() * Math.PI * 2;
-          const phi = Math.acos(2 * Math.random() - 1);
-          const radial = Math.pow(Math.random(), 1 / 3);
-          const ux = Math.sin(phi) * Math.cos(theta) * radial;
-          const uy = Math.sin(phi) * Math.sin(theta) * radial;
-          const uz = Math.cos(phi) * radial;
-          particles.push({
-            hx: tx, hy: ty, hz: tz, tx, ty, tz, ux, uy, uz,
-            x: tx, y: ty, z: tz, vx: 0, vy: 0, vz: 0, s: .93 + Math.random() * .14
-          });
-        }
+    const sample = draw => {
+      octx.setTransform(1,0,0,1,0,0); octx.globalCompositeOperation = 'source-over'; octx.globalAlpha = 1;
+      octx.clearRect(0,0,SW,SH); draw(octx,SW,SH);
+      let data;
+      try { data = octx.getImageData(0,0,SW,SH).data; } catch { return []; }
+      const pts = [], step = Math.max(1, Math.round(gap * SS));
+      for (let y = 0; y < SH; y += step) for (let x = 0; x < SW; x += step) {
+        if (data[(y * SW + x) * 4 + 3] > 80) pts.push({ x:x / SS, y:y / SS, z:(Math.random() * 2 - 1) * .85 });
       }
+      return pts;
+    };
+    const fontSize = parseFloat(getComputedStyle(word).fontSize) || 80;
+    textPoints = sample((c, sw, sh) => {
+      let fs = fontSize * SS;
+      c.font = '400 ' + fs + 'px "Anthropic Serif Text", Georgia, "Times New Roman", serif';
+      try { c.letterSpacing = '0.06em'; } catch {}
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000';
+      const inkW = c.measureText ? c.measureText('EVOREZ').width : 0;
+      if (inkW > sw * .98) {
+        fs *= sw * .98 / inkW;
+        c.font = '400 ' + fs + 'px "Anthropic Serif Text", Georgia, "Times New Roman", serif';
+      }
+      c.fillText('EVOREZ', sw / 2, sh / 2 + fontSize * SS * .04);
+    });
+    if (textPoints.length <= 40) return false;
+
+    shapePoints = {};
+    let maxPoints = textPoints.length;
+    for (const shape of SHAPES) {
+      if (shape.id === 'ball') continue;
+      const pts = sample((c, sw, sh) => drawShape(c, shape.id, sw, sh));
+      shapePoints[shape.id] = pts.length > 20 ? pts : textPoints;
+      maxPoints = Math.max(maxPoints, shapePoints[shape.id].length);
+    }
+    const cap = lite ? 1200 : (W < 500 ? 2200 : 3600);
+    const count = Math.min(cap, maxPoints);
+    particles = [];
+    ballRadius = Math.min(W * .28, H * .42, 150);
+    for (let i = 0; i < count; i++) {
+      const q = targetFor(textPoints, i, count);
+      const theta = Math.random() * Math.PI * 2, phi = Math.acos(2 * Math.random() - 1), radial = Math.pow(Math.random(), 1 / 3);
+      particles.push({
+        hx:q.x, hy:q.y, hz:q.z, tx:q.x, ty:q.y, tz:q.z,
+        ux:Math.sin(phi) * Math.cos(theta) * radial,
+        uy:Math.sin(phi) * Math.sin(theta) * radial,
+        uz:Math.cos(phi) * radial,
+        x:q.x, y:q.y, z:q.z, vx:0, vy:0, vz:0, s:.88 + Math.random() * .24,
+        visible:true, morph:null
+      });
     }
     return particles.length > 40;
   }
+
   function updateBallTargets() {
     if (morphMode !== 'ball') return;
     const c = Math.cos(ballSpin), s = Math.sin(ballSpin);
     for (const p of particles) {
-      const ux = p.ux * c + p.uz * s;
-      const uz = -p.ux * s + p.uz * c;
+      const ux = p.ux * c + p.uz * s, uz = -p.ux * s + p.uz * c;
       const perspective = 1 / (1 - uz * .12);
       p.hx = W / 2 + ux * ballRadius * perspective;
       p.hy = H / 2 + p.uy * ballRadius * perspective;
       p.hz = uz * .9;
     }
   }
-  function clearTextMorph() {
-    textMorphActive = false;
-    for (const p of particles) p.morph = null;
+  function setTargets(mode) {
+    if (mode === 'ball') { updateBallTargets(); return; }
+    if (mode === TEXT) {
+      for (const p of particles) { p.hx = p.tx; p.hy = p.ty; p.hz = p.tz; }
+      return;
+    }
+    const pts = shapePoints[mode] || textPoints;
+    particles.forEach((p, i) => {
+      const q = targetFor(pts, i, particles.length);
+      p.hx = q.x; p.hy = q.y; p.hz = q.z;
+    });
   }
-  function setMorph(mode, snap = false) {
-    clearTextMorph();
+  function transitionTo(mode, snap = false) {
+    if (!particles.length) return;
     morphMode = mode;
-    hero.dataset.evzMorph = mode;
-    clearTimeout(morphTimer);
-    morphTimer = 0;
-    canvas.style.opacity = '1';
-    if (mode === 'ball') updateBallTargets();
-    for (const p of particles) {
-      p.visible = true;
-      if (mode !== 'ball') {
-        p.hx = p.tx; p.hy = p.ty; p.hz = p.tz;
-      }
-      if (snap) {
-        p.x = p.hx; p.y = p.hy; p.z = p.hz;
-        p.vx = 0; p.vy = 0; p.vz = 0;
-      }
-    }
-    if (snap) draw();
-    ensureLoop();
-  }
-  function formBall(snap = false) {
-    setMorph('ball', snap);
-    morphTimer = setTimeout(releaseToText, snap ? 1000 : 800);
-  }
-  function rebuild(preserveBall = false) {
-    if (!heroStarted || !build()) return false;
-    if (morphMode === 'ball') {
-      if (preserveBall) {
-        updateBallTargets();
-        for (const p of particles) {
-          p.x = p.hx; p.y = p.hy; p.z = p.hz;
-          p.vx = p.vy = p.vz = 0;
-          p.visible = true;
-        }
-      } else formBall(true);
-    } else setMorph('text', true);
-    draw();
-    ensureLoop();
-    return true;
-  }
-  function releaseToText() {
-    if (morphMode !== 'ball' || !particles.length) return;
-    morphMode = 'text';
-    hero.dataset.evzMorph = 'text';
-    clearTimeout(morphTimer);
-    morphTimer = 0;
+    hero.dataset.evzMorph = mode; hero.dataset.evzStage = mode;
+    setTargets(mode);
     const now = performance.now();
-    textMorphActive = true;
+    transitionActive = !snap;
     for (const p of particles) {
-      p.hx = p.tx; p.hy = p.ty; p.hz = p.tz;
-      p.morph = {
-        sx: p.x, sy: p.y, sz: p.z, start: now,
-        delay: Math.random() * 60,
-        duration: 600 + Math.random() * 160
-      };
-      p.visible = true;
-      p.vx = p.vy = p.vz = 0;
+      p.visible = true; p.vx = p.vy = p.vz = 0;
+      if (snap) {
+        p.x = p.hx; p.y = p.hy; p.z = p.hz; p.morph = null;
+      } else {
+        const dx = p.hx - p.x, dy = p.hy - p.y;
+        const distance = Math.sqrt(dx * dx + dy * dy), len = distance || 1;
+        const curve = (Math.random() - .5) * Math.min(48, distance * .22);
+        p.morph = {
+          sx:p.x, sy:p.y, sz:p.z, tx:p.hx, ty:p.hy, tz:p.hz, dx, dy,
+          cx:-dy / len * curve, cy:dx / len * curve,
+          start:now, delay:Math.random() * 55, duration:420 + Math.random() * 180,
+          lift:(Math.random() - .5) * .7
+        };
+      }
     }
+    if (snap) { transitionActive = false; draw(); }
     ensureLoop();
   }
-  function updateTextMorph(now) {
+  function updateTransition(now) {
     let active = false;
     for (const p of particles) {
       const m = p.morph;
@@ -989,41 +1115,111 @@
       const raw = (now - m.start - m.delay) / m.duration;
       if (raw < 0) { active = true; continue; }
       const t = Math.min(1, raw);
-      const e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      p.x = m.sx + (p.tx - m.sx) * e;
-      p.y = m.sy + (p.ty - m.sy) * e;
-      p.z = m.sz + (p.tz - m.sz) * e;
+      const e = t < .5 ? 4 * t * t * t : 1 - 4 * (1 - t) * (1 - t) * (1 - t);
+      const arc = 4 * t * (1 - t);
+      p.x = m.sx + m.dx * e + m.cx * arc;
+      p.y = m.sy + m.dy * e + m.cy * arc;
+      p.z = m.sz + (m.tz - m.sz) * e + m.lift * arc;
       p.visible = true;
       if (t < 1) active = true;
-      else { p.x = p.tx; p.y = p.ty; p.z = p.tz; p.morph = null; }
+      else { p.x = m.tx; p.y = m.ty; p.z = m.tz; p.morph = null; }
     }
     return active;
   }
-  const BANDS = [
-    { test: z => z < -.35, alpha: .8, scale: .94 },
-    { test: z => z >= -.35 && z < .35, alpha: .93, scale: 1 },
-    { test: z => z >= .35, alpha: 1, scale: 1.06 }
-  ];
-  function drawParticles() {
-    ctx.fillStyle = color;
-    const r0 = Math.max(1.3, gap * .7);
-    for (const b of BANDS) {
-      ctx.globalAlpha = b.alpha;
-      ctx.beginPath();
-      const r = r0 * b.scale;
-      for (const p of particles) {
-        if (!b.test(p.z) || p.visible === false) continue;
-        ctx.moveTo(p.x + r * p.s, p.y);
-        ctx.arc(p.x, p.y, r * p.s, 0, Math.PI * 2);
+  function formBall(snap = false) {
+    clearTimeout(introTimer);
+    transitionTo('ball', snap);
+    introTimer = setTimeout(() => { if (!sequenceActive) transitionTo(TEXT); }, snap ? 1000 : 800);
+  }
+  function stageDuration(mode) { return mode === TEXT ? 800 : 1100; }
+  function stopSequence() {
+    const wasActive = sequenceActive;
+    sequenceActive = false;
+    clearTimeout(sequenceTimer); sequenceTimer = 0;
+    clearTimeout(introTimer); introTimer = 0;
+    hero.dataset.evzPlaying = 'false';
+    if (heroStarted && particles.length && (wasActive || morphMode === 'ball')) transitionTo(TEXT, true);
+  }
+  function advanceSequence() {
+    if (!sequenceActive) return;
+    sequenceIndex = (sequenceIndex + 1) % SEQUENCE.length;
+    const mode = SEQUENCE[sequenceIndex];
+    transitionTo(mode, false);
+    hero.dataset.evzSequenceIndex = String(sequenceIndex);
+    clearTimeout(sequenceTimer);
+    sequenceTimer = setTimeout(advanceSequence, stageDuration(mode));
+  }
+  function startSequence() {
+    if (!heroStarted || reduced.matches || sequenceActive) return;
+    clearTimeout(introTimer); clearTimeout(sequenceTimer);
+    introTimer = 0; sequenceTimer = 0;
+    sequenceActive = true; sequenceIndex = -1; hero.dataset.evzPlaying = 'true';
+    advanceSequence();
+  }
+  function rebuild() {
+    if (!heroStarted || !build()) return false;
+    const mode = morphMode;
+    if (sequenceActive) {
+      const next = SEQUENCE[sequenceIndex] || TEXT;
+      transitionTo(next, true);
+      clearTimeout(sequenceTimer); sequenceTimer = setTimeout(advanceSequence, stageDuration(next));
+    } else {
+      transitionTo(mode, true);
+      if (mode === 'ball') {
+        clearTimeout(introTimer); introTimer = setTimeout(() => transitionTo(TEXT), 800);
       }
-      ctx.fill();
     }
-    ctx.globalAlpha = 1;
+    draw(); ensureLoop(); return true;
+  }
+
+  function drawParticles() {
+    if (!particleImage) return;
+    const data = particleImage.data;
+    data.fill(0);
+    const cr = Math.round(curRGB[0]), cg = Math.round(curRGB[1]), cb = Math.round(curRGB[2]);
+    const r0 = Math.max(1.35, gap * .68) * pixelRatio;
+    const width = canvas.width, height = canvas.height;
+    let minDirtyX = width, minDirtyY = height, maxDirtyX = -1, maxDirtyY = -1;
+    for (const p of particles) {
+      if (p.visible === false) continue;
+      const depth = p.z < -.35 ? .88 : (p.z > .35 ? 1 : .96);
+      const radius = Math.max(.65, r0 * depth * p.s);
+      const x = p.x * pixelRatio, y = (p.y + PADY) * pixelRatio;
+      const minX = Math.max(0, Math.floor(x - radius)), maxX = Math.min(width - 1, Math.ceil(x + radius));
+      const minY = Math.max(0, Math.floor(y - radius)), maxY = Math.min(height - 1, Math.ceil(y + radius));
+      if (minX > maxX || minY > maxY) continue;
+      minDirtyX = Math.min(minDirtyX, minX); maxDirtyX = Math.max(maxDirtyX, maxX);
+      minDirtyY = Math.min(minDirtyY, minY); maxDirtyY = Math.max(maxDirtyY, maxY);
+      const r2 = radius * radius, inner = Math.max(0, radius - .5), inner2 = inner * inner;
+      for (let py = minY; py <= maxY; py++) {
+        const dy = py + .5 - y;
+        for (let px = minX; px <= maxX; px++) {
+          const dx = px + .5 - x, d2 = dx * dx + dy * dy;
+          if (d2 > r2) continue;
+          const coverage = d2 <= inner2 ? 1 : Math.max(0, Math.min(1, radius - Math.sqrt(d2) + .5));
+          const alpha = Math.round(255 * depth * coverage);
+          const index = (py * width + px) * 4;
+          if (data[index + 3] < alpha) {
+            data[index] = cr; data[index + 1] = cg; data[index + 2] = cb; data[index + 3] = alpha;
+          }
+        }
+      }
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (maxDirtyX < 0) {
+      if (dirtyRect) ctx.clearRect(dirtyRect.x, dirtyRect.y, dirtyRect.w, dirtyRect.h);
+      dirtyRect = null;
+      return;
+    }
+    const next = { x:minDirtyX, y:minDirtyY, w:maxDirtyX - minDirtyX + 1, h:maxDirtyY - minDirtyY + 1 };
+    if (dirtyRect && (next.x > dirtyRect.x || next.y > dirtyRect.y || next.x + next.w < dirtyRect.x + dirtyRect.w || next.y + next.h < dirtyRect.y + dirtyRect.h)) {
+      ctx.clearRect(dirtyRect.x, dirtyRect.y, dirtyRect.w, dirtyRect.h);
+    }
+    ctx.putImageData(particleImage, 0, 0, next.x, next.y, next.w, next.h);
+    dirtyRect = next;
   }
   function draw() {
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.clearRect(0, -PADY, W, H + PADY * 2);
-    drawParticles();
+    ctx.globalCompositeOperation = 'source-over'; drawParticles();
   }
   function ensureLoop() {
     if (heroStarted && !raf && window.requestAnimationFrame) { last = performance.now(); raf = requestAnimationFrame(frame); }
@@ -1032,188 +1228,121 @@
     const now = performance.now();
     const dt = Math.min(50, Math.max(0, now - last)) / 16.7; last = now;
     const s = Math.max(dt, .2);
-    if (morphMode === 'ball') {
-      ballSpin += .008 * s;
-      updateBallTargets();
+    if (morphMode === 'ball') { ballSpin += .008 * s; updateBallTargets(); }
+    if (transitionActive) {
+      const active = updateTransition(now);
+      stepColor(dt * 16.7); ctx.globalCompositeOperation = 'source-over'; drawParticles();
+      if (!active) { transitionActive = false; for (const p of particles) { p.vx = p.vy = p.vz = 0; } }
+      raf = requestAnimationFrame(frame); return;
     }
-    if (morphMode === 'text' && textMorphActive) {
-      const active = updateTextMorph(now);
-      stepColor(dt * 16.7);
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.clearRect(0, -PADY, W, H + PADY * 2);
-      drawParticles();
-      if (!active) {
-        textMorphActive = false;
-        for (const p of particles) { p.vx = 0; p.vy = 0; p.vz = 0; }
-        draw();
-      }
-      raf = requestAnimationFrame(frame);
-      return;
-    }
-    const R = Math.min(Math.max(W * .22, 72), 150);
-    const damp = Math.pow(.88, s);
+    const R = Math.min(Math.max(W * .22, 72), 150), damp = Math.pow(.88, s);
     let maxDisp = 0, maxSpeed = 0;
     for (const p of particles) {
-      p.vx += (p.hx - p.x) * .02 * s;
-      p.vy += (p.hy - p.y) * .02 * s;
-      p.vz += (p.hz - p.z) * .03 * s;
+      p.vx += (p.hx - p.x) * .02 * s; p.vy += (p.hy - p.y) * .02 * s; p.vz += (p.hz - p.z) * .03 * s;
       if (pointer.inside) {
-        const dx = p.x - pointer.x, dy = p.y - pointer.y;
-        const d2 = dx * dx + dy * dy, Rr = pointer.down ? R : R * .55;
+        const dx = p.x - pointer.x, dy = p.y - pointer.y, d2 = dx * dx + dy * dy, Rr = pointer.down ? R : R * .55;
         if (d2 < Rr * Rr && d2 > .01) {
           const d = Math.sqrt(d2), fall = 1 - d / Rr;
-          p.vx += (dx / d) * fall * (pointer.down ? 2.4 : 1.1) * s;
-          p.vy += (dy / d) * fall * (pointer.down ? 2.4 : 1.1) * s;
-          p.vz += fall * 1.1 * s;
+          p.vx += (dx / d) * fall * (pointer.down ? 2.4 : 1.1) * s; p.vy += (dy / d) * fall * (pointer.down ? 2.4 : 1.1) * s; p.vz += fall * 1.1 * s;
         }
         const R2 = R * 1.3;
         if (d2 < R2 * R2) {
-          const fall2 = 1 - Math.sqrt(d2) / R2;
-          const drag = pointer.down ? .16 : .06;
-          p.vx += pointer.vx * fall2 * drag * s;
-          p.vy += pointer.vy * fall2 * drag * s;
+          const fall2 = 1 - Math.sqrt(d2) / R2, drag = pointer.down ? .16 : .06;
+          p.vx += pointer.vx * fall2 * drag * s; p.vy += pointer.vy * fall2 * drag * s;
         }
       }
-      p.vx *= damp; p.vy *= damp; p.vz *= damp;
-      p.x += p.vx * s; p.y += p.vy * s; p.z += p.vz * s;
+      p.vx *= damp; p.vy *= damp; p.vz *= damp; p.x += p.vx * s; p.y += p.vy * s; p.z += p.vz * s;
       if (p.z > 1.4) { p.z = 1.4; p.vz *= -.4; } else if (p.z < -1.4) { p.z = -1.4; p.vz *= -.4; }
-      const disp = Math.abs(p.hx - p.x) + Math.abs(p.hy - p.y) + Math.abs(p.hz - p.z) * 8;
-      if (disp > maxDisp) maxDisp = disp;
-      const sp = Math.abs(p.vx) + Math.abs(p.vy) + Math.abs(p.vz);
-      if (sp > maxSpeed) maxSpeed = sp;
+      maxDisp = Math.max(maxDisp, Math.abs(p.hx - p.x) + Math.abs(p.hy - p.y) + Math.abs(p.hz - p.z) * 8);
+      maxSpeed = Math.max(maxSpeed, Math.abs(p.vx) + Math.abs(p.vy) + Math.abs(p.vz));
     }
-    // Liquid viscosity: neighbours within a coarse cell share velocity.
-    const cell = Math.max(8, gap * 4);
-    const sums = new Map();
-    for (const p of particles) {
-      const key = (Math.floor(p.x / cell) + 512) * 2048 + (Math.floor(p.y / cell) + 512);
-      let a = sums.get(key);
-      if (!a) { a = { x: 0, y: 0, n: 0 }; sums.set(key, a); }
-      a.x += p.vx; a.y += p.vy; a.n++;
-    }
-    for (const p of particles) {
-      const a = sums.get((Math.floor(p.x / cell) + 512) * 2048 + (Math.floor(p.y / cell) + 512));
-      if (a && a.n > 1) {
-        p.vx += (a.x / a.n - p.vx) * .16 * s;
-        p.vy += (a.y / a.n - p.vy) * .16 * s;
-      }
-    }
-    pointer.vx *= Math.pow(.8, s); pointer.vy *= Math.pow(.8, s);
+    pointer.vx *= Math.pow(.8,s); pointer.vy *= Math.pow(.8,s);
     const colorDelta = stepColor(dt * 16.7);
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.fillStyle = 'rgba(0,0,0,.32)';
-    ctx.fillRect(0, -PADY, W, H + PADY * 2);
     ctx.globalCompositeOperation = 'source-over';
     drawParticles();
-    // 3D plane tilt easing toward the pointer.
-    const ease = Math.min(1, .1 * s);
-    tiltX += (targetRX - tiltX) * ease;
-    tiltY += (targetRY - tiltY) * ease;
-    hero.style.setProperty('--evz-rx', tiltX.toFixed(2) + 'deg');
-    hero.style.setProperty('--evz-ry', tiltY.toFixed(2) + 'deg');
-    if (morphMode === 'text' && !pointer.inside && maxDisp < .6 && maxSpeed < .08 && Math.abs(tiltX) < .02 && Math.abs(tiltY) < .02 && colorDelta < 2.5 && performance.now() - lastColorAt > (document.documentElement.hasAttribute('data-auto-wave') ? 2600 : 850)) {
-      raf = 0;
-      for (const p of particles) { p.x = p.hx; p.y = p.hy; p.z = p.hz; p.vx = 0; p.vy = 0; p.vz = 0; }
-      hero.style.setProperty('--evz-rx', '0deg');
-      hero.style.setProperty('--evz-ry', '0deg');
-      draw();
-      return;
+    const ease = Math.min(1,.1 * s); tiltX += (targetRX - tiltX) * ease; tiltY += (targetRY - tiltY) * ease;
+    if (Math.abs(tiltX - lastTiltX) > .01 || Math.abs(tiltY - lastTiltY) > .01) {
+      hero.style.setProperty('--evz-rx',tiltX.toFixed(2) + 'deg'); hero.style.setProperty('--evz-ry',tiltY.toFixed(2) + 'deg');
+      lastTiltX = tiltX; lastTiltY = tiltY;
+    }
+    if (morphMode !== 'ball' && !pointer.inside && maxDisp < .6 && maxSpeed < .08 && Math.abs(tiltX) < .02 && Math.abs(tiltY) < .02 && colorDelta < 2.5 && performance.now() - lastColorAt > (document.documentElement.hasAttribute('data-auto-wave') ? 2600 : 850)) {
+      raf = 0; for (const p of particles) { p.x = p.hx; p.y = p.hy; p.z = p.hz; p.vx = p.vy = p.vz = 0; }
+      hero.style.setProperty('--evz-rx','0deg'); hero.style.setProperty('--evz-ry','0deg'); lastTiltX = 0; lastTiltY = 0; draw(); return;
     }
     raf = requestAnimationFrame(frame);
   }
   function impulse(cx, cy) {
     if (!heroStarted || !particles.length) return;
-    formBall(false);
-    const R = Math.min(Math.max(W * .22, 72), 150) * 1.7;
+    const R = Math.min(Math.max(W * .22,72),150) * 1.7;
     for (const p of particles) {
-      const dx = p.x - cx, dy = p.y - cy;
-      const d = Math.hypot(dx, dy);
+      const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx,dy);
       if (d < R && d > .01) {
         const f = (1 - d / R) * (4 + Math.random() * 5);
-        p.vx += (dx / d) * f; p.vy += (dy / d) * f;
-        p.vz += (1 - d / R) * (Math.random() * 3 - .6);
+        p.vx += (dx / d) * f; p.vy += (dy / d) * f; p.vz += (1 - d / R) * (Math.random() * 3 - .6);
       }
     }
     ensureLoop();
   }
-  function rel(e) {
-    const r = hero.getBoundingClientRect();
-    return { x: e.clientX - r.left, y: e.clientY - r.top };
-  }
+  function rel(e) { const r = hero.getBoundingClientRect(); return { x:e.clientX - r.left, y:e.clientY - r.top }; }
   function bump() { hero.dataset.bursts = String((+hero.dataset.bursts || 0) + 1); }
-
   function startHero() {
     if (heroStarted) return;
     heroStarted = true;
     if (!build()) { canvas.remove(); heroStarted = false; return; }
-    canvasFontLoaded = fontLoaded;
-    hero.classList.add('particles-on');
-    formBall(true);
+    canvasFontLoaded = fontLoaded; hero.classList.add('particles-on'); hero.dataset.evzPlaying = 'false';
+    hero.dataset.evzShapeCount = String(SHAPES.length); formBall(true);
   }
-  function refreshCanvasFont() {
-    if (!heroStarted || canvasFontLoaded || !fontLoaded) return;
-    canvasFontLoaded = rebuild(true);
+  function refreshCanvasFont() { if (!heroStarted || canvasFontLoaded || !fontLoaded) return; canvasFontLoaded = rebuild(); }
+  function startWhenFontReady() {
+    clearTimeout(fontStartTimer); fontStartTimer = 0;
+    if (!heroStarted) startHero();
   }
   const fontRequest = document.fonts && document.fonts.load
     ? document.fonts.load('400 80px "Anthropic Serif Text"', 'EVOREZ').then(faces => {
-        fontLoaded = !!(faces && faces.length);
+        fontLoaded = !!(faces && faces.length) || document.fonts.check('400 80px "Anthropic Serif Text"', 'EVOREZ');
         refreshCanvasFont();
       }).catch(() => {})
     : Promise.resolve();
-  startHero();
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(refreshCanvasFont);
-  }
+  fontRequest.then(startWhenFontReady);
+  fontStartTimer = setTimeout(startWhenFontReady, 900);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshCanvasFont);
 
   hero.addEventListener('pointermove', e => {
     if (!heroStarted) return;
-    const p = rel(e);
-    pointer.vx = pointer.vx * .6 + (p.x - pointer.lx) * .4;
-    pointer.vy = pointer.vy * .6 + (p.y - pointer.ly) * .4;
+    const p = rel(e); pointer.vx = pointer.vx * .6 + (p.x - pointer.lx) * .4; pointer.vy = pointer.vy * .6 + (p.y - pointer.ly) * .4;
     pointer.x = p.x; pointer.y = p.y; pointer.lx = p.x; pointer.ly = p.y; pointer.inside = true;
-    if (W > 0 && H > 0) {
-      targetRY = (p.x / W * 2 - 1) * 7;
-      targetRX = -(p.y / H * 2 - 1) * 5;
-    }
+    if (W > 0 && H > 0) { targetRY = (p.x / W * 2 - 1) * 7; targetRX = -(p.y / H * 2 - 1) * 5; }
     ensureLoop();
   });
   hero.addEventListener('pointerdown', e => {
     if (!heroStarted) return;
-    const p = rel(e);
-    pointer.x = p.x; pointer.y = p.y; pointer.lx = p.x; pointer.ly = p.y;
-    pointer.vx = 0; pointer.vy = 0;
-    pointer.inside = true; pointer.down = true;
+    const p = rel(e); pointer.x = p.x; pointer.y = p.y; pointer.lx = p.x; pointer.ly = p.y; pointer.vx = 0; pointer.vy = 0; pointer.inside = true; pointer.down = true;
     try { hero.setPointerCapture(e.pointerId); } catch {}
-    bump(); impulse(p.x, p.y);
+    bump(); startSequence(); impulse(p.x,p.y);
   });
   const endPointer = () => { pointer.down = false; ensureLoop(); };
-  hero.addEventListener('pointerup', endPointer);
-  hero.addEventListener('pointercancel', endPointer);
-  hero.addEventListener('pointerleave', () => {
-    pointer.inside = false; pointer.down = false;
-    targetRX = 0; targetRY = 0;
-    ensureLoop();
-  });
+  hero.addEventListener('pointerup', endPointer); hero.addEventListener('pointercancel', endPointer);
+  hero.addEventListener('pointerleave', () => { pointer.inside = false; pointer.down = false; targetRX = 0; targetRY = 0; ensureLoop(); });
   hero.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault(); bump();
-      impulse(W / 2, H / 2);
-    }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bump(); startSequence(); impulse(W / 2,H / 2); }
   });
-  window.__evzBurst = (x, y) => { bump(); impulse(x ?? W / 2, y ?? H / 2); };
+  window.__evzBurst = (x,y) => { bump(); startSequence(); impulse(x ?? W / 2,y ?? H / 2); };
+  window.__evzStartSequence = startSequence;
+  window.__evzStopSequence = stopSequence;
+  window.__evzShowShape = id => {
+    if (id !== TEXT && !SHAPES.some(shape => shape.id === id)) return;
+    stopSequence(); transitionTo(id,true);
+  };
 
-  // Accent changes (theme picks / Auto wave) recolour the dots.
-  new MutationObserver(() => { readColor(); lastColorAt = performance.now(); ensureLoop(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-accent', 'data-base'] });
-
+  new MutationObserver(() => { readColor(); lastColorAt = performance.now(); ensureLoop(); }).observe(document.documentElement,{ attributes:true, attributeFilter:['data-accent','data-base'] });
   let resizeTimer = 0;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
-      const nextW = hero.clientWidth || word.offsetWidth || W;
-      const nextH = hero.clientHeight || word.offsetHeight || H;
+      const nextW = hero.clientWidth || word.offsetWidth || W, nextH = hero.clientHeight || word.offsetHeight || H;
       if (nextW === W && nextH === H) return;
       rebuild();
-    }, 160);
+    },160);
   });
 })();
 </script>
