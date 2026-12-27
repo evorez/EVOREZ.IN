@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-base="white" data-accent="purple">
+<html lang="en" data-base="white" data-accent="purple" data-particles-only="true" data-animations="off">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -628,9 +628,30 @@
 </style>
 <link rel="stylesheet" href="/assets/lite.css">
 <link rel="stylesheet" href="/assets/evorez-font.css">
+<style>
+  /* Home-only particles-only mode: canvas particle motion is the sole animation. */
+  html[data-particles-only="true"],
+  html[data-particles-only="true"] *,
+  html[data-particles-only="true"]::before,
+  html[data-particles-only="true"]::after,
+  html[data-particles-only="true"] *::before,
+  html[data-particles-only="true"] *::after {
+    animation:none!important;
+    transition:none!important;
+    scroll-behavior:auto!important;
+  }
+  html[data-particles-only="true"] {view-transition-name:none!important}
+  html[data-particles-only="true"] :is(.topbar,header,.card h1,.card .intro,.links a,#projects,#about,#about + .projects,.app-preview,.hero figure,.hero .brand,.hero h1,.hero p,.hero .action,.hero .controls,.features > div,#account,article > h1,article > small,.policy-block,footer) {opacity:1!important}
+  html[data-particles-only="true"] .evz-hero {transform:none!important;will-change:auto!important}
+  html[data-particles-only="true"] .evz-hero.particles-on::before,
+  html[data-particles-only="true"] .evz-hero.particles-on::after {display:none!important}
+  html[data-particles-only="true"] #projects::details-content {transition:none!important}
+  html[data-particles-only="true"] #autoBtn,
+  html[data-particles-only="true"] #animationsBtn {display:none!important}
+</style>
 <script>
   try {
-    document.documentElement.dataset.animations = localStorage.getItem('evorez-animations') === '0' ? 'off' : 'on';
+    document.documentElement.dataset.animations = document.documentElement.dataset.particlesOnly === 'true' ? 'off' : (localStorage.getItem('evorez-animations') === '0' ? 'off' : 'on');
     const b = localStorage.getItem('evorez-base'), a = localStorage.getItem('evorez-accent');
     const appearance = localStorage.getItem('evorez-appearance');
     if (appearance === 'system') document.documentElement.dataset.base = matchMedia('(prefers-color-scheme: dark)').matches ? 'black' : 'white';
@@ -651,7 +672,7 @@
   </header>
   <main class="wrap"><div class="stack">
     <div class="lead">
-    <div class="evz-hero" id="evzHero" role="button" tabindex="0" aria-label="Evorez — single tap for an impulse, double tap for the ball; drag to disturb the particles" title="Single tap: impulse · Double tap: ball · drag to disturb"><h1 class="evz-word">EVOREZ</h1></div>
+    <div class="evz-hero" id="evzHero" role="button" tabindex="0" aria-label="Evorez — single tap for a particle impulse, double tap for a particle ball; drag to disturb the particles" title="Single tap: particle impulse · Double tap: particle ball · drag to disturb"><h1 class="evz-word">EVOREZ</h1></div>
     <nav class="links" aria-label="Quick links">
       <a href="#projects" class="accent" hidden style="display:none!important"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="evz-brand">Evorez Labs</span></a>
       <a href="mailto:evorez.in@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>Email</a>
@@ -733,6 +754,7 @@
   const autoBtn=document.getElementById('autoBtn');
   const liteBtn=document.getElementById('liteBtn');
   const animationsBtn=document.getElementById('animationsBtn');
+  const particlesOnly = document.documentElement.dataset.particlesOnly === 'true';
   const appearanceSlider=document.getElementById('appearanceSlider');
   const appearanceThumb=document.getElementById('appearanceThumb');
   const appearanceOptions=[...document.querySelectorAll('[data-appearance-opt]')];
@@ -757,7 +779,7 @@
   let appearance=storage.getItem(APPEARANCE_KEY);
   if(!validAppearance.includes(appearance)) appearance=base==='black'?'dark':base==='white'?'light':'system';
   base=appearance==='system'?(systemDark.matches?'black':'white'):appearance==='dark'?'black':'white';
-  let auto = storage.getItem(AUTO_KEY) === '1';
+  let auto = particlesOnly ? false : storage.getItem(AUTO_KEY) === '1';
   let lite = storage.getItem(LITE_KEY) === '1';
   let animations = storage.getItem(ANIMATIONS_KEY) !== '0';
   let autoTimer=null;
@@ -782,6 +804,7 @@
     if (auto) startAuto();
   }
   function setAnimations(v,save=true){
+    if (particlesOnly) { document.documentElement.dataset.animations='off'; return; }
     animations=v;
     document.documentElement.dataset.animations=v?'on':'off';
     animationsBtn.classList.toggle('on',v);
@@ -854,7 +877,7 @@
   }
   let waveTimer=null;
   function applyTheme(b,a,save=true,wave=false){
-    if(wave && animations && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    if(!particlesOnly && wave && animations && !matchMedia('(prefers-reduced-motion: reduce)').matches){
       document.documentElement.setAttribute('data-wave','');
       clearTimeout(waveTimer);
       waveTimer=setTimeout(()=>document.documentElement.removeAttribute('data-wave'), 750);
@@ -964,6 +987,7 @@
   window.addEventListener('resize',()=>positionAppearanceThumb(),{passive:true});
   document.querySelectorAll('[data-accent-opt]').forEach(b=>{ b.addEventListener('click', ()=>{ stopAuto(); applyTheme(base, b.getAttribute('data-accent-opt'), true, true); }); });
   function startAuto(){
+    if (particlesOnly) { stopAuto(); return; }
     auto=true; storage.setItem(AUTO_KEY,'1');
     const meta=document.querySelector('meta[name="theme-color"]'); if(meta) meta.content=base==='white'?'#ffffff':'#000000';
     autoBtn.classList.add('on'); autoBtn.setAttribute('aria-pressed','true'); autoBtn.textContent='◉ Auto · 4s';
@@ -1010,8 +1034,8 @@
 </script>
 <script>
 (() => {
-  // EVOREZ particle hero: ball + EVOREZ + 25 shape styles, auto-played after 2 seconds.
-  // The same dots form every silhouette; no external image assets are required.
+  // Home-only particle wordmark. Every moving pixel belongs to the canvas
+  // particle system: no autoplay, silhouette gallery, tilt or colour waves.
   const hero = document.getElementById('evzHero');
   if (!hero || !window.HTMLCanvasElement) return;
   const word = hero.querySelector('.evz-word');
@@ -1026,74 +1050,27 @@
   if (!ctx) return;
   hero.appendChild(canvas);
 
-  const SHAPES = [
-    { id: 'ball', label: 'Ball' },
-    { id: 'trex', label: 'T-Rex' },
-    { id: 'crescent', label: 'Crescent' },
-    { id: 'blackhole', label: 'Blackhole' },
-    { id: 'flower', label: 'Flower' },
-    { id: 'sword', label: 'Sword' },
-    { id: 'gun', label: 'AK-47' },
-    { id: 'star', label: 'Star' },
-    { id: 'rocket', label: 'Rocket' },
-    { id: 'heart', label: 'Heart' },
-    { id: 'skull', label: 'Skull' },
-    { id: 'lightning', label: 'Lightning' },
-    { id: 'crown', label: 'Crown' },
-    { id: 'planet', label: 'Planet' },
-    { id: 'galaxy', label: 'Galaxy' },
-    { id: 'dragon', label: 'Dragon' },
-    { id: 'wolf', label: 'Wolf' },
-    { id: 'shark', label: 'Shark' },
-    { id: 'snake', label: 'Snake' },
-    { id: 'butterfly', label: 'Butterfly' },
-    { id: 'fox', label: 'Fox' },
-    { id: 'eagle', label: 'Eagle' },
-    { id: 'turtle', label: 'Turtle' },
-    { id: 'octopus', label: 'Octopus' },
-    { id: 'crab', label: 'Crab' }
-  ];
-  // Detailed replacements and new designs reuse the original particle budget.
-  const BUDGET_SHAPE_IDS = new Set([
-    'crescent', 'blackhole', 'flower', 'sword', 'star', 'rocket',
-    'heart', 'skull', 'lightning', 'crown', 'planet', 'galaxy'
-  ]);
-  const SEQUENCE = SHAPES.reduce((list, shape) => list.concat(shape.id, 'text'), []);
   const TEXT = 'text';
   const SCALE = 1.5;
-  const AUTOPLAY_DELAY = 2000;
-
+  const TOUCH_DOUBLE_TAP_MS = 600;
+  const TOUCH_COMPATIBILITY_MS = 800;
   let particles = [];
   let textPoints = [];
-  let shapePoints = {};
-  let W = 0, H = 0, gap = 3, color = '#7c3aed';
-  let curRGB = [124, 58, 237], tgtRGB = [124, 58, 237], colorInit = false, lastColorAt = 0, lastColorRead = 0;
+  let W = 0, H = 0, gap = 3;
+  let curRGB = [124, 58, 237], tgtRGB = [124, 58, 237];
   let raf = 0, last = 0, PADY = 0, pixelRatio = 1, particleImage = null, dirtyRect = null;
-  let morphMode = TEXT, ballSpin = 0, ballRadius = 0;
-  let transitionActive = false;
-  let heroStarted = false;
-  let fontLoaded = false;
-  let canvasFontLoaded = false;
-  let fontStartTimer = 0;
-  let introTimer = 0, sequenceTimer = 0, autoplayTimer = 0;
-  let sequenceActive = false, sequenceIndex = -1, sequenceFromAutoplay = false, touchBallOnly = false;
-  let animationsEnabled = document.documentElement.dataset.animations !== 'off';
-  // Ambient/autoplay motion follows the preference. Touch single taps
-  // impulse and double taps form a ball; off-mode mouse/keyboard stay gated.
-  let manualTouch = false;
+  let morphMode = TEXT, ballSpin = 0, ballRadius = 0, transitionActive = false;
+  let heroStarted = false, fontLoaded = false, canvasFontLoaded = false, fontStartTimer = 0;
+  let ballTimer = 0, returnTimer = 0, ballActive = false;
   let touchTapTimer = 0, lastTouchTapAt = 0, touchGesture = null, lastTouchPointerAt = 0;
-  const TOUCH_DOUBLE_TAP_MS = 600, TOUCH_COMPATIBILITY_MS = 800;
+  const pointer = { x: 0, y: 0, inside: false, down: false, vx: 0, vy: 0, lx: 0, ly: 0 };
+
   // Some mobile browsers emit compatibility mouse/pointer events after touch.
   // Ignore that short window so one physical tap cannot trigger two impulses.
   function isCompatibilityMouseEvent(e) {
     if (e.pointerType === 'touch') return false;
     const elapsed = performance.now() - lastTouchPointerAt;
     return lastTouchPointerAt > 0 && elapsed >= 0 && elapsed <= TOUCH_COMPATIBILITY_MS;
-  }
-  const pointer = { x: 0, y: 0, inside: false, down: false, vx: 0, vy: 0, lx: 0, ly: 0 };
-  let tiltX = 0, tiltY = 0, targetRX = 0, targetRY = 0, lastTiltX = 0, lastTiltY = 0;
-  function canRunMotion() {
-    return !reduced.matches && (animationsEnabled || manualTouch || touchTapTimer);
   }
 
   function parseRGB(c) {
@@ -1113,338 +1090,69 @@
     const rgb = parseRGB(getComputedStyle(document.documentElement).getPropertyValue('--status-text'));
     if (rgb) tgtRGB = rgb;
   }
-  function stepColor(dtms) {
-    const now = performance.now();
-    if (now - lastColorRead > 120) { readColor(); lastColorRead = now; }
-    const auto = document.documentElement.hasAttribute('data-auto-wave');
-    const k = 1 - Math.exp(-Math.max(dtms, 1) / (auto ? 420 : 160));
-    for (let i = 0; i < 3; i++) curRGB[i] += (tgtRGB[i] - curRGB[i]) * k;
-    color = 'rgb(' + curRGB.map(v => Math.round(v)).join(',') + ')';
-    return Math.max(Math.abs(tgtRGB[0] - curRGB[0]), Math.abs(tgtRGB[1] - curRGB[1]), Math.abs(tgtRGB[2] - curRGB[2]));
+  function snapColor() {
+    readColor();
+    curRGB = tgtRGB.slice();
   }
 
-  // Draw one normalized silhouette into an offscreen canvas. The sampler below
-  // turns its alpha channel into particle targets, so every shape stays crisp.
-  function drawShape(c, id, SW, SH) {
-    const cx = SW / 2, cy = SH / 2;
-    const big = id === 'trex';
-    const size = Math.min(SW * (big ? .94 : .82), SH * (big ? .98 : .88)), u = size / 100;
-    const X = x => cx + (x - 50) * u, Y = y => cy + (y - 50) * u, R = r => r * u;
-    const poly = (pts, close = true) => {
-      c.beginPath();
-      pts.forEach((p, i) => i ? c.lineTo(X(p[0]), Y(p[1])) : c.moveTo(X(p[0]), Y(p[1])));
-      if (close) c.closePath();
-    };
-    const fill = pts => { poly(pts); c.fill(); };
-    const stroke = (pts, width = 3, close = false) => { poly(pts, close); c.lineWidth = width * u; c.stroke(); };
-    const ell = (x, y, rx, ry, rot = 0, filled = true, width = 3) => {
-      c.beginPath(); c.ellipse(X(x), Y(y), R(rx), R(ry), rot, 0, Math.PI * 2);
-      if (filled) c.fill(); else { c.lineWidth = width * u; c.stroke(); }
-    };
-    const cutEll = (x, y, rx, ry, rot = 0) => {
-      c.globalCompositeOperation = 'destination-out'; ell(x, y, rx, ry, rot, true); c.globalCompositeOperation = 'source-over';
-    };
-    const cutPoly = pts => {
-      c.globalCompositeOperation = 'destination-out'; poly(pts); c.fill(); c.globalCompositeOperation = 'source-over';
-    };
-    c.fillStyle = '#000'; c.strokeStyle = '#000'; c.lineCap = 'round'; c.lineJoin = 'round';
-    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
-
-    if (id === 'trex') {
-      // A large, low-slung predator with a heavy tail, brow, jaws and claws.
-      fill([[3,34],[18,38],[33,46],[40,52],[34,59],[19,53],[7,45]]);
-      fill([[24,42],[22,29],[31,38],[35,25],[42,37],[49,27],[53,39]]);
-      fill([[35,61],[44,62],[43,77],[36,88],[27,88],[33,77]]);
-      fill([[52,61],[59,61],[64,75],[72,84],[68,89],[58,82],[53,72]]);
-      ell(43,52,22,16,-.18);
-      stroke([[57,47],[68,53],[77,50]],4);
-      stroke([[62,49],[70,58],[79,55]],3);
-      fill([[52,43],[57,27],[68,18],[82,20],[93,28],[97,35],[91,43],[82,48],[72,52],[61,51]]);
-      fill([[67,22],[82,20],[88,24],[75,25]]);
-      cutPoly([[73,35],[96,33],[92,43],[82,46],[73,43]]);
-      cutEll(76,27,2.2,2.2);
-      fill([[76,34],[78,42],[80,34]]); fill([[82,34],[84,41],[86,34]]); fill([[88,34],[89,40],[91,34]]);
-      fill([[78,45],[80,39],[82,45]]); fill([[85,44],[87,39],[89,44]]);
-      stroke([[34,86],[29,91]],2); stroke([[67,86],[73,90]],2);
-    } else if (id === 'crescent') {
-      ell(47,50,38,38); cutEll(63,40,32,32);
-    } else if (id === 'blackhole') {
-      ell(50,50,43,25,-.25,false,7); ell(50,50,25,13,-.25,false,4);
-    } else if (id === 'flower') {
-      for (let i = 0; i < 6; i++) {
-        const a = i * Math.PI / 3;
-        ell(50 + Math.cos(a) * 20, 35 + Math.sin(a) * 20, 8, 17, a - Math.PI / 2, true);
-      }
-      ell(50,35,9,9); stroke([[50,48],[50,88]], 4);
-      ell(39,70,10,5,-.5,true); ell(61,78,10,5,.5,true);
-    } else if (id === 'sword') {
-      fill([[50,4],[59,18],[56,62],[44,62],[41,18]]);
-      stroke([[25,64],[75,64]], 6); stroke([[50,64],[50,88]], 8); ell(50,91,5,5);
-    } else if (id === 'gun') {
-      // AK-47 profile: angular stock, receiver, gas tube, barrel and curved magazine.
-      fill([[3,31],[19,35],[30,43],[26,50],[15,51],[5,46],[2,38]]);
-      stroke([[4,30],[4,47]],3);
-      fill([[24,34],[65,34],[68,44],[61,50],[31,50],[24,45]]);
-      stroke([[63,38],[94,38]],3.5); fill([[91,34],[98,34],[98,42],[91,42]]);
-      stroke([[60,31],[85,31]],3); fill([[82,27],[87,27],[87,38],[82,38]]);
-      fill([[34,28],[43,28],[43,35],[34,35]]);
-      fill([[27,49],[38,49],[35,65],[28,73],[20,70],[23,60]]);
-      c.beginPath(); c.moveTo(X(43),Y(49)); c.lineTo(X(56),Y(49));
-      c.bezierCurveTo(X(60),Y(62),X(56),Y(78),X(46),Y(86));
-      c.lineTo(X(35),Y(80)); c.bezierCurveTo(X(42),Y(68),X(40),Y(58),X(43),Y(49));
-      c.closePath(); c.fill();
-      stroke([[31,50],[34,63],[45,63],[50,51]],2.5); stroke([[39,51],[41,59]],2);
-      cutPoly([[35,55],[43,55],[44,59],[36,59]]);
-      stroke([[29,39],[45,39]],2);
-    } else if (id === 'star') {
-      const pts = [];
-      for (let i = 0; i < 10; i++) {
-        const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 18 : 43;
-        pts.push([50 + Math.cos(a) * r, 50 + Math.sin(a) * r]);
-      }
-      fill(pts);
-    } else if (id === 'rocket') {
-      fill([[50,4],[63,22],[65,62],[35,62],[37,22]]);
-      fill([[35,48],[20,70],[36,65]]); fill([[65,48],[80,70],[64,65]]);
-      fill([[42,65],[50,92],[58,65]]); cutEll(50,30,7,7);
-    } else if (id === 'heart') {
-      c.beginPath(); c.moveTo(X(50),Y(84));
-      c.bezierCurveTo(X(42),Y(74),X(12),Y(55),X(12),Y(32));
-      c.bezierCurveTo(X(12),Y(12),X(38),Y(8),X(50),Y(27));
-      c.bezierCurveTo(X(62),Y(8),X(88),Y(12),X(88),Y(32));
-      c.bezierCurveTo(X(88),Y(55),X(58),Y(74),X(50),Y(84)); c.fill();
-    } else if (id === 'skull') {
-      ell(50,40,32,30); fill([[28,54],[72,54],[68,82],[32,82]]);
-      cutEll(38,40,8,10); cutEll(62,40,8,10); cutPoly([[50,48],[44,58],[56,58]]);
-      stroke([[40,65],[40,78]], 2); stroke([[50,65],[50,78]], 2); stroke([[60,65],[60,78]], 2);
-    } else if (id === 'lightning') {
-      fill([[55,3],[25,52],[45,52],[35,95],[75,40],[53,40],[68,3]]);
-    } else if (id === 'crown') {
-      fill([[15,75],[20,30],[35,48],[50,18],[65,48],[80,30],[85,75]]);
-      fill([[15,75],[85,75],[85,88],[15,88]]);
-      ell(20,27,4,4); ell(50,15,4,4); ell(80,27,4,4);
-    } else if (id === 'planet') {
-      ell(50,50,28,28); ell(50,50,45,15,-.25,false,5);
-    } else if (id === 'galaxy') {
-      ell(50,50,10,7);
-      for (let arm = 0; arm < 2; arm++) {
-        c.beginPath();
-        for (let i = 0; i <= 90; i++) {
-          const t = i / 90, a = arm * Math.PI + t * Math.PI * 3.2, r = 4 + t * 40;
-          const x = 50 + Math.cos(a) * r, y = 50 + Math.sin(a) * r * .55;
-          if (!i) c.moveTo(X(x),Y(y)); else c.lineTo(X(x),Y(y));
-        }
-        c.lineWidth = 3 * u; c.stroke();
-      }
-    } else if (id === 'dragon') {
-      fill([[43,43],[25,15],[30,42],[12,30],[25,55],[40,58]]);
-      fill([[53,42],[70,12],[66,40],[86,25],[72,55],[56,60]]);
-      ell(46,55,18,15,-.15);
-      fill([[54,45],[60,32],[70,28],[78,32],[74,42],[64,48]]);
-      fill([[68,28],[78,22],[90,27],[94,34],[85,39],[74,37]]);
-      stroke([[34,60],[20,70],[8,64]],5);
-      stroke([[72,25],[70,14]],2); stroke([[80,25],[86,15]],2);
-      stroke([[42,68],[34,84],[25,88]],4); stroke([[56,68],[64,84],[73,88]],4);
-      cutEll(84,29,1.8,1.8);
-    } else if (id === 'wolf') {
-      stroke([[24,52],[10,40],[5,25]],5);
-      ell(42,55,22,13,-.15);
-      fill([[59,38],[62,20],[68,8],[74,24],[82,22],[86,12],[88,32],[96,20],[94,39],[84,48],[72,52],[62,48]]);
-      stroke([[32,64],[28,82],[20,88]],5); stroke([[50,65],[55,82],[64,87]],5);
-      cutEll(79,31,1.8,1.8); cutPoly([[88,38],[96,35],[91,43]]);
-    } else if (id === 'shark') {
-      fill([[18,48],[5,25],[22,42]]); fill([[18,62],[6,82],[25,65]]);
-      fill([[5,52],[20,45],[38,40],[58,38],[75,42],[91,50],[96,55],[82,60],[65,64],[48,66],[32,62],[18,68],[8,78],[12,60]]);
-      fill([[42,40],[50,18],[58,40]]); fill([[48,62],[38,82],[58,66]]);
-      cutEll(80,49,1.8,1.8);
-    } else if (id === 'snake') {
-      c.beginPath(); c.moveTo(X(12),Y(82));
-      c.bezierCurveTo(X(25),Y(62),X(55),Y(82),X(62),Y(60));
-      c.bezierCurveTo(X(68),Y(42),X(48),Y(34),X(58),Y(22));
-      c.bezierCurveTo(X(62),Y(16),X(68),Y(22),X(72),Y(25));
-      c.lineWidth = 8 * u; c.stroke();
-      ell(80,25,12,8,-.2); stroke([[89,25],[98,20]],1.5); stroke([[89,27],[98,32]],1.5);
-      cutEll(83,22,1.6,1.6);
-    } else if (id === 'butterfly') {
-      fill([[46,45],[30,20],[12,22],[18,45],[8,58],[28,62],[42,58]]);
-      fill([[54,45],[70,20],[88,22],[82,45],[92,58],[72,62],[58,58]]);
-      fill([[44,58],[25,65],[20,84],[38,78],[48,65]]);
-      fill([[56,58],[75,65],[80,84],[62,78],[52,65]]);
-      ell(50,55,4,25); stroke([[47,32],[38,15]],1.5); stroke([[53,32],[62,15]],1.5);
-      cutEll(28,40,5,7); cutEll(72,40,5,7);
-    } else if (id === 'fox') {
-      fill([[22,35],[25,8],[40,28]]); fill([[60,28],[75,8],[78,35]]);
-      fill([[25,30],[40,22],[60,22],[75,30],[70,58],[58,72],[50,82],[42,72],[30,58]]);
-      fill([[42,52],[50,82],[58,52]]);
-      cutEll(38,42,2.2,2.2); cutEll(62,42,2.2,2.2); cutEll(50,65,2,1.5);
-    } else if (id === 'eagle') {
-      fill([[43,40],[28,18],[12,12],[16,30],[5,35],[20,48],[10,58],[36,58],[45,54]]);
-      fill([[57,40],[72,18],[88,12],[84,30],[95,35],[80,48],[90,58],[64,58],[55,54]]);
-      ell(50,52,10,24); ell(50,25,11,10); fill([[56,25],[70,30],[56,35]]);
-      fill([[42,70],[50,92],[58,70]]); cutEll(54,23,1.5,1.5);
-    } else if (id === 'turtle') {
-      fill([[25,38],[10,25],[18,48]]); fill([[75,38],[90,25],[82,48]]);
-      fill([[28,65],[15,82],[34,75]]); fill([[72,65],[85,82],[66,75]]);
-      ell(50,52,30,22); ell(82,48,10,8); cutEll(85,45,1.5,1.5);
-    } else if (id === 'octopus') {
-      ell(50,35,22,20);
-      stroke([[35,48],[25,65],[15,85]],6); stroke([[43,52],[40,72],[32,90]],6);
-      stroke([[50,52],[52,75],[48,94]],6); stroke([[57,52],[65,72],[75,88]],6);
-      stroke([[65,48],[78,62],[88,80]],6);
-      cutEll(42,32,2.2,2.2); cutEll(58,32,2.2,2.2);
-    } else if (id === 'crab') {
-      ell(50,52,26,18);
-      stroke([[30,45],[15,55],[8,70]],4); stroke([[70,45],[85,55],[92,70]],4);
-      stroke([[32,58],[18,72],[12,86]],4); stroke([[68,58],[82,72],[88,86]],4);
-      stroke([[40,40],[36,25]],3); stroke([[60,40],[64,25]],3);
-      ell(17,35,10,8,-.3); ell(83,35,10,8,.3);
-      fill([[8,32],[2,22],[14,27],[20,20],[22,34]]); fill([[92,32],[98,22],[86,27],[80,20],[78,34]]);
-      cutEll(36,24,1.5,1.5); cutEll(64,24,1.5,1.5);
-    } else {
-      ell(50,50,38,38);
-    }
-
-    // A radial light map turns the alpha mask into a shaded height field.
-    // source-atop preserves every cutout and every original silhouette pixel.
-    const lightX = SW * .32, lightY = SH * .25;
-    const light = c.createRadialGradient(lightX, lightY, 0, lightX, lightY, Math.max(SW, SH) * .52);
-    light.addColorStop(0, '#ffffff'); light.addColorStop(.22, '#e8e8e8');
-    light.addColorStop(.52, '#a0a0a0'); light.addColorStop(1, '#303030');
-    c.globalCompositeOperation = 'source-atop'; c.fillStyle = light; c.fillRect(0, 0, SW, SH);
-    c.globalCompositeOperation = 'source-over';
-
-    // Surface accents recolor existing pixels only; they do not add particles.
-    const line = (pts, width = 1, color = '#fff') => {
-      c.globalCompositeOperation = 'source-atop'; c.strokeStyle = color; c.lineWidth = width * u;
-      poly(pts, false); c.stroke(); c.globalCompositeOperation = 'source-over';
-    };
-    const dot = (x, y, rx, ry, color = '#fff', rot = 0) => {
-      c.globalCompositeOperation = 'source-atop'; c.fillStyle = color; ell(x, y, rx, ry, rot, true); c.globalCompositeOperation = 'source-over';
-    };
-    const ring = (x, y, rx, ry, rot = 0, width = 1, color = '#fff') => {
-      c.globalCompositeOperation = 'source-atop'; c.strokeStyle = color; ell(x, y, rx, ry, rot, false, width); c.globalCompositeOperation = 'source-over';
-    };
-
-    if (id === 'trex') {
-      line([[29,47],[38,42],[47,44]],1.4,'#fff'); line([[51,55],[58,63],[62,73]],1.2,'#555');
-      line([[70,53],[76,51]],1,'#fff'); line([[76,35],[78,41]],.8,'#fff');
-      line([[82,35],[84,40]],.8,'#fff'); line([[35,78],[31,85]],1,'#fff');
-    } else if (id === 'gun') {
-      line([[28,37],[61,37]],1.2,'#fff'); line([[66,36],[91,36]],1,'#fff');
-      line([[44,54],[47,66],[43,79]],1.2,'#ddd'); line([[35,57],[43,57]],1,'#555');
-      line([[7,36],[18,39],[26,44]],1,'#fff'); dot(84,32,1.2,1.2,'#fff');
-    } else if (id === 'crescent') {
-      ring(47,50,38,38,0,1.2,'#fff'); ring(47,50,32,32,0,1,'#555');
-    } else if (id === 'blackhole') {
-      ring(50,50,43,25,-.25,1.2,'#fff'); ring(50,50,25,13,-.25,1,'#555');
-    } else if (id === 'flower') {
-      dot(50,35,5,5,'#fff'); line([[50,48],[50,82]],1,'#fff');
-      line([[39,70],[48,58]],.8,'#ddd'); line([[61,78],[54,62]],.8,'#555');
-    } else if (id === 'sword') {
-      line([[50,10],[50,57]],1.3,'#fff'); line([[29,64],[71,64]],1,'#ddd'); dot(50,91,2,2,'#fff');
-    } else if (id === 'star') {
-      line([[50,50],[50,10]],1,'#fff'); line([[50,50],[82,65]],1,'#555'); dot(50,50,4,4,'#fff');
-    } else if (id === 'rocket') {
-      ring(50,30,7,7,0,1.2,'#fff'); line([[43,48],[43,60]],1,'#fff'); line([[57,48],[57,60]],1,'#555');
-    } else if (id === 'heart') {
-      line([[23,34],[29,23],[40,20]],1.5,'#fff'); line([[67,70],[77,58],[82,43]],1.2,'#555');
-    } else if (id === 'skull') {
-      ring(50,40,30,28,0,1,'#fff'); line([[40,65],[40,78]],1,'#fff'); line([[50,65],[50,78]],1,'#fff'); line([[60,65],[60,78]],1,'#fff');
-    } else if (id === 'lightning') {
-      line([[54,10],[35,49],[48,49]],1.2,'#fff'); line([[43,88],[68,43]],1,'#555');
-    } else if (id === 'crown') {
-      dot(20,27,2,2,'#fff'); dot(50,15,2,2,'#fff'); dot(80,27,2,2,'#fff'); line([[20,79],[80,79]],1,'#555');
-    } else if (id === 'planet') {
-      ring(50,50,45,15,-.25,1.2,'#fff'); ring(50,50,27,27,0,1,'#555');
-    } else if (id === 'galaxy') {
-      dot(50,50,7,5,'#fff'); line([[50,50],[70,35],[82,30]],1,'#fff'); line([[50,50],[30,65],[18,70]],1,'#555');
-    } else if (id === 'dragon') {
-      line([[31,38],[42,48],[52,45]],1,'#fff'); line([[75,30],[86,29]],1,'#fff');
-      line([[34,60],[25,69],[15,68]],1,'#ddd'); ring(46,55,15,12,-.15,1,'#555');
-    } else if (id === 'wolf') {
-      line([[65,25],[72,18],[77,27]],1,'#fff'); line([[82,39],[91,34]],1,'#fff');
-      line([[30,51],[42,47],[53,51]],1,'#ddd');
-    } else if (id === 'shark') {
-      line([[48,43],[50,27],[54,42]],1,'#fff'); line([[72,54],[84,53]],1,'#fff');
-      line([[38,48],[48,45],[58,45]],1,'#ddd');
-    } else if (id === 'snake') {
-      line([[20,75],[34,69],[48,70]],1,'#fff'); line([[65,48],[57,38],[60,28]],1,'#ddd'); dot(83,22,1,1,'#fff');
-    } else if (id === 'butterfly') {
-      line([[45,45],[30,28],[20,28]],1,'#fff'); line([[55,45],[70,28],[80,28]],1,'#fff');
-      dot(28,40,3,4,'#fff'); dot(72,40,3,4,'#fff'); line([[50,40],[50,72]],1,'#ddd');
-    } else if (id === 'fox') {
-      line([[29,31],[34,18],[38,29]],1,'#fff'); line([[62,29],[71,18],[74,32]],1,'#fff');
-      line([[42,55],[50,74],[58,55]],1,'#ddd');
-    } else if (id === 'eagle') {
-      line([[37,37],[20,25],[10,27]],1,'#fff'); line([[63,37],[80,25],[90,27]],1,'#fff');
-      line([[50,42],[50,67]],1,'#ddd'); line([[45,76],[50,86],[55,76]],1,'#fff');
-    } else if (id === 'turtle') {
-      ring(50,52,25,17,0,1,'#fff'); line([[50,35],[50,69]],1,'#555'); line([[28,52],[72,52]],1,'#ddd');
-    } else if (id === 'octopus') {
-      ring(50,35,19,17,0,1,'#fff'); line([[35,62],[27,76],[20,83]],1,'#fff'); line([[57,62],[66,76],[74,84]],1,'#ddd');
-    } else if (id === 'crab') {
-      ring(50,52,22,14,0,1,'#fff'); line([[17,35],[12,29]],1,'#fff'); line([[83,35],[88,29]],1,'#fff');
-      line([[35,55],[50,60],[65,55]],1,'#ddd');
-    }
-    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
-  }
-
-  // Resample every silhouette onto the same particle population. This keeps
-  // the wordmark and shapes equally detailed instead of thinning large shapes.
   function hash01(n) {
     const v = Math.sin(n) * 43758.5453;
     return v - Math.floor(v);
   }
   function targetFor(pts, i, count) {
-    if (!pts.length) return { x:W / 2, y:H / 2, z:0 };
+    if (!pts.length) return { x: W / 2, y: H / 2, z: 0, light: .72 };
     const q = pts[Math.floor(i * pts.length / count) % pts.length] || pts[0];
     const spread = pts.length < count ? gap * .9 : gap * .42;
     return {
-      x:q.x + (hash01(i + 1) - .5) * spread,
-      y:q.y + (hash01(i + 1009) - .5) * spread,
-      z:q.z, light:q.light ?? .72
+      x: q.x + (hash01(i + 1) - .5) * spread,
+      y: q.y + (hash01(i + 1009) - .5) * spread,
+      z: q.z, light: q.light ?? .72
     };
   }
 
   function build() {
-    readColor();
-    if (!colorInit) { curRGB = tgtRGB.slice(); color = 'rgb(' + curRGB.join(',') + ')'; colorInit = true; }
+    snapColor();
     W = hero.clientWidth || word.offsetWidth || 600;
     H = hero.clientHeight || word.offsetHeight || 180;
-    // Sample at the original stage size, then enlarge the silhouettes. This
-    // preserves the exact particle population and the responsive wordmark fit.
     const baseH = H / SCALE;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const lite = document.documentElement.dataset.lite === 'true';
     PADY = Math.round(H * .75);
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round((H + PADY * 2) * dpr);
-    canvas.style.top = (-PADY) + 'px'; canvas.style.height = (H + PADY * 2) + 'px';
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round((H + PADY * 2) * dpr);
+    canvas.style.top = (-PADY) + 'px';
+    canvas.style.height = (H + PADY * 2) + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, PADY * dpr);
     pixelRatio = dpr;
-    particleImage = null; dirtyRect = null;
+    particleImage = null;
+    dirtyRect = null;
     try { particleImage = ctx.createImageData(canvas.width, canvas.height); } catch {}
     if (!particleImage) return false;
     gap = lite ? Math.max(3, Math.round(W / 180)) : Math.max(2, Math.round(W / 340));
     const SS = 1.5, SW = Math.round(W * SS), SH = Math.round(baseH * SS);
-    const off = document.createElement('canvas'); off.width = SW; off.height = SH;
+    const off = document.createElement('canvas');
+    off.width = SW;
+    off.height = SH;
     const octx = off.getContext('2d');
     if (!octx) return false;
-    const sample = (draw, scale = 1, shaded = false) => {
-      octx.setTransform(1,0,0,1,0,0); octx.globalCompositeOperation = 'source-over'; octx.globalAlpha = 1;
-      octx.clearRect(0,0,SW,SH); draw(octx,SW,SH);
+    const sample = (draw, scale = 1) => {
+      octx.setTransform(1, 0, 0, 1, 0, 0);
+      octx.globalCompositeOperation = 'source-over';
+      octx.globalAlpha = 1;
+      octx.clearRect(0, 0, SW, SH);
+      draw(octx, SW, SH);
       let data;
-      try { data = octx.getImageData(0,0,SW,SH).data; } catch { return []; }
+      try { data = octx.getImageData(0, 0, SW, SH).data; } catch { return []; }
       const pts = [], step = Math.max(1, Math.round(gap * SS));
       for (let y = 0; y < SH; y += step) for (let x = 0; x < SW; x += step) {
         const pixel = (y * SW + x) * 4;
         if (data[pixel + 3] > 80) {
           const bx = x / SS, by = y / SS;
-          const light = shaded ? Math.max(0, Math.min(1, (data[pixel] + data[pixel + 1] + data[pixel + 2]) / 765)) : .72;
           pts.push({
             x: W / 2 + (bx - W / 2) * scale,
             y: H / 2 + (by - baseH / 2) * scale,
-            z: shaded ? (light - .5) * 1.1 + (Math.random() - .5) * .16 : (Math.random() * 2 - 1) * .85,
-            light
+            z: (Math.random() * 2 - 1) * .85,
+            light: .72
           });
         }
       }
@@ -1455,7 +1163,9 @@
       let fs = fontSize * SS;
       c.font = '400 ' + fs + 'px "Anthropic Serif Text", Georgia, "Times New Roman", serif';
       try { c.letterSpacing = '0.06em'; } catch {}
-      c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillStyle = '#000';
       const inkW = c.measureText ? c.measureText('EVOREZ').width : 0;
       if (inkW > sw * .98) {
         fs *= sw * .98 / inkW;
@@ -1465,28 +1175,23 @@
     });
     if (textPoints.length <= 40) return false;
 
-    shapePoints = {};
-    let maxPoints = textPoints.length;
-    for (const shape of SHAPES) {
-      if (shape.id === 'ball') continue;
-      const pts = sample((c, sw, sh) => drawShape(c, shape.id, sw, sh), SCALE, true);
-      shapePoints[shape.id] = pts.length > 20 ? pts : textPoints;
-      if (BUDGET_SHAPE_IDS.has(shape.id)) maxPoints = Math.max(maxPoints, shapePoints[shape.id].length);
-    }
     const cap = lite ? 1200 : (W < 500 ? 2200 : 3600);
-    const count = Math.min(cap, maxPoints);
+    const count = Math.min(cap, textPoints.length);
     particles = [];
     ballRadius = Math.min(W * .28, baseH * .42, 150) * SCALE;
     for (let i = 0; i < count; i++) {
       const q = targetFor(textPoints, i, count);
-      const theta = Math.random() * Math.PI * 2, phi = Math.acos(2 * Math.random() - 1), radial = Math.pow(Math.random(), 1 / 3);
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      const radial = Math.pow(Math.random(), 1 / 3);
       particles.push({
-        hx:q.x, hy:q.y, hz:q.z, tx:q.x, ty:q.y, tz:q.z, tl:q.light,
-        ux:Math.sin(phi) * Math.cos(theta) * radial,
-        uy:Math.sin(phi) * Math.sin(theta) * radial,
-        uz:Math.cos(phi) * radial,
-        x:q.x, y:q.y, z:q.z, light:q.light, hl:q.light, vx:0, vy:0, vz:0, s:.88 + Math.random() * .24,
-        visible:true, morph:null
+        hx: q.x, hy: q.y, hz: q.z, tx: q.x, ty: q.y, tz: q.z, tl: q.light,
+        ux: Math.sin(phi) * Math.cos(theta) * radial,
+        uy: Math.sin(phi) * Math.sin(theta) * radial,
+        uz: Math.cos(phi) * radial,
+        x: q.x, y: q.y, z: q.z, light: q.light, hl: q.light,
+        vx: 0, vy: 0, vz: 0, s: .88 + Math.random() * .24,
+        visible: true, morph: null
       });
     }
     return particles.length > 40;
@@ -1508,23 +1213,20 @@
     if (mode === 'ball') { updateBallTargets(); return; }
     if (mode === TEXT) {
       for (const p of particles) { p.hx = p.tx; p.hy = p.ty; p.hz = p.tz; p.hl = p.tl; }
-      return;
     }
-    const pts = shapePoints[mode] || textPoints;
-    particles.forEach((p, i) => {
-      const q = targetFor(pts, i, particles.length);
-      p.hx = q.x; p.hy = q.y; p.hz = q.z; p.hl = q.light;
-    });
   }
   function transitionTo(mode, snap = false) {
-    if (!particles.length || (!snap && !canRunMotion())) return;
+    if (!particles.length || (mode !== TEXT && mode !== 'ball')) return;
+    if (reduced.matches) snap = true;
     morphMode = mode;
-    hero.dataset.evzMorph = mode; hero.dataset.evzStage = mode;
+    hero.dataset.evzMorph = mode;
+    hero.dataset.evzStage = mode;
     setTargets(mode);
     const now = performance.now();
     transitionActive = !snap;
     for (const p of particles) {
-      p.visible = true; p.vx = p.vy = p.vz = 0;
+      p.visible = true;
+      p.vx = p.vy = p.vz = 0;
       if (snap) {
         p.x = p.hx; p.y = p.hy; p.z = p.hz; p.light = p.hl; p.morph = null;
       } else {
@@ -1532,15 +1234,16 @@
         const distance = Math.sqrt(dx * dx + dy * dy), len = distance || 1;
         const curve = (Math.random() - .5) * Math.min(48, distance * .22);
         p.morph = {
-          sx:p.x, sy:p.y, sz:p.z, tx:p.hx, ty:p.hy, tz:p.hz, dx, dy,
-          cx:-dy / len * curve, cy:dx / len * curve,
-          start:now, delay:Math.random() * 45, duration:560 + Math.random() * 220,
-          lift:(Math.random() - .5) * .7, sl:p.light, tl:p.hl
+          sx: p.x, sy: p.y, sz: p.z, tx: p.hx, ty: p.hy, tz: p.hz, dx, dy,
+          cx: -dy / len * curve, cy: dx / len * curve,
+          start: now, delay: Math.random() * 45, duration: 560 + Math.random() * 220,
+          lift: (Math.random() - .5) * .7, sl: p.light, tl: p.hl
         };
       }
     }
     if (snap) {
-      transitionActive = false; dirtyRect = null;
+      transitionActive = false;
+      dirtyRect = null;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       draw();
@@ -1567,100 +1270,34 @@
     }
     return active;
   }
-  function formBall(snap = false) {
-    clearTimeout(introTimer);
-    transitionTo('ball', snap);
-    introTimer = setTimeout(() => { if (!sequenceActive && animationsEnabled) transitionTo(TEXT); }, snap ? 1000 : 800);
+
+  function clearBallTimers() {
+    clearTimeout(ballTimer); ballTimer = 0;
+    clearTimeout(returnTimer); returnTimer = 0;
   }
-  function stageDuration(mode) { return mode === TEXT ? 900 : 1250; }
-  function stopSequence(preserveTouch = false) {
-    const wasActive = sequenceActive;
-    sequenceActive = false;
-    sequenceFromAutoplay = false;
-    touchBallOnly = false;
-    manualTouch = false;
-    clearTimeout(sequenceTimer); sequenceTimer = 0;
-    clearTimeout(introTimer); introTimer = 0;
-    clearTimeout(autoplayTimer); autoplayTimer = 0;
-    if (!preserveTouch) {
-      clearTimeout(touchTapTimer); touchTapTimer = 0;
-      lastTouchTapAt = 0; touchGesture = null;
-    }
+  function stopBall(snap = false) {
+    clearBallTimers();
+    const wasBall = ballActive || morphMode === 'ball';
+    ballActive = false;
     hero.dataset.evzPlaying = 'false';
-    if (heroStarted && particles.length && (wasActive || morphMode === 'ball')) transitionTo(TEXT, true);
+    if (snap && wasBall && heroStarted && particles.length) transitionTo(TEXT, true);
   }
-  function advanceSequence() {
-    if (!sequenceActive) return;
-    if (sequenceFromAutoplay && !animationsEnabled) { stopSequence(); return; }
-    const nextIndex = (sequenceIndex + 1) % SEQUENCE.length;
-    // Ball-only touch sequences return to the wordmark before the gallery.
-    if (touchBallOnly && nextIndex > 1) {
-      stopSequence();
-      return;
-    }
-    sequenceIndex = nextIndex;
-    const mode = SEQUENCE[sequenceIndex];
-    transitionTo(mode, false);
-    hero.dataset.evzSequenceIndex = String(sequenceIndex);
-    clearTimeout(sequenceTimer);
-    sequenceTimer = setTimeout(advanceSequence, stageDuration(mode));
-  }
-  function startSequence(fromAutoplay = false, ballOnly = false) {
-    if (!heroStarted || !canRunMotion() || (fromAutoplay && !animationsEnabled)) return;
-    // A manual tap can restart an auto-started sequence; repeated taps during
-    // a manual sequence keep the existing disturb-only behavior.
-    if (sequenceActive && (fromAutoplay || !sequenceFromAutoplay)) return;
-    clearTimeout(autoplayTimer); autoplayTimer = 0;
-    clearTimeout(introTimer); clearTimeout(sequenceTimer);
-    introTimer = 0; sequenceTimer = 0;
-    sequenceActive = true; sequenceFromAutoplay = fromAutoplay;
-    touchBallOnly = ballOnly || (!animationsEnabled && !fromAutoplay);
-    sequenceIndex = -1; hero.dataset.evzPlaying = 'true';
-    advanceSequence();
-  }
-  function scheduleAutoplay(delay = AUTOPLAY_DELAY) {
-    clearTimeout(autoplayTimer); autoplayTimer = 0;
-    if (!heroStarted || !animationsEnabled || reduced.matches || sequenceActive) return;
-    autoplayTimer = setTimeout(() => {
-      autoplayTimer = 0;
-      if (heroStarted && animationsEnabled && !sequenceActive && !reduced.matches) startSequence(true);
-    }, delay);
-  }
-  function syncAnimations(enabled) {
-    animationsEnabled = enabled;
-    manualTouch = false;
-    clearTimeout(touchTapTimer); touchTapTimer = 0;
-    lastTouchTapAt = 0; touchGesture = null;
-    if (!animationsEnabled) {
-      clearTimeout(autoplayTimer); autoplayTimer = 0;
-      clearTimeout(introTimer); introTimer = 0;
-      clearTimeout(sequenceTimer); sequenceTimer = 0;
-      sequenceActive = false; sequenceFromAutoplay = false; touchBallOnly = false;
-      if (raf) { cancelAnimationFrame(raf); raf = 0; }
-      hero.dataset.evzPlaying = 'false';
-      // Leave a static wordmark, never a running particle frame.
-      if (heroStarted && particles.length) transitionTo(TEXT, true);
-      return;
-    }
-    if (!sequenceActive) touchBallOnly = false;
-    if (!heroStarted) { startHero(); return; }
-    scheduleAutoplay();
-    ensureLoop();
-  }
-  function rebuild() {
-    if (!heroStarted || !build()) return false;
-    const mode = morphMode;
-    if (sequenceActive) {
-      const next = SEQUENCE[sequenceIndex] || TEXT;
-      transitionTo(next, true);
-      clearTimeout(sequenceTimer); sequenceTimer = setTimeout(advanceSequence, stageDuration(next));
-    } else {
-      transitionTo(mode, true);
-      if (mode === 'ball') {
-        clearTimeout(introTimer); introTimer = setTimeout(() => { if (!sequenceActive && animationsEnabled) transitionTo(TEXT); }, 800);
-      }
-    }
-    draw(); ensureLoop(); return true;
+  function formBall() {
+    if (!heroStarted || !particles.length || reduced.matches) return;
+    clearBallTimers();
+    ballActive = true;
+    hero.dataset.evzPlaying = 'true';
+    transitionTo('ball', false);
+    // A double tap shows a particle ball, then returns to the particle wordmark.
+    ballTimer = setTimeout(() => {
+      ballTimer = 0;
+      transitionTo(TEXT, false);
+      returnTimer = setTimeout(() => {
+        returnTimer = 0;
+        ballActive = false;
+        hero.dataset.evzPlaying = 'false';
+      }, 800);
+    }, 1000);
   }
 
   function drawParticles() {
@@ -1712,7 +1349,7 @@
       dirtyRect = null;
       return;
     }
-    const next = { x:minDirtyX, y:minDirtyY, w:maxDirtyX - minDirtyX + 1, h:maxDirtyY - minDirtyY + 1 };
+    const next = { x: minDirtyX, y: minDirtyY, w: maxDirtyX - minDirtyX + 1, h: maxDirtyY - minDirtyY + 1 };
     if (dirtyRect && (next.x > dirtyRect.x || next.y > dirtyRect.y || next.x + next.w < dirtyRect.x + dirtyRect.w || next.y + next.h < dirtyRect.y + dirtyRect.h)) {
       ctx.clearRect(dirtyRect.x, dirtyRect.y, dirtyRect.w, dirtyRect.h);
     }
@@ -1720,80 +1357,91 @@
     dirtyRect = next;
   }
   function draw() {
-    ctx.globalCompositeOperation = 'source-over'; drawParticles();
+    ctx.globalCompositeOperation = 'source-over';
+    drawParticles();
   }
   function ensureLoop() {
-    if (!canRunMotion() || !heroStarted || raf || !window.requestAnimationFrame) return;
-    last = performance.now(); raf = requestAnimationFrame(frame);
+    if (!heroStarted || reduced.matches || raf || !window.requestAnimationFrame) return;
+    last = performance.now();
+    raf = requestAnimationFrame(frame);
   }
-  function frame() {
-    if (!canRunMotion() || !heroStarted) { raf = 0; return; }
-    const now = performance.now();
-    const dt = Math.min(50, Math.max(0, now - last)) / 16.7; last = now;
+  function frame(now) {
+    if (!heroStarted || reduced.matches) { raf = 0; return; }
+    const dt = Math.min(50, Math.max(0, now - last)) / 16.7;
+    last = now;
     const s = Math.max(dt, .2);
     if (morphMode === 'ball') {
-      ballSpin += .008 * s; updateBallTargets();
+      ballSpin += .008 * s;
+      updateBallTargets();
       for (const p of particles) p.light += (p.hl - p.light) * Math.min(1, .12 * s);
     }
     if (transitionActive) {
       const active = updateTransition(now);
-      stepColor(dt * 16.7); ctx.globalCompositeOperation = 'source-over'; drawParticles();
-      if (!active) { transitionActive = false; for (const p of particles) { p.vx = p.vy = p.vz = 0; } }
-      raf = requestAnimationFrame(frame); return;
+      draw();
+      if (!active) {
+        transitionActive = false;
+        for (const p of particles) { p.vx = p.vy = p.vz = 0; }
+      }
+      raf = requestAnimationFrame(frame);
+      return;
     }
     const R = Math.min(Math.max(W * .22 * SCALE, 72 * SCALE), 150 * SCALE), damp = Math.pow(.88, s);
     let maxDisp = 0, maxSpeed = 0;
     for (const p of particles) {
-      p.vx += (p.hx - p.x) * .02 * s; p.vy += (p.hy - p.y) * .02 * s; p.vz += (p.hz - p.z) * .03 * s;
+      p.vx += (p.hx - p.x) * .02 * s;
+      p.vy += (p.hy - p.y) * .02 * s;
+      p.vz += (p.hz - p.z) * .03 * s;
       if (pointer.inside) {
-        const dx = p.x - pointer.x, dy = p.y - pointer.y, d2 = dx * dx + dy * dy, Rr = pointer.down ? R : R * .55;
+        const dx = p.x - pointer.x, dy = p.y - pointer.y, d2 = dx * dx + dy * dy;
+        const Rr = pointer.down ? R : R * .55;
         if (d2 < Rr * Rr && d2 > .01) {
           const d = Math.sqrt(d2), fall = 1 - d / Rr;
-          p.vx += (dx / d) * fall * (pointer.down ? 2.4 : 1.1) * s; p.vy += (dy / d) * fall * (pointer.down ? 2.4 : 1.1) * s; p.vz += fall * 1.1 * s;
+          p.vx += (dx / d) * fall * (pointer.down ? 2.4 : 1.1) * s;
+          p.vy += (dy / d) * fall * (pointer.down ? 2.4 : 1.1) * s;
+          p.vz += fall * 1.1 * s;
         }
         const R2 = R * 1.3;
         if (d2 < R2 * R2) {
           const fall2 = 1 - Math.sqrt(d2) / R2, drag = pointer.down ? .16 : .06;
-          p.vx += pointer.vx * fall2 * drag * s; p.vy += pointer.vy * fall2 * drag * s;
+          p.vx += pointer.vx * fall2 * drag * s;
+          p.vy += pointer.vy * fall2 * drag * s;
         }
       }
-      p.vx *= damp; p.vy *= damp; p.vz *= damp; p.x += p.vx * s; p.y += p.vy * s; p.z += p.vz * s;
+      p.vx *= damp; p.vy *= damp; p.vz *= damp;
+      p.x += p.vx * s; p.y += p.vy * s; p.z += p.vz * s;
       if (p.z > 1.4) { p.z = 1.4; p.vz *= -.4; } else if (p.z < -1.4) { p.z = -1.4; p.vz *= -.4; }
       maxDisp = Math.max(maxDisp, Math.abs(p.hx - p.x) + Math.abs(p.hy - p.y) + Math.abs(p.hz - p.z) * 8);
       maxSpeed = Math.max(maxSpeed, Math.abs(p.vx) + Math.abs(p.vy) + Math.abs(p.vz));
     }
-    pointer.vx *= Math.pow(.8,s); pointer.vy *= Math.pow(.8,s);
-    const colorDelta = stepColor(dt * 16.7);
-    ctx.globalCompositeOperation = 'source-over';
-    drawParticles();
-    const ease = Math.min(1,.1 * s); tiltX += (targetRX - tiltX) * ease; tiltY += (targetRY - tiltY) * ease;
-    if (Math.abs(tiltX - lastTiltX) > .01 || Math.abs(tiltY - lastTiltY) > .01) {
-      hero.style.setProperty('--evz-rx',tiltX.toFixed(2) + 'deg'); hero.style.setProperty('--evz-ry',tiltY.toFixed(2) + 'deg');
-      lastTiltX = tiltX; lastTiltY = tiltY;
-    }
-    if (!touchTapTimer && morphMode !== 'ball' && !pointer.inside && maxDisp < .6 && maxSpeed < .08 && Math.abs(tiltX) < .02 && Math.abs(tiltY) < .02 && colorDelta < 2.5 && performance.now() - lastColorAt > (document.documentElement.hasAttribute('data-auto-wave') ? 2600 : 850)) {
+    pointer.vx *= Math.pow(.8, s);
+    pointer.vy *= Math.pow(.8, s);
+    draw();
+    if (!touchTapTimer && morphMode !== 'ball' && !pointer.inside && maxDisp < .6 && maxSpeed < .08) {
       raf = 0;
-      // Keep permission for an active manual sequence's future stages, but
-      // do not let a settled touch interaction re-enable ambient motion.
-      if (!sequenceActive) manualTouch = false;
       for (const p of particles) { p.x = p.hx; p.y = p.hy; p.z = p.hz; p.vx = p.vy = p.vz = 0; }
-      hero.style.setProperty('--evz-rx','0deg'); hero.style.setProperty('--evz-ry','0deg'); lastTiltX = 0; lastTiltY = 0; draw(); return;
+      draw();
+      return;
     }
     raf = requestAnimationFrame(frame);
   }
   function impulse(cx, cy) {
-    if (!heroStarted || !particles.length || !canRunMotion()) return;
-    const R = Math.min(Math.max(W * .22 * SCALE,72 * SCALE),150 * SCALE) * 1.7;
+    if (!heroStarted || !particles.length || reduced.matches) return;
+    const R = Math.min(Math.max(W * .22 * SCALE, 72 * SCALE), 150 * SCALE) * 1.7;
     for (const p of particles) {
-      const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx,dy);
+      const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy);
       if (d < R && d > .01) {
         const f = (1 - d / R) * (4 + Math.random() * 5);
-        p.vx += (dx / d) * f; p.vy += (dy / d) * f; p.vz += (1 - d / R) * (Math.random() * 3 - .6);
+        p.vx += (dx / d) * f;
+        p.vy += (dy / d) * f;
+        p.vz += (1 - d / R) * (Math.random() * 3 - .6);
       }
     }
     ensureLoop();
   }
-  function rel(e) { const r = hero.getBoundingClientRect(); return { x:e.clientX - r.left, y:e.clientY - r.top }; }
+  function rel(e) {
+    const r = hero.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
   function bump() { hero.dataset.bursts = String((+hero.dataset.bursts || 0) + 1); }
   function handleTouchTap(p, at, doubleCandidate = false) {
     const now = at || performance.now();
@@ -1801,38 +1449,42 @@
     clearTimeout(touchTapTimer); touchTapTimer = 0;
     if (isDouble) {
       lastTouchTapAt = 0;
-      if (sequenceActive) stopSequence();
-      else { clearTimeout(autoplayTimer); autoplayTimer = 0; }
-      manualTouch = true;
       bump();
-      startSequence(false, true);
+      formBall();
       return;
     }
     lastTouchTapAt = now;
     // Wait briefly so the second tap of a double tap can cancel this impulse.
     touchTapTimer = setTimeout(() => {
-      touchTapTimer = 0; lastTouchTapAt = 0;
+      touchTapTimer = 0;
+      lastTouchTapAt = 0;
       if (!heroStarted || reduced.matches) return;
-      if (sequenceActive) stopSequence();
-      else { clearTimeout(autoplayTimer); autoplayTimer = 0; }
-      manualTouch = true;
+      if (ballActive) stopBall(true);
       bump();
       impulse(p.x, p.y);
     }, TOUCH_DOUBLE_TAP_MS);
   }
+
   function startHero() {
     if (heroStarted) return;
     heroStarted = true;
-    // Start the delay before sampling so initialization does not extend it.
-    scheduleAutoplay();
     if (!build()) {
-      clearTimeout(autoplayTimer); autoplayTimer = 0;
-      canvas.remove(); heroStarted = false; return;
+      canvas.remove();
+      heroStarted = false;
+      return;
     }
-    canvasFontLoaded = fontLoaded; hero.classList.add('particles-on'); hero.dataset.evzPlaying = 'false';
-    hero.dataset.evzShapeCount = String(SHAPES.length);
-    if (animationsEnabled) formBall(true);
-    else transitionTo(TEXT, true);
+    canvasFontLoaded = fontLoaded;
+    hero.classList.add('particles-on');
+    hero.dataset.evzPlaying = 'false';
+    hero.dataset.evzShapeCount = '0';
+    transitionTo(TEXT, true);
+  }
+  function rebuild() {
+    if (!heroStarted || !build()) return false;
+    transitionTo(morphMode === 'ball' ? 'ball' : TEXT, true);
+    draw();
+    ensureLoop();
+    return true;
   }
   function refreshCanvasFont() { if (!heroStarted || canvasFontLoaded || !fontLoaded) return; canvasFontLoaded = rebuild(); }
   function startWhenFontReady() {
@@ -1854,41 +1506,39 @@
     const touchManual = e.pointerType === 'touch';
     if (touchManual) lastTouchPointerAt = performance.now();
     else if (isCompatibilityMouseEvent(e)) return;
-    if (!animationsEnabled && !touchManual) return;
-    if (touchManual) manualTouch = true;
     const p = rel(e);
     if (touchManual && touchGesture && touchGesture.id === e.pointerId && Math.hypot(p.x - touchGesture.x, p.y - touchGesture.y) > 12) touchGesture.moved = true;
-    pointer.vx = pointer.vx * .6 + (p.x - pointer.lx) * .4; pointer.vy = pointer.vy * .6 + (p.y - pointer.ly) * .4;
+    pointer.vx = pointer.vx * .6 + (p.x - pointer.lx) * .4;
+    pointer.vy = pointer.vy * .6 + (p.y - pointer.ly) * .4;
     pointer.x = p.x; pointer.y = p.y; pointer.lx = p.x; pointer.ly = p.y; pointer.inside = true;
-    if (W > 0 && H > 0) { targetRY = (p.x / W * 2 - 1) * 7; targetRX = -(p.y / H * 2 - 1) * 5; }
     ensureLoop();
   });
   hero.addEventListener('pointerdown', e => {
     if (!heroStarted || reduced.matches) return;
     const touchManual = e.pointerType === 'touch';
-    if (!touchManual) {
-      if (isCompatibilityMouseEvent(e)) return;
-      touchGesture = null;
-    }
-    if (!animationsEnabled && !touchManual) return;
+    if (!touchManual && isCompatibilityMouseEvent(e)) return;
     let doubleCandidate = false;
     if (touchManual) {
       lastTouchPointerAt = performance.now();
-      const at = e.timeStamp || performance.now();
-      doubleCandidate = lastTouchTapAt > 0 && at >= lastTouchTapAt && at - lastTouchTapAt <= TOUCH_DOUBLE_TAP_MS;
+      const now = performance.now();
+      doubleCandidate = lastTouchTapAt > 0 && now >= lastTouchTapAt && now - lastTouchTapAt <= TOUCH_DOUBLE_TAP_MS;
       clearTimeout(touchTapTimer); touchTapTimer = 0;
       if (!doubleCandidate) lastTouchTapAt = 0;
-      if (sequenceActive) stopSequence(true);
-      clearTimeout(autoplayTimer); autoplayTimer = 0;
-      manualTouch = true;
+      if (ballActive || morphMode === 'ball') stopBall(true);
+    } else {
+      touchGesture = null;
+      if (ballActive) stopBall(true);
     }
-    const p = rel(e); pointer.x = p.x; pointer.y = p.y; pointer.lx = p.x; pointer.ly = p.y; pointer.vx = 0; pointer.vy = 0; pointer.inside = true; pointer.down = true;
+    const p = rel(e);
+    pointer.x = p.x; pointer.y = p.y; pointer.lx = p.x; pointer.ly = p.y;
+    pointer.vx = 0; pointer.vy = 0; pointer.inside = true; pointer.down = true;
     try { hero.setPointerCapture(e.pointerId); } catch {}
     if (touchManual) {
-      touchGesture = { id:e.pointerId, x:p.x, y:p.y, moved:false, doubleCandidate };
+      touchGesture = { id: e.pointerId, x: p.x, y: p.y, moved: false, doubleCandidate };
       ensureLoop();
     } else {
-      bump(); startSequence(); impulse(p.x,p.y);
+      bump();
+      impulse(p.x, p.y);
     }
   });
   const endPointer = e => {
@@ -1896,12 +1546,14 @@
     else if (isCompatibilityMouseEvent(e)) { pointer.down = false; return; }
     const gesture = touchGesture && touchGesture.id === e.pointerId ? touchGesture : null;
     if (gesture) touchGesture = null;
-    pointer.down = false; ensureLoop();
+    pointer.down = false;
+    if (e.pointerType === 'touch') pointer.inside = false;
+    ensureLoop();
     if (gesture && gesture.moved) {
       clearTimeout(touchTapTimer); touchTapTimer = 0;
       lastTouchTapAt = 0;
     }
-    if (gesture && !gesture.moved && e.type === 'pointerup') handleTouchTap(rel(e), e.timeStamp, gesture.doubleCandidate);
+    if (gesture && !gesture.moved && e.type === 'pointerup') handleTouchTap(rel(e), performance.now(), gesture.doubleCandidate);
   };
   hero.addEventListener('pointerup', endPointer);
   hero.addEventListener('pointercancel', e => {
@@ -1912,28 +1564,36 @@
       clearTimeout(touchTapTimer); touchTapTimer = 0;
       lastTouchTapAt = 0;
     }
-    pointer.down = false; ensureLoop();
+    pointer.down = false;
+    if (e.pointerType === 'touch') pointer.inside = false;
+    ensureLoop();
   });
-  hero.addEventListener('pointerleave', () => { pointer.inside = false; pointer.down = false; targetRX = 0; targetRY = 0; ensureLoop(); });
+  hero.addEventListener('pointerleave', () => {
+    pointer.inside = false;
+    pointer.down = false;
+    ensureLoop();
+  });
   hero.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!animationsEnabled || reduced.matches) return; bump(); startSequence(); impulse(W / 2,H / 2); }
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (reduced.matches) return;
+      if (ballActive) stopBall(true);
+      bump();
+      impulse(W / 2, H / 2);
+    }
   });
-  window.__evzBurst = (x,y) => { if (!animationsEnabled || reduced.matches) return; bump(); startSequence(); impulse(x ?? W / 2,y ?? H / 2); };
-  window.__evzStartSequence = startSequence;
-  window.__evzStopSequence = stopSequence;
-  window.__evzShowShape = id => {
-    if (!animationsEnabled || (id !== TEXT && !SHAPES.some(shape => shape.id === id))) return;
-    stopSequence(); transitionTo(id,true);
+  window.__evzBurst = (x, y) => {
+    if (reduced.matches) return;
+    if (ballActive) stopBall(true);
+    bump();
+    impulse(x ?? W / 2, y ?? H / 2);
   };
-  window.addEventListener('evorez-animations-change', event => {
-    syncAnimations(!event.detail || event.detail.enabled !== false);
-  });
 
   new MutationObserver(records => {
-    readColor(); lastColorAt = performance.now();
+    snapColor();
     if (heroStarted && records.some(record => record.attributeName === 'data-lite')) rebuild();
-    ensureLoop();
-  }).observe(document.documentElement,{ attributes:true, attributeFilter:['data-accent','data-base','data-lite'] });
+    else if (heroStarted) { draw(); ensureLoop(); }
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-accent', 'data-base', 'data-lite'] });
   let resizeTimer = 0;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
@@ -1941,7 +1601,7 @@
       const nextW = hero.clientWidth || word.offsetWidth || W, nextH = hero.clientHeight || word.offsetHeight || H;
       if (nextW === W && nextH === H) return;
       rebuild();
-    },160);
+    }, 160);
   });
 })();
 </script>

@@ -2,7 +2,7 @@
 (() => {
   const de = document.documentElement;
   const store = { get(k){try{return localStorage.getItem(k)}catch{return null}}, set(k,v){try{localStorage.setItem(k,v)}catch{}} };
-  de.dataset.animations = store.get('evorez-animations') === '0' ? 'off' : 'on';
+  de.dataset.animations = de.dataset.particlesOnly === 'true' ? 'off' : (store.get('evorez-animations') === '0' ? 'off' : 'on');
   if (!location.pathname.startsWith('/executing/')) return;
   const validBase = ['white','black'];
   const validAccent = ['neutral','red','green','blue','purple','golden','chocolate'];
@@ -70,11 +70,12 @@
 })();
 // Keep policy HTML readable without JS and use it as the only source of policy text.
 (() => {
+  const particlesOnly = document.documentElement.dataset.particlesOnly === 'true';
   const nav = document.querySelector('nav[aria-label="Executing"]');
   if (!nav || !window.fetch) return;
   const home = nav.classList.contains('executing-links');
   const lite = () => document.documentElement.dataset.lite === 'true';
-  const motionOff = () => document.documentElement.dataset.animations === 'off';
+  const motionOff = () => particlesOnly || document.documentElement.dataset.animations === 'off';
   const links = Array.from(nav.querySelectorAll('a'));
   const paths = links.map(a => a.pathname);
   const main = home ? document.createElement('div') : document.querySelector('main');
@@ -322,7 +323,7 @@
       el.style.setProperty('--order', Math.min(count, 6));
     });
     const showAll = () => targets.forEach(el => el.classList.add('in'));
-    if ('IntersectionObserver' in window && !reduced.matches) {
+    if (!particlesOnly && 'IntersectionObserver' in window && !reduced.matches) {
       const io = new IntersectionObserver(entries => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
