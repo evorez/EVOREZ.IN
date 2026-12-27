@@ -31,6 +31,7 @@ clean();
 
 // Core site
 copyDir(join(root, "executing"), join(site, "executing"));
+copyDir(join(root, "evo"), join(site, "evo"));
 copyFile(join(root, "index.html"), join(site, "index.html"));
 copyFile(join(root, "_headers"), join(site, "_headers"));
 copyFile(join(root, "_redirects"), join(site, "_redirects"));
