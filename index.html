@@ -651,7 +651,7 @@
   </header>
   <main class="wrap"><div class="stack">
     <div class="lead">
-    <div class="evz-hero" id="evzHero" role="button" tabindex="0" aria-label="Evorez — tap to play the particle sequence; drag to disturb the particles" title="Tap to play · drag to disturb"><h1 class="evz-word">EVOREZ</h1></div>
+    <div class="evz-hero" id="evzHero" role="button" tabindex="0" aria-label="Evorez — single tap for an impulse, double tap for the ball; drag to disturb the particles" title="Single tap: impulse · Double tap: ball · drag to disturb"><h1 class="evz-word">EVOREZ</h1></div>
     <nav class="links" aria-label="Quick links">
       <a href="#projects" class="accent" hidden style="display:none!important"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="evz-brand">Evorez Labs</span></a>
       <a href="mailto:evorez.in@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>Email</a>
@@ -1076,15 +1076,17 @@
   let canvasFontLoaded = false;
   let fontStartTimer = 0;
   let introTimer = 0, sequenceTimer = 0, autoplayTimer = 0;
-  let sequenceActive = false, sequenceIndex = -1, sequenceFromAutoplay = false;
+  let sequenceActive = false, sequenceIndex = -1, sequenceFromAutoplay = false, touchBallOnly = false;
   let animationsEnabled = document.documentElement.dataset.animations !== 'off';
-  // Ambient/autoplay motion follows the preference. A touch-initiated
-  // ball/impulse is an explicit manual exception; mouse and keyboard stay gated.
+  // Ambient/autoplay motion follows the preference. Touch single taps
+  // impulse and double taps form a ball; off-mode mouse/keyboard stay gated.
   let manualTouch = false;
+  let touchTapTimer = 0, lastTouchTapAt = 0, touchGesture = null;
+  const TOUCH_DOUBLE_TAP_MS = 600;
   const pointer = { x: 0, y: 0, inside: false, down: false, vx: 0, vy: 0, lx: 0, ly: 0 };
   let tiltX = 0, tiltY = 0, targetRX = 0, targetRY = 0, lastTiltX = 0, lastTiltY = 0;
   function canRunMotion() {
-    return !reduced.matches && (animationsEnabled || manualTouch);
+    return !reduced.matches && (animationsEnabled || manualTouch || touchTapTimer);
   }
 
   function parseRGB(c) {
@@ -1564,14 +1566,19 @@
     introTimer = setTimeout(() => { if (!sequenceActive && animationsEnabled) transitionTo(TEXT); }, snap ? 1000 : 800);
   }
   function stageDuration(mode) { return mode === TEXT ? 900 : 1250; }
-  function stopSequence() {
+  function stopSequence(preserveTouch = false) {
     const wasActive = sequenceActive;
     sequenceActive = false;
     sequenceFromAutoplay = false;
+    touchBallOnly = false;
     manualTouch = false;
     clearTimeout(sequenceTimer); sequenceTimer = 0;
     clearTimeout(introTimer); introTimer = 0;
     clearTimeout(autoplayTimer); autoplayTimer = 0;
+    if (!preserveTouch) {
+      clearTimeout(touchTapTimer); touchTapTimer = 0;
+      lastTouchTapAt = 0; touchGesture = null;
+    }
     hero.dataset.evzPlaying = 'false';
     if (heroStarted && particles.length && (wasActive || morphMode === 'ball')) transitionTo(TEXT, true);
   }
@@ -1579,9 +1586,8 @@
     if (!sequenceActive) return;
     if (sequenceFromAutoplay && !animationsEnabled) { stopSequence(); return; }
     const nextIndex = (sequenceIndex + 1) % SEQUENCE.length;
-    // With animations off, a touch may form the ball and return to the
-    // wordmark, but must not enter the shape gallery (trex, star, heart, …).
-    if (!animationsEnabled && manualTouch && nextIndex > 1) {
+    // Ball-only touch sequences return to the wordmark before the gallery.
+    if (touchBallOnly && nextIndex > 1) {
       stopSequence();
       return;
     }
@@ -1592,7 +1598,7 @@
     clearTimeout(sequenceTimer);
     sequenceTimer = setTimeout(advanceSequence, stageDuration(mode));
   }
-  function startSequence(fromAutoplay = false) {
+  function startSequence(fromAutoplay = false, ballOnly = false) {
     if (!heroStarted || !canRunMotion() || (fromAutoplay && !animationsEnabled)) return;
     // A manual tap can restart an auto-started sequence; repeated taps during
     // a manual sequence keep the existing disturb-only behavior.
@@ -1601,6 +1607,7 @@
     clearTimeout(introTimer); clearTimeout(sequenceTimer);
     introTimer = 0; sequenceTimer = 0;
     sequenceActive = true; sequenceFromAutoplay = fromAutoplay;
+    touchBallOnly = ballOnly || (!animationsEnabled && !fromAutoplay);
     sequenceIndex = -1; hero.dataset.evzPlaying = 'true';
     advanceSequence();
   }
@@ -1615,17 +1622,20 @@
   function syncAnimations(enabled) {
     animationsEnabled = enabled;
     manualTouch = false;
+    clearTimeout(touchTapTimer); touchTapTimer = 0;
+    lastTouchTapAt = 0; touchGesture = null;
     if (!animationsEnabled) {
       clearTimeout(autoplayTimer); autoplayTimer = 0;
       clearTimeout(introTimer); introTimer = 0;
       clearTimeout(sequenceTimer); sequenceTimer = 0;
-      sequenceActive = false; sequenceFromAutoplay = false;
+      sequenceActive = false; sequenceFromAutoplay = false; touchBallOnly = false;
       if (raf) { cancelAnimationFrame(raf); raf = 0; }
       hero.dataset.evzPlaying = 'false';
       // Leave a static wordmark, never a running particle frame.
       if (heroStarted && particles.length) transitionTo(TEXT, true);
       return;
     }
+    if (!sequenceActive) touchBallOnly = false;
     if (!heroStarted) { startHero(); return; }
     scheduleAutoplay();
     ensureLoop();
@@ -1754,7 +1764,7 @@
       hero.style.setProperty('--evz-rx',tiltX.toFixed(2) + 'deg'); hero.style.setProperty('--evz-ry',tiltY.toFixed(2) + 'deg');
       lastTiltX = tiltX; lastTiltY = tiltY;
     }
-    if (morphMode !== 'ball' && !pointer.inside && maxDisp < .6 && maxSpeed < .08 && Math.abs(tiltX) < .02 && Math.abs(tiltY) < .02 && colorDelta < 2.5 && performance.now() - lastColorAt > (document.documentElement.hasAttribute('data-auto-wave') ? 2600 : 850)) {
+    if (!touchTapTimer && morphMode !== 'ball' && !pointer.inside && maxDisp < .6 && maxSpeed < .08 && Math.abs(tiltX) < .02 && Math.abs(tiltY) < .02 && colorDelta < 2.5 && performance.now() - lastColorAt > (document.documentElement.hasAttribute('data-auto-wave') ? 2600 : 850)) {
       raf = 0;
       // Keep permission for an active manual sequence's future stages, but
       // do not let a settled touch interaction re-enable ambient motion.
@@ -1778,6 +1788,31 @@
   }
   function rel(e) { const r = hero.getBoundingClientRect(); return { x:e.clientX - r.left, y:e.clientY - r.top }; }
   function bump() { hero.dataset.bursts = String((+hero.dataset.bursts || 0) + 1); }
+  function handleTouchTap(p, at, doubleCandidate = false) {
+    const now = at || performance.now();
+    const isDouble = doubleCandidate || (lastTouchTapAt > 0 && now >= lastTouchTapAt && now - lastTouchTapAt <= TOUCH_DOUBLE_TAP_MS);
+    clearTimeout(touchTapTimer); touchTapTimer = 0;
+    if (isDouble) {
+      lastTouchTapAt = 0;
+      if (sequenceActive) stopSequence();
+      else { clearTimeout(autoplayTimer); autoplayTimer = 0; }
+      manualTouch = true;
+      bump();
+      startSequence(false, true);
+      return;
+    }
+    lastTouchTapAt = now;
+    // Wait briefly so the second tap of a double tap can cancel this impulse.
+    touchTapTimer = setTimeout(() => {
+      touchTapTimer = 0; lastTouchTapAt = 0;
+      if (!heroStarted || reduced.matches) return;
+      if (sequenceActive) stopSequence();
+      else { clearTimeout(autoplayTimer); autoplayTimer = 0; }
+      manualTouch = true;
+      bump();
+      impulse(p.x, p.y);
+    }, TOUCH_DOUBLE_TAP_MS);
+  }
   function startHero() {
     if (heroStarted) return;
     heroStarted = true;
@@ -1812,7 +1847,9 @@
     const touchManual = e.pointerType === 'touch';
     if (!animationsEnabled && !touchManual) return;
     if (touchManual) manualTouch = true;
-    const p = rel(e); pointer.vx = pointer.vx * .6 + (p.x - pointer.lx) * .4; pointer.vy = pointer.vy * .6 + (p.y - pointer.ly) * .4;
+    const p = rel(e);
+    if (touchManual && touchGesture && touchGesture.id === e.pointerId && Math.hypot(p.x - touchGesture.x, p.y - touchGesture.y) > 12) touchGesture.moved = true;
+    pointer.vx = pointer.vx * .6 + (p.x - pointer.lx) * .4; pointer.vy = pointer.vy * .6 + (p.y - pointer.ly) * .4;
     pointer.x = p.x; pointer.y = p.y; pointer.lx = p.x; pointer.ly = p.y; pointer.inside = true;
     if (W > 0 && H > 0) { targetRY = (p.x / W * 2 - 1) * 7; targetRX = -(p.y / H * 2 - 1) * 5; }
     ensureLoop();
@@ -1820,14 +1857,46 @@
   hero.addEventListener('pointerdown', e => {
     if (!heroStarted || reduced.matches) return;
     const touchManual = e.pointerType === 'touch';
+    if (!touchManual) touchGesture = null;
     if (!animationsEnabled && !touchManual) return;
-    if (touchManual) manualTouch = true;
+    let doubleCandidate = false;
+    if (touchManual) {
+      const at = e.timeStamp || performance.now();
+      doubleCandidate = lastTouchTapAt > 0 && at >= lastTouchTapAt && at - lastTouchTapAt <= TOUCH_DOUBLE_TAP_MS;
+      clearTimeout(touchTapTimer); touchTapTimer = 0;
+      if (!doubleCandidate) lastTouchTapAt = 0;
+      if (sequenceActive) stopSequence(true);
+      clearTimeout(autoplayTimer); autoplayTimer = 0;
+      manualTouch = true;
+    }
     const p = rel(e); pointer.x = p.x; pointer.y = p.y; pointer.lx = p.x; pointer.ly = p.y; pointer.vx = 0; pointer.vy = 0; pointer.inside = true; pointer.down = true;
     try { hero.setPointerCapture(e.pointerId); } catch {}
-    bump(); startSequence(); impulse(p.x,p.y);
+    if (touchManual) {
+      touchGesture = { id:e.pointerId, x:p.x, y:p.y, moved:false, doubleCandidate };
+      ensureLoop();
+    } else {
+      bump(); startSequence(); impulse(p.x,p.y);
+    }
   });
-  const endPointer = () => { pointer.down = false; ensureLoop(); };
-  hero.addEventListener('pointerup', endPointer); hero.addEventListener('pointercancel', endPointer);
+  const endPointer = e => {
+    const gesture = touchGesture && touchGesture.id === e.pointerId ? touchGesture : null;
+    if (gesture) touchGesture = null;
+    pointer.down = false; ensureLoop();
+    if (gesture && gesture.moved) {
+      clearTimeout(touchTapTimer); touchTapTimer = 0;
+      lastTouchTapAt = 0;
+    }
+    if (gesture && !gesture.moved && e.type === 'pointerup') handleTouchTap(rel(e), e.timeStamp, gesture.doubleCandidate);
+  };
+  hero.addEventListener('pointerup', endPointer);
+  hero.addEventListener('pointercancel', e => {
+    if (touchGesture && touchGesture.id === e.pointerId) {
+      touchGesture = null;
+      clearTimeout(touchTapTimer); touchTapTimer = 0;
+      lastTouchTapAt = 0;
+    }
+    pointer.down = false; ensureLoop();
+  });
   hero.addEventListener('pointerleave', () => { pointer.inside = false; pointer.down = false; targetRX = 0; targetRY = 0; ensureLoop(); });
   hero.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!animationsEnabled || reduced.matches) return; bump(); startSequence(); impulse(W / 2,H / 2); }
