@@ -692,7 +692,14 @@
   let raf = 0, last = 0, PADY = 0;
   const pointer = { x: 0, y: 0, inside: false, down: false, vx: 0, vy: 0, lx: 0, ly: 0 };
   let tiltX = 0, tiltY = 0, targetRX = 0, targetRY = 0;
-  let manualTouch = false, motionWasOff = motionOff();
+  let manualTouch = false, motionWasOff = motionOff(), lastTouchPointerAt = 0;
+  const TOUCH_COMPATIBILITY_MS = 800;
+  // Ignore compatibility mouse pointer events emitted just after touch.
+  function isCompatibilityMouseEvent(e) {
+    if (e.pointerType !== 'mouse') return false;
+    const at = e.timeStamp || performance.now();
+    return lastTouchPointerAt > 0 && at >= lastTouchPointerAt && at - lastTouchPointerAt <= TOUCH_COMPATIBILITY_MS;
+  }
   function canRunMotion() {
     return !reduced.matches && (!motionOff() || manualTouch);
   }
@@ -925,6 +932,8 @@
   hero.addEventListener('pointermove', e => {
     if (reduced.matches) return;
     const touchManual = e.pointerType === 'touch';
+    if (touchManual) lastTouchPointerAt = e.timeStamp || performance.now();
+    else if (isCompatibilityMouseEvent(e)) return;
     if (motionOff() && !touchManual) return;
     if (touchManual) manualTouch = true;
     const p = rel(e);
@@ -940,6 +949,8 @@
   hero.addEventListener('pointerdown', e => {
     if (reduced.matches) return;
     const touchManual = e.pointerType === 'touch';
+    if (touchManual) lastTouchPointerAt = e.timeStamp || performance.now();
+    else if (isCompatibilityMouseEvent(e)) return;
     if (motionOff() && !touchManual) return;
     if (touchManual) manualTouch = true;
     const p = rel(e);
@@ -949,7 +960,11 @@
     try { hero.setPointerCapture(e.pointerId); } catch {}
     bump(); impulse(p.x, p.y);
   });
-  const endPointer = () => { pointer.down = false; ensureLoop(); };
+  const endPointer = e => {
+    if (e.pointerType === 'touch') lastTouchPointerAt = e.timeStamp || performance.now();
+    else if (isCompatibilityMouseEvent(e)) { pointer.down = false; return; }
+    pointer.down = false; ensureLoop();
+  };
   hero.addEventListener('pointerup', endPointer);
   hero.addEventListener('pointercancel', endPointer);
   hero.addEventListener('pointerleave', () => {

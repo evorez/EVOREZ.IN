@@ -1081,8 +1081,15 @@
   // Ambient/autoplay motion follows the preference. Touch single taps
   // impulse and double taps form a ball; off-mode mouse/keyboard stay gated.
   let manualTouch = false;
-  let touchTapTimer = 0, lastTouchTapAt = 0, touchGesture = null;
-  const TOUCH_DOUBLE_TAP_MS = 600;
+  let touchTapTimer = 0, lastTouchTapAt = 0, touchGesture = null, lastTouchPointerAt = 0;
+  const TOUCH_DOUBLE_TAP_MS = 600, TOUCH_COMPATIBILITY_MS = 800;
+  // Some mobile browsers emit compatibility mouse pointer events after touch.
+  // Ignore that short window so one physical tap cannot trigger two impulses.
+  function isCompatibilityMouseEvent(e) {
+    if (e.pointerType !== 'mouse') return false;
+    const at = e.timeStamp || performance.now();
+    return lastTouchPointerAt > 0 && at >= lastTouchPointerAt && at - lastTouchPointerAt <= TOUCH_COMPATIBILITY_MS;
+  }
   const pointer = { x: 0, y: 0, inside: false, down: false, vx: 0, vy: 0, lx: 0, ly: 0 };
   let tiltX = 0, tiltY = 0, targetRX = 0, targetRY = 0, lastTiltX = 0, lastTiltY = 0;
   function canRunMotion() {
@@ -1845,6 +1852,8 @@
   hero.addEventListener('pointermove', e => {
     if (!heroStarted || reduced.matches) return;
     const touchManual = e.pointerType === 'touch';
+    if (touchManual) lastTouchPointerAt = e.timeStamp || performance.now();
+    else if (isCompatibilityMouseEvent(e)) return;
     if (!animationsEnabled && !touchManual) return;
     if (touchManual) manualTouch = true;
     const p = rel(e);
@@ -1857,10 +1866,14 @@
   hero.addEventListener('pointerdown', e => {
     if (!heroStarted || reduced.matches) return;
     const touchManual = e.pointerType === 'touch';
-    if (!touchManual) touchGesture = null;
+    if (!touchManual) {
+      if (isCompatibilityMouseEvent(e)) return;
+      touchGesture = null;
+    }
     if (!animationsEnabled && !touchManual) return;
     let doubleCandidate = false;
     if (touchManual) {
+      lastTouchPointerAt = e.timeStamp || performance.now();
       const at = e.timeStamp || performance.now();
       doubleCandidate = lastTouchTapAt > 0 && at >= lastTouchTapAt && at - lastTouchTapAt <= TOUCH_DOUBLE_TAP_MS;
       clearTimeout(touchTapTimer); touchTapTimer = 0;
@@ -1879,6 +1892,8 @@
     }
   });
   const endPointer = e => {
+    if (e.pointerType === 'touch') lastTouchPointerAt = e.timeStamp || performance.now();
+    else if (isCompatibilityMouseEvent(e)) { pointer.down = false; return; }
     const gesture = touchGesture && touchGesture.id === e.pointerId ? touchGesture : null;
     if (gesture) touchGesture = null;
     pointer.down = false; ensureLoop();
@@ -1890,6 +1905,8 @@
   };
   hero.addEventListener('pointerup', endPointer);
   hero.addEventListener('pointercancel', e => {
+    if (e.pointerType === 'touch') lastTouchPointerAt = e.timeStamp || performance.now();
+    else if (isCompatibilityMouseEvent(e)) { pointer.down = false; return; }
     if (touchGesture && touchGesture.id === e.pointerId) {
       touchGesture = null;
       clearTimeout(touchTapTimer); touchTapTimer = 0;
