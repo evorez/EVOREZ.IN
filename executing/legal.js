@@ -6,6 +6,15 @@
   const validAccent = ['neutral','red','green','blue','purple','golden','chocolate'];
   const order = ['red','blue','green','purple','golden','chocolate'];
   const store = { get(k){try{return localStorage.getItem(k)}catch{return null}}, set(k,v){try{localStorage.setItem(k,v)}catch{}} };
+  const systemDark = matchMedia('(prefers-color-scheme: dark)');
+  function resolvedBase(){
+    const appearance = store.get('evorez-appearance');
+    if (appearance === 'system') return systemDark.matches ? 'black' : 'white';
+    if (appearance === 'dark') return 'black';
+    if (appearance === 'light') return 'white';
+    const base = store.get('evorez-base');
+    return validBase.includes(base) ? base : 'white';
+  }
   // Match the home page: fixed accent by default, with an opt-in Auto afterwards.
   if (!store.get('evorez-fixed-accent-v1')) {
     const previousAuto = store.get('evorez-auto') === '1';
@@ -16,7 +25,8 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let timer = null;
   function applyFromStore(){
-    const b = store.get('evorez-base'), a = store.get('evorez-accent');
+    const b = resolvedBase(), a = store.get('evorez-accent');
+    if (store.get('evorez-base') !== b) store.set('evorez-base', b);
     de.dataset.base = validBase.includes(b) ? b : 'white';
     de.dataset.accent = validAccent.includes(a) ? a : 'purple';
     if (store.get('evorez-lite') === '1') de.dataset.lite = 'true'; else delete de.dataset.lite;
@@ -47,8 +57,13 @@
   sync();
   document.addEventListener('visibilitychange', () => { if (!document.hidden && store.get('evorez-auto') === '1') startAuto(); });
   reduced.addEventListener?.('change', () => sync());
+  systemDark.addEventListener?.('change', () => {
+    if (store.get('evorez-appearance') !== 'system') return;
+    store.set('evorez-base', resolvedBase());
+    sync(true);
+  });
   window.addEventListener('storage', (e) => {
-    if (!e.key || ['evorez-base','evorez-accent','evorez-auto','evorez-lite','evorez-theme'].includes(e.key)) sync(true);
+    if (!e.key || ['evorez-base','evorez-accent','evorez-appearance','evorez-auto','evorez-lite','evorez-theme'].includes(e.key)) sync(true);
   });
 })();
 // Keep policy HTML readable without JS and use it as the only source of policy text.

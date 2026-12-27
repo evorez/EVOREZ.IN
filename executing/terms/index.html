@@ -29,7 +29,9 @@
   <script>
     try {
       const de = document.documentElement;
-      de.dataset.base = localStorage.getItem('evorez-base') === 'black' ? 'black' : 'white';
+      const appearance = localStorage.getItem('evorez-appearance');
+      const systemDark = matchMedia('(prefers-color-scheme: dark)');
+      de.dataset.base = appearance === 'system' ? (systemDark.matches ? 'black' : 'white') : appearance === 'dark' ? 'black' : appearance === 'light' ? 'white' : localStorage.getItem('evorez-base') === 'black' ? 'black' : 'white';
       const accent = localStorage.getItem('evorez-accent');
       de.dataset.accent = ['neutral','red','green','blue','purple','golden','chocolate'].includes(accent) ? accent : 'purple';
       if (localStorage.getItem('evorez-lite') === '1') de.dataset.lite = 'true';
@@ -77,7 +79,6 @@
   </footer>
   <script src="/executing/legal.js" defer></script>
   <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
-  <script defer src="/_vercel/insights/script.js"></script>
   <script>document.querySelectorAll('[data-play]').forEach(function(el){el.addEventListener('click',function(){if(window.va)window.va('event',{name:'play_click',data:{app:el.getAttribute('data-play')}});});});</script>
 </body>
 </html>

@@ -291,8 +291,42 @@
   .pill-preview{ width:18px;height:18px; border-radius:50%; border:1px solid rgba(0,0,0,.1); flex-shrink:0; }
   .pill-preview.white{ background:#fff; border-color: rgba(0,0,0,.15); }
   .pill-preview.black{ background:#000; border-color: rgba(255,255,255,.225); }
-  .base-row .theme-pill{ justify-content:center; min-width:72px; padding:10px; }
-  .base-row .pill-preview{ width:22px; height:22px; }
+  /* Three-state appearance slider: icon-only, with a transparent water-bubble thumb. */
+  .appearance-section{ margin-top:14px; }
+  .appearance-slider{
+    --appearance-pad:6px;
+    position:relative; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center;
+    width:100%; max-width:280px; height:64px; margin:0 auto; padding:var(--appearance-pad);
+    border-radius:999px; border:1px solid rgba(255,255,255,.18);
+    background:rgba(255,255,255,.075); backdrop-filter:blur(16px) saturate(160%); -webkit-backdrop-filter:blur(16px) saturate(160%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 5px 18px rgba(0,0,0,.16);
+    cursor:pointer; user-select:none; -webkit-user-select:none; touch-action:pan-y; isolation:isolate;
+  }
+  [data-base="white"] .appearance-slider{ background:rgba(255,255,255,.58); border-color:rgba(0,0,0,.14); box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 5px 18px rgba(0,0,0,.08); }
+  .appearance-thumb{
+    position:absolute; z-index:0; top:var(--appearance-pad); bottom:var(--appearance-pad); left:var(--appearance-pad);
+    width:calc((100% - 12px) / 3); border-radius:999px; pointer-events:none;
+    background:radial-gradient(circle at 28% 18%,rgba(255,255,255,.38),rgba(255,255,255,.09) 48%,rgba(255,255,255,.16));
+    border:1px solid rgba(255,255,255,.28); backdrop-filter:blur(12px) saturate(170%); -webkit-backdrop-filter:blur(12px) saturate(170%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(255,255,255,.08),0 4px 14px rgba(0,0,0,.18);
+    transform:translateX(0); transition:transform .32s var(--spring),box-shadow .25s ease,border-color .25s ease;
+  }
+  .appearance-thumb::after{ content:""; position:absolute; inset:5px 10px auto; height:42%; border-radius:50%; background:linear-gradient(180deg,rgba(255,255,255,.22),transparent); filter:blur(3px); }
+  [data-base="white"] .appearance-thumb{ background:radial-gradient(circle at 28% 18%,rgba(255,255,255,.82),rgba(255,255,255,.28) 52%,rgba(255,255,255,.46)); border-color:rgba(255,255,255,.72); box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 14px rgba(0,0,0,.1); }
+  .appearance-slider.dragging .appearance-thumb{ transition:none; }
+  .appearance-option{
+    position:relative; z-index:1; display:grid; place-items:center; width:100%; height:48px; min-width:44px; padding:0;
+    border:0; border-radius:999px; background:transparent; color:rgba(255,255,255,.68); cursor:pointer;
+    -webkit-tap-highlight-color:transparent; transition:color .22s ease,transform .22s var(--spring);
+  }
+  [data-base="white"] .appearance-option{ color:rgba(0,0,0,.58); }
+  .appearance-option:hover{ color:var(--text); }
+  .appearance-option.active{ color:#fff; }
+  [data-base="white"] .appearance-option.active{ color:#111; }
+  .appearance-option:active{ transform:scale(.94); }
+  .appearance-option svg{ width:23px; height:23px; display:block; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; }
+  .appearance-option[data-appearance-opt="system"] svg{ width:25px; height:25px; }
+  .appearance-option:focus-visible{ outline:2px solid var(--status-text); outline-offset:-3px; }
   .animations-btn{ white-space:nowrap; padding:8px 10px; font-size:11px; }
   .accent-row{ gap:8px; justify-content: flex-start; padding: 4px 2px; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; -ms-overflow-style:none; }
   .accent-row::-webkit-scrollbar{ display:none; }
@@ -307,13 +341,16 @@
 
   /* Original EVOREZ glass materials, extended into a personal landing page. */
   [data-accent="neutral"]{--glow1:transparent;--glow2:transparent;--glow3:transparent;--card-border:rgba(142,142,150,.275);--card-glow:rgba(142,142,150,.2);--status-bg:rgba(142,142,150,.125);--status-border:rgba(142,142,150,.325);--status-text: #8e8e96;--link-border:rgba(142,142,150,.3);--link-accent-bg:rgba(142,142,150,.1625);--link-accent-border:rgba(142,142,150,.475);--link-accent-glow:rgba(142,142,150,.2);--projects-border:rgba(142,142,150,.25);--projects-glow:rgba(142,142,150,.2);--avatar-ring:rgba(142,142,150,.125);--avatar-glow:rgba(142,142,150,.2)}
-  [data-base="white"][data-accent="neutral"]{--status-text:#8e8e96}
-  [data-base="white"][data-accent="red"]{--status-text:#e0243c}
-  [data-base="white"][data-accent="green"]{--status-text:#0aa55f}
-  [data-base="white"][data-accent="blue"]{--status-text:#2f6bff}
-  [data-base="white"][data-accent="purple"]{--status-text:#7c3aed}
-  [data-base="white"][data-accent="golden"]{--status-text:#c99812}
-  [data-base="white"][data-accent="chocolate"]{--status-text:#9a6238}
+  [data-base="white"][data-accent="neutral"]{--status-text:#62626b}
+  [data-base="white"][data-accent="red"]{--status-text:#b91525}
+  [data-base="white"][data-accent="green"]{--status-text:#06743e}
+  [data-base="white"][data-accent="blue"]{--status-text:#2454d7}
+  [data-base="white"][data-accent="purple"]{--status-text:#6425c5}
+  [data-base="white"][data-accent="golden"]{--status-text:#7f5b00}
+  [data-base="white"][data-accent="chocolate"]{--status-text:#7d4728}
+  [data-base="black"][data-accent="red"]{--status-text:#f04b5c}
+  [data-base="black"][data-accent="purple"]{--status-text:#a78bfa}
+  [data-base="black"][data-accent="chocolate"]{--status-text:#c18a5a}
   .topbar{max-width:760px;margin:auto;padding-top:20px;justify-content:flex-start}
   .brand-wrap{display:flex;flex-direction:column;gap:3px}.brand-sub{font-size:10px;color:var(--card-text);letter-spacing:.025em}
   .avatar{display:grid;place-items:center;position:relative;color:#eee;font-size:20px;font-weight:800}.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -377,10 +414,11 @@
   .links{margin-top:17px;gap:6px;justify-content:center;padding:4px 2px 6px}.links a{padding:0 10px;min-height:32px;font-size:9.5px;gap:5px}.links a:hover{transform:translateY(-1px)}
   .links svg,.project-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
   .projects{max-width:none;padding:21px;margin-top:19px}.projects h2{margin-bottom:5px}.section-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.section-top h2{margin:0}.section-index{font:10px ui-monospace,monospace;color:var(--status-text)}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   .project-list{display:grid;gap:9px}.project-item{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;padding:13px 11px;border:1px solid var(--projects-border);border-radius:14px;background:linear-gradient(150deg,var(--card-bg1),var(--card-bg2));transition:transform .32s var(--spring),border-color .3s ease,box-shadow .32s ease}.project-item:hover{transform:translateY(-2px);border-color:var(--link-accent-border)}
   .project-logo.project-icon{background:#000;overflow:hidden}
   .project-logo img{display:block;width:100%;height:100%;object-fit:contain}
-  .project-icon{display:grid;place-items:center;width:39.5px;height:39.5px;border-radius:10.5px;border:1px solid var(--link-border);background:var(--status-bg);color:var(--status-text)}.project-icon svg{width:20.5px;height:20.5px}.project-copy{min-width:0}.project-copy h3{font-size:12.6px;font-weight:700;margin-bottom:4px;letter-spacing:-.01em}.project-copy p{font-size:10.4px;line-height:1.5;color:var(--card-text)}.project-state{font-size:8.1px;font-weight:650;letter-spacing:.035em;color:var(--status-text);white-space:nowrap}.about-copy{font-size:12.6px;line-height:1.7;color:var(--card-text);margin-bottom:14px}.tags{display:flex;flex-wrap:nowrap;gap:7px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;padding:6px 18px 8px 2px;scroll-padding:8px;-webkit-mask-image: linear-gradient(to right, black 85%, transparent 100%);mask-image: linear-gradient(to right, black 85%, transparent 100%)}.tags::-webkit-scrollbar{display:none}.tag{border:1px solid var(--link-border);border-radius:999px;padding:7px 12.5px;font-size:10.4px;font-weight:650;letter-spacing:.01em;color:var(--card-text);background: var(--card-bg1);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 1px 4px rgba(0,0,0,.06), inset 0 1px 0 rgba(255,255,255,.12);white-space:nowrap;flex-shrink:0;transition: transform .28s var(--spring), border-color .25s ease, color .25s ease}
+  .project-icon{display:grid;place-items:center;width:39.5px;height:39.5px;border-radius:10.5px;border:1px solid var(--link-border);background:var(--status-bg);color:var(--status-text)}.project-icon svg{width:20.5px;height:20.5px}.project-copy{min-width:0}.project-copy h3{font-size:12.6px;font-weight:700;margin-bottom:4px;letter-spacing:-.01em}.project-copy p{font-size:10.4px;line-height:1.5;color:var(--card-text)}.project-state{font-size:8.1px;font-weight:650;letter-spacing:.035em;color:var(--status-text);white-space:nowrap}.about-copy{font-size:12.6px;line-height:1.7;color:var(--card-text);margin-bottom:14px}.tags{display:flex;flex-wrap:wrap;gap:7px;overflow:visible;padding:6px 0 2px}.tags::-webkit-scrollbar{display:none}.tag{border:1px solid var(--link-border);border-radius:999px;padding:7px 12.5px;font-size:10.4px;font-weight:650;letter-spacing:.01em;color:var(--card-text);background: var(--card-bg1);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 1px 4px rgba(0,0,0,.06), inset 0 1px 0 rgba(255,255,255,.12);white-space:nowrap;flex-shrink:0;transition: transform .28s var(--spring), border-color .25s ease, color .25s ease}
   .now-grid{display:grid;gap:10px}.now-row{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding-bottom:10px;border-bottom:1px solid var(--projects-border)}.now-row:last-child{border-bottom:0;padding-bottom:0}.now-row span:first-child{color:var(--card-text)}.now-row span:last-child{text-align:right;font-weight:550}
   footer{padding:22px 18px 30px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:100%}.foot-name{font-family:"Anthropic Serif Text",Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:.12em;color:var(--text);margin-bottom:6px;text-align:center;width:100%}.foot-tag{color:var(--card-text);margin-bottom:10px;text-align:center;width:100%}.foot-copy{ text-align:center; width:100%; display:block; }.foot-links{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:10px 0 4px}.foot-links a{color:var(--card-text);font-size:11px;font-weight:600;letter-spacing:.02em;text-decoration:none}.foot-links a:hover{color:var(--status-text)}.theme-panel{max-height:calc(100dvh - 82px);overflow:auto}.theme-dot{width:39px;height:39px}.theme-dot-group{display:grid;justify-items:center;gap:8px;font-size:9px;font-weight:600;letter-spacing:.02em;color:var(--card-text);min-width:52px;text-transform:uppercase}.accent-row{gap:7px;justify-content:space-between}.theme-dot[data-accent-opt="neutral"]{--dot:#777}.theme-dot:focus-visible,.theme-btn:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--status-text);outline-offset:3px}
   .brand-x{color:#ff5056;font-weight:inherit}
@@ -461,7 +499,7 @@
   .lead>.card>h1:first-child{margin-top:0}
   .evz-hero:active{cursor:grabbing}
   .evz-hero:focus-visible{outline:2px solid var(--status-text);outline-offset:4px}
-  .evz-word{display:block;flex:none;width:100%;font-family:"Anthropic Serif Text",Georgia,"Times New Roman",serif;font-size:clamp(3.75rem,18.5vw,10rem);font-size:clamp(3.75rem,21cqw,10rem);font-weight:400;line-height:1.05;letter-spacing:.06em;color:var(--status-text);text-shadow:0 0 26px var(--link-accent-glow)}
+  .evz-word{display:block;flex:none;width:100%;margin:0;font-family:"Anthropic Serif Text",Georgia,"Times New Roman",serif;font-size:clamp(3.75rem,18.5vw,10rem);font-size:clamp(3.75rem,21cqw,10rem);font-weight:400;line-height:1.05;letter-spacing:.06em;color:var(--status-text);text-shadow:0 0 26px var(--link-accent-glow)}
   .evz-hero.particles-on .evz-word{color:transparent;text-shadow:none}
   .evz-canvas{position:absolute;left:0;width:100%;pointer-events:none;z-index:1}
   .evz-word{position:relative;z-index:1}
@@ -492,11 +530,15 @@
   .lite-btn.on{background: color-mix(in srgb, var(--status-bg) 90%, transparent);border-color:var(--status-border);color:var(--status-text);box-shadow:0 0 0 1px var(--status-border)}
 
   [data-lite="true"] body::before{transition:none!important} /* glow kept in lite — increased 25% */
-  [data-lite="true"] body,[data-lite="true"] .card,[data-lite="true"] .projects,[data-lite="true"] .theme-panel,[data-lite="true"] .links a,[data-lite="true"] .theme-btn,[data-lite="true"] .avatar,[data-lite="true"] .project-item,[data-lite="true"] .status,[data-lite="true"] .tag{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:none!important}
+  [data-lite="true"] body,[data-lite="true"] .card,[data-lite="true"] .projects,[data-lite="true"] .theme-panel,[data-lite="true"] .links a,[data-lite="true"] .theme-btn,[data-lite="true"] .avatar,[data-lite="true"] .project-item,[data-lite="true"] .status,[data-lite="true"] .tag,[data-lite="true"] .appearance-slider,[data-lite="true"] .appearance-thumb,[data-lite="true"] .appearance-option{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:none!important}
   [data-lite="true"] .card{background:var(--card-bg1)!important;box-shadow: 0 0 28px -10px var(--card-glow), 0 4px 16px rgba(0,0,0,.06)!important}
   [data-lite="true"] .projects{background:var(--projects-bg1)!important;box-shadow: 0 0 24px -10px var(--projects-glow), 0 4px 12px rgba(0,0,0,.05)!important}
   [data-lite="true"] .links a{background:var(--projects-bg1)!important;box-shadow: 0 0 18px -8px var(--link-accent-glow)!important}
   [data-lite="true"] .theme-panel{background:var(--bg)!important;box-shadow: 0 8px 24px rgba(0,0,0,.08)!important;transform:none!important;backdrop-filter:none!important}
+  [data-lite="true"] .appearance-slider{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.18)!important}
+  [data-lite="true"][data-base="white"] .appearance-slider{background:rgba(255,255,255,.72)!important;border-color:rgba(0,0,0,.14)!important}
+  [data-lite="true"] .appearance-thumb{background:rgba(255,255,255,.16)!important}
+  [data-lite="true"][data-base="white"] .appearance-thumb{background:rgba(255,255,255,.62)!important}
   [data-lite="true"] .avatar{box-shadow: 0 0 0 2px var(--avatar-ring), 0 4px 12px var(--avatar-glow)!important}
     [data-lite="true"] .card h1,[data-lite="true"] .card h1 .hero-accent{ text-shadow: inherit; }
   [data-lite="true"] .card h1{ text-shadow: 0 2px 10px rgba(0,0,0,.4), 0 0 20px rgba(255,255,255,.12)!important; }
@@ -578,13 +620,21 @@
   .mode-hint{font-size:12px;color:var(--card-text)}
   .menu-label{font-size:11px;color:var(--card-text)}
   @media(min-width:900px){.card h1,.card h1 .hero-accent{font-size:clamp(42px,5vw,64px);line-height:1.06;letter-spacing:-.035em}}
+  /* Touch targets remain comfortable even with the older compact rules above. */
+  .menu-close,.auto-btn,.lite-btn,.animations-btn,.theme-dot{min-width:44px;min-height:44px}
+  .accent-row{flex-wrap:wrap;overflow:visible}
+  .links a{min-height:44px}
+  .foot-links a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
 </style>
 <link rel="stylesheet" href="/assets/lite.css">
 <link rel="stylesheet" href="/assets/evorez-font.css">
 <script>
   try {
     const b = localStorage.getItem('evorez-base'), a = localStorage.getItem('evorez-accent');
-    if (b === 'white' || b === 'black') document.documentElement.dataset.base = b;
+    const appearance = localStorage.getItem('evorez-appearance');
+    if (appearance === 'system') document.documentElement.dataset.base = matchMedia('(prefers-color-scheme: dark)').matches ? 'black' : 'white';
+    else if (appearance === 'light' || appearance === 'dark') document.documentElement.dataset.base = appearance === 'dark' ? 'black' : 'white';
+    else if (b === 'white' || b === 'black') document.documentElement.dataset.base = b;
     if (['neutral','red','green','blue','purple','golden','chocolate'].includes(a)) document.documentElement.dataset.accent = a;
   } catch {}
   try {
@@ -600,7 +650,7 @@
   </header>
   <main class="wrap"><div class="stack">
     <div class="lead">
-    <div class="evz-hero" id="evzHero" role="button" tabindex="0" aria-label="Evorez — tap to play the particle sequence; drag to disturb the particles" title="Tap to play · drag to disturb"><span class="evz-word">EVOREZ</span></div>
+    <div class="evz-hero" id="evzHero" role="button" tabindex="0" aria-label="Evorez — tap to play the particle sequence; drag to disturb the particles" title="Tap to play · drag to disturb"><h1 class="evz-word">EVOREZ</h1></div>
     <nav class="links" aria-label="Quick links">
       <a href="#projects" class="accent" hidden style="display:none!important"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="evz-brand">Evorez Labs</span></a>
       <a href="mailto:evorez.in@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>Email</a>
@@ -609,9 +659,10 @@
     </div>
     <details class="projects" id="projects" open>
       <summary class="project-summary"><span><span class="summary-label">Evorez Labs</span><span class="summary-caption">3 apps · Tap to explore</span></span><span class="summary-end"><span class="section-index">01 / LABS</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+      <h2 class="sr-only">Evorez Labs projects</h2>
       <div class="project-list">
-      <a class="project-item project-link" href="https://ezseed.vercel.app/" aria-label="Open EZseed, Minecraft seed map"><div class="project-icon project-logo"><img src="/assets/projects/ezseed.webp" alt="" width="42" height="42"></div><div class="project-copy"><h3>EZseed</h3><p>Minecraft seed map · Java &amp; Bedrock. Explore biomes and find structures.</p></div></a>
-      <a class="project-item project-link" href="https://play.google.com/store/apps/details?id=in.evorez.evo" data-play="evo" aria-label="Evo Browser on Google Play (not released)"><div class="project-icon project-logo"><img src="/assets/projects/evo.webp?v=2" alt="" width="42" height="42"></div><div class="project-copy"><h3>Evo Browser</h3><p>A personal take on Android browsing.</p></div></a>
+      <a class="project-item project-link" href="https://ezseed.vercel.app/"><div class="project-icon project-logo"><img src="/assets/projects/ezseed.webp" alt="" width="42" height="42"></div><div class="project-copy"><h3>EZseed</h3><p>Minecraft seed map · Java &amp; Bedrock. Explore biomes and find structures.</p></div></a>
+      <a class="project-item project-link" href="https://play.google.com/store/apps/details?id=in.evorez.evo" data-play="evo" aria-describedby="evo-release-status"><div class="project-icon project-logo"><img src="/assets/projects/evo.webp?v=2" alt="" width="42" height="42"></div><div class="project-copy"><h3>Evo Browser</h3><p>A personal take on Android browsing.</p></div><span id="evo-release-status" hidden>Not released</span></a>
       <article class="project-item project-stretched"><a class="project-stretched-link" href="https://play.google.com/store/apps/details?id=in.evorez.executing" data-play="executing" aria-label="Executing on Google Play"></a><div class="project-icon project-logo"><img src="/assets/projects/executing.webp?v=2" alt="" width="42" height="42"></div><div class="project-copy"><h3>E<span class="brand-x">x</span>ecuting : Habit tracker</h3><p>Habits, discipline and progress.</p></div>
         <nav class="executing-links" aria-label="Executing">
           <a href="/executing/">Overview</a>
@@ -621,7 +672,7 @@
       </article>
       </div>
     </details>
-    <section class="projects" id="about"><div class="section-top"><h2>Behind the screen</h2><span class="section-index">02 / ABOUT</span></div><p class="about-copy">Independent builder exploring Android, open software and the systems underneath. Curious about how things work — experimenting, sharing and building useful things in public.</p><div class="tags"><span class="tag">Android</span><span class="tag">Open source</span><span class="tag">Root &amp; systems</span><span class="tag">AI &amp; automation</span></div></section>
+    <section class="projects" id="about"><div class="section-top"><h2>Behind the screen</h2><span class="section-index">02 / ABOUT</span></div><p class="about-copy">Independent builder exploring Android, open software and the systems underneath. Curious about how things work — experimenting, sharing and building useful things in public.</p><div class="tags" role="group" aria-label="Topics"><span class="tag">Android</span><span class="tag">Open source</span><span class="tag">Root &amp; systems</span><span class="tag">AI &amp; automation</span></div></section>
     <section class="projects"><div class="section-top"><h2>Right now</h2><span class="section-index">03 / NOW</span></div><div class="now-grid"><div class="now-row"><span>Learning</span><span>Python &amp; CS</span></div><div class="now-row"><span>Building</span><span>EVO / E<b class="brand-x">x</b>ecuting</span></div><div class="now-row"><span>Exploring</span><span>Android internals</span></div></div></section>
   </div></main>
   <footer><div class="foot-name">EVOREZ</div><nav class="foot-links" aria-label="Footer"><a href="/executing/">Executing</a><a href="/executing/privacy/">Privacy</a><a href="/executing/terms/">Terms</a><a href="mailto:evorez.in@gmail.com">Email</a><a href="https://t.me/evorezlabs" target="_blank" rel="noopener noreferrer">Telegram</a></nav><span class="foot-copy">© 2026 <span class="brand-name">Evorez</span></span></footer>
@@ -630,7 +681,14 @@
     <div class="theme-panel" id="themePanel" role="dialog" aria-modal="true" aria-label="Theme menu">
       <div class="menu-header"><div class="menu-title">Theme</div><button class="menu-close" id="themeClose" aria-label="Close">✕</button></div>
       <div class="mode-row"><button class="auto-btn" id="autoBtn" aria-pressed="false" aria-label="Cycle accent colors automatically">◎ Auto</button><button class="lite-btn" id="liteBtn" aria-pressed="false" aria-label="Toggle Lite mode">◎ Lite</button><button class="auto-btn animations-btn" id="animationsBtn" aria-pressed="true" aria-label="Turn off autoplay animations">◎ Animations</button></div>
-      <div class="menu-section"><div class="theme-row base-row"><button class="theme-pill" data-base-opt="white" aria-label="White theme" aria-pressed="false"><span class="pill-preview white" aria-hidden="true"></span></button><button class="theme-pill" data-base-opt="black" aria-label="Black theme" aria-pressed="false"><span class="pill-preview black" aria-hidden="true"></span></button></div></div>
+      <div class="menu-section appearance-section">
+        <div class="appearance-slider" id="appearanceSlider" role="group" aria-label="Appearance">
+          <span class="appearance-thumb" id="appearanceThumb" aria-hidden="true"></span>
+          <button type="button" class="appearance-option" data-appearance-opt="light" aria-label="Light mode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg></button>
+          <button type="button" class="appearance-option" data-appearance-opt="system" aria-label="System appearance" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="2.5"></circle><path d="M12 1v1.5M12 9.5V11M6 6h1.5M16.5 6H18M7.8 1.8l1 1M15.2 9.2l1 1M7.8 10.2l1-1M15.2 2.8l1-1"></path><path d="M17.5 14.2A4.7 4.7 0 1 1 9.8 6.5 3.8 3.8 0 0 0 17.5 14.2Z"></path></svg></button>
+          <button type="button" class="appearance-option" data-appearance-opt="dark" aria-label="AMOLED dark mode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
+        </div>
+      </div>
       <div class="menu-section"><div class="theme-row accent-row"><button class="theme-dot" data-accent-opt="neutral" style="--dot:#8e8e96" aria-label="Neutral" aria-pressed="false"></button><button class="theme-dot" data-accent-opt="red" style="--dot:#e0243c" aria-label="Crimson" aria-pressed="false"></button><button class="theme-dot" data-accent-opt="green" style="--dot:#0aa55f" aria-label="Emerald" aria-pressed="false"></button><button class="theme-dot" data-accent-opt="purple" style="--dot:#7c3aed" aria-label="Amethyst" aria-pressed="false"></button><button class="theme-dot" data-accent-opt="blue" style="--dot:#2f6bff" aria-label="Sapphire" aria-pressed="false"></button><button class="theme-dot" data-accent-opt="golden" style="--dot:#c99812" aria-label="Golden" aria-pressed="false"></button><button class="theme-dot" data-accent-opt="chocolate" style="--dot:#9a6238" aria-label="Chocolate" aria-pressed="false"></button></div></div>
     </div>
   </div>
@@ -655,12 +713,16 @@
 (function(){
   const BASE_KEY='evorez-base';
   const ACCENT_KEY='evorez-accent';
+  const APPEARANCE_KEY='evorez-appearance';
   const LEGACY_KEY='evorez-theme';
   const AUTO_KEY='evorez-auto';
   const LITE_KEY='evorez-lite';
   const ANIMATIONS_KEY='evorez-animations';
   const validBase=['white','black'];
+  const validAppearance=['light','system','dark'];
+  const appearanceModes=['light','system','dark'];
   const validAccent=['neutral','red','green','blue','purple','golden','chocolate'];
+  const systemDark=window.matchMedia('(prefers-color-scheme: dark)');
   const orderAccent=['red','blue','green','purple','golden','chocolate'];
   const menu=document.getElementById('themeMenu');
   const panel=document.getElementById('themePanel');
@@ -670,6 +732,10 @@
   const autoBtn=document.getElementById('autoBtn');
   const liteBtn=document.getElementById('liteBtn');
   const animationsBtn=document.getElementById('animationsBtn');
+  const appearanceSlider=document.getElementById('appearanceSlider');
+  const appearanceThumb=document.getElementById('appearanceThumb');
+  const appearanceOptions=[...document.querySelectorAll('[data-appearance-opt]')];
+  const appearanceLabels={light:'Light mode',system:'System',dark:'AMOLED dark mode'};
   const storage={getItem(k){try{return localStorage.getItem(k)}catch{return null}},setItem(k,v){try{localStorage.setItem(k,v)}catch{}}};
   // Fixed accent is the default. Clear an old Auto preference once; later explicit Auto choices persist.
   if (!storage.getItem('evorez-fixed-accent-v1')) {
@@ -687,6 +753,9 @@
   if(!accent || !validAccent.includes(accent)){
     if(validAccent.includes(legacy)) accent=legacy; else accent='purple';
   }
+  let appearance=storage.getItem(APPEARANCE_KEY);
+  if(!validAppearance.includes(appearance)) appearance=base==='black'?'dark':base==='white'?'light':'system';
+  base=appearance==='system'?(systemDark.matches?'black':'white'):appearance==='dark'?'black':'white';
   let auto = storage.getItem(AUTO_KEY) === '1';
   let lite = storage.getItem(LITE_KEY) === '1';
   let animations = storage.getItem(ANIMATIONS_KEY) !== '0';
@@ -695,10 +764,10 @@
   // Icons - minimal line icons matching site style (no emojis)
   const sunIcon='<svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg>';
   const moonIcon='<svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+  const systemIcon='<svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6" r="2.5"></circle><path d="M12 1v1.5M12 9.5V11M6 6h1.5M16.5 6H18M7.8 1.8l1 1M15.2 9.2l1 1M7.8 10.2l1-1M15.2 2.8l1-1"></path><path d="M17.5 14.2A4.7 4.7 0 1 1 9.8 6.5 3.8 3.8 0 0 0 17.5 14.2Z"></path></svg>';
   function updateThemeIcon(){
-    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     const isDark = document.documentElement.getAttribute('data-base')==='black';
-    btn.innerHTML = isDark ? moonIcon : sunIcon;
+    btn.innerHTML = appearance==='system' ? systemIcon : isDark ? moonIcon : sunIcon;
     btn.setAttribute('aria-label', 'Appearance settings');
   }
   function setLite(v,save=true){
@@ -722,6 +791,58 @@
     // The hero listens for this event; manual tap/drag effects are not changed.
     window.dispatchEvent(new CustomEvent('evorez-animations-change',{detail:{enabled:v}}));
   }
+  function resolvedBase(mode){
+    if(mode==='system') return systemDark.matches?'black':'white';
+    return mode==='dark'?'black':'white';
+  }
+  function appearanceIndex(){
+    const index=appearanceModes.indexOf(appearance);
+    return index<0?1:index;
+  }
+  function thumbMetrics(){
+    const rect=appearanceSlider.getBoundingClientRect();
+    const pad=parseFloat(getComputedStyle(appearanceSlider).paddingLeft)||6;
+    const width=appearanceThumb.offsetWidth;
+    const travel=Math.max(0,rect.width-pad*2-width);
+    return {rect,pad,width,travel};
+  }
+  function positionAppearanceThumb(index=appearanceIndex(),immediate=false){
+    if(!appearanceSlider || !appearanceThumb) return;
+    const {rect,travel}=thumbMetrics();
+    if(!rect.width || !appearanceThumb.offsetWidth) return;
+    if(immediate) appearanceThumb.style.transition='none';
+    appearanceThumb.style.transform=`translateX(${travel*(index/2)}px)`;
+    if(immediate){ void appearanceThumb.offsetWidth; appearanceThumb.style.transition=''; }
+  }
+  function nearestAppearanceIndex(clientX){
+    const {rect,pad,width,travel}=thumbMetrics();
+    if(!rect.width || !width) return appearanceIndex();
+    const x=Math.max(0,Math.min(travel,clientX-rect.left-pad-width/2));
+    appearanceThumb.style.transform=`translateX(${x}px)`;
+    return travel?Math.max(0,Math.min(2,Math.round(x/(travel/2)))):0;
+  }
+  function updateAppearanceUI(){
+    if(!appearanceSlider) return;
+    const index=appearanceIndex();
+    appearanceOptions.forEach((option,i)=>{
+      const selected=i===index;
+      option.classList.toggle('active',selected);
+      option.setAttribute('aria-pressed',String(selected));
+    });
+    appearanceSlider.dataset.appearance=appearance;
+    appearanceSlider.setAttribute('aria-label',`Appearance: ${appearanceLabels[appearance]}`);
+    positionAppearanceThumb(index);
+  }
+  function selectAppearance(index,focus=false){
+    const next=Math.max(0,Math.min(2,index));
+    const mode=appearanceModes[next];
+    if(!mode) return;
+    stopAuto();
+    appearance=mode;
+    applyTheme(resolvedBase(mode),accent,true,true);
+    positionAppearanceThumb(next);
+    if(focus) appearanceOptions[next]?.focus();
+  }
   let waveTimer=null;
   function applyTheme(b,a,save=true,wave=false){
     if(wave && !matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -732,11 +853,11 @@
     document.documentElement.setAttribute('data-base', b);
     document.documentElement.setAttribute('data-accent', a);
     base=b; accent=a;
-    if(save){ storage.setItem(BASE_KEY,b); storage.setItem(ACCENT_KEY,a); storage.setItem(LEGACY_KEY, a); }
-    document.querySelectorAll('[data-base-opt]').forEach(el=> {const selected=el.getAttribute('data-base-opt')===b;el.classList.toggle('active',selected);el.setAttribute('aria-pressed',String(selected));});
+    if(save){ storage.setItem(APPEARANCE_KEY,appearance); storage.setItem(BASE_KEY,b); storage.setItem(ACCENT_KEY,a); storage.setItem(LEGACY_KEY, a); }
     document.querySelectorAll('[data-accent-opt]').forEach(el=> {const selected=el.getAttribute('data-accent-opt')===a;el.classList.toggle('active',selected);el.setAttribute('aria-pressed',String(selected));});
     const meta=document.querySelector('meta[name="theme-color"]');
-    if(meta){ if(b==='white') meta.setAttribute('content','#ffffff'); else if(auto) meta.setAttribute('content','#000000'); else { const m={neutral:'#000000',red:'#0a0000',green:'#001a0f',blue:'#001030',purple:'#11001a',golden:'#1a1200',chocolate:'#140b06'}; meta.setAttribute('content', m[a]||'#0a0000'); } }
+    if(meta) meta.setAttribute('content',b==='white'?'#ffffff':'#000000');
+    updateAppearanceUI();
     updateThemeIcon();
   }
   function setOrigin(){
@@ -757,6 +878,7 @@
     menu.setAttribute('aria-hidden','false');
     btn.setAttribute('aria-expanded','true');
     isOpen=true;
+    positionAppearanceThumb();
     closeBtn.focus();
   }
   function closeMenu(){
@@ -774,7 +896,63 @@
   closeBtn.addEventListener('click', closeMenu);
   backdrop.addEventListener('click', closeMenu);
   document.addEventListener('keydown', e=>{ if(e.key==='Escape' && isOpen) closeMenu(); if(e.key==='Tab' && isOpen){const controls=[...panel.querySelectorAll('button')];const first=controls[0],last=controls[controls.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}} });
-  document.querySelectorAll('[data-base-opt]').forEach(b=>{ b.addEventListener('click', ()=>{ stopAuto(); applyTheme(b.getAttribute('data-base-opt'), accent, true, true); }); });
+  appearanceOptions.forEach((option,index)=>{
+    option.addEventListener('click',()=>selectAppearance(index));
+    option.addEventListener('keydown',event=>{
+      let next;
+      if(event.key==='ArrowLeft' || event.key==='ArrowUp') next=(index+2)%3;
+      else if(event.key==='ArrowRight' || event.key==='ArrowDown') next=(index+1)%3;
+      else if(event.key==='Home') next=0;
+      else if(event.key==='End') next=2;
+      else return;
+      event.preventDefault();
+      selectAppearance(next,true);
+    });
+  });
+  let appearanceDrag=null;
+  let suppressAppearanceClick=false;
+  function finishAppearanceDrag(event,cancelled=false){
+    if(!appearanceDrag || event.pointerId!==appearanceDrag.pointerId) return;
+    const nextIndex=nearestAppearanceIndex(event.clientX);
+    appearanceDrag=null;
+    appearanceSlider.classList.remove('dragging');
+    try{ if(appearanceSlider.hasPointerCapture(event.pointerId)) appearanceSlider.releasePointerCapture(event.pointerId); }catch{}
+    if(cancelled){ positionAppearanceThumb(); return; }
+    // Pointer capture retargets the subsequent click to the track. Select on
+    // pointer-up, then suppress that click so a tap never applies twice.
+    suppressAppearanceClick=true;
+    selectAppearance(nextIndex);
+    setTimeout(()=>{suppressAppearanceClick=false;},0);
+  }
+  appearanceSlider.addEventListener('pointerdown',event=>{
+    if(event.pointerType==='mouse' && event.button!==0) return;
+    appearanceDrag={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,moved:false};
+    try{ appearanceSlider.setPointerCapture(event.pointerId); }catch{}
+  });
+  appearanceSlider.addEventListener('pointermove',event=>{
+    if(!appearanceDrag || event.pointerId!==appearanceDrag.pointerId) return;
+    const dx=event.clientX-appearanceDrag.startX;
+    const dy=event.clientY-appearanceDrag.startY;
+    if(!appearanceDrag.moved){
+      if(Math.abs(dx)<5 && Math.abs(dy)<5) return;
+      if(Math.abs(dy)>Math.abs(dx)){
+        appearanceDrag=null;
+        appearanceSlider.classList.remove('dragging');
+        positionAppearanceThumb();
+        return;
+      }
+      appearanceDrag.moved=true;
+      appearanceSlider.classList.add('dragging');
+    }
+    event.preventDefault();
+    nearestAppearanceIndex(event.clientX);
+  });
+  appearanceSlider.addEventListener('pointerup',event=>finishAppearanceDrag(event));
+  appearanceSlider.addEventListener('pointercancel',event=>finishAppearanceDrag(event,true));
+  appearanceSlider.addEventListener('click',event=>{
+    if(suppressAppearanceClick){ event.preventDefault(); event.stopPropagation(); suppressAppearanceClick=false; }
+  },true);
+  window.addEventListener('resize',()=>positionAppearanceThumb(),{passive:true});
   document.querySelectorAll('[data-accent-opt]').forEach(b=>{ b.addEventListener('click', ()=>{ stopAuto(); applyTheme(base, b.getAttribute('data-accent-opt'), true, true); }); });
   function startAuto(){
     auto=true; storage.setItem(AUTO_KEY,'1');
@@ -801,14 +979,20 @@
   liteBtn.addEventListener('click', ()=> setLite(!lite));
   animationsBtn.addEventListener('click', ()=> setAnimations(!animations));
   applyTheme(base, accent, false);
+  // Keep the resolved base in sync even when no appearance choice was saved.
+  storage.setItem(BASE_KEY, base);
   setLite(lite,false);
   setAnimations(animations,false);
 
-  // System theme change detect - update icon (no emoji, proper SVG)
-  const mql = window.matchMedia('(prefers-color-scheme: dark)');
-  if(mql.addEventListener) mql.addEventListener('change', updateThemeIcon);
-  else if(mql.addListener) mql.addListener(updateThemeIcon);
+  // System appearance follows the OS only while System is selected.
+  function handleSystemThemeChange(){
+    if(appearance==='system') applyTheme(resolvedBase('system'),accent,true,true);
+    else updateThemeIcon();
+  }
+  if(systemDark.addEventListener) systemDark.addEventListener('change',handleSystemThemeChange);
+  else if(systemDark.addListener) systemDark.addListener(handleSystemThemeChange);
   updateThemeIcon();
+  requestAnimationFrame(()=>positionAppearanceThumb(appearanceIndex(),true));
 })();
 </script>
 <script>
@@ -1631,7 +1815,6 @@
 </script>
   <script src="/executing/legal.js" defer></script>
   <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
-  <script defer src="/_vercel/insights/script.js"></script>
   <script>document.querySelectorAll('[data-play]').forEach(function(el){el.addEventListener('click',function(){if(window.va)window.va('event',{name:'play_click',data:{app:el.getAttribute('data-play')}});});});</script>
 </body>
 </html>

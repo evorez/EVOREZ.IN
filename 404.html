@@ -6,21 +6,43 @@
   <meta name="robots" content="noindex">
   <title>404 — EVOREZ | Page not found</title>
   <meta name="description" content="This page does not exist on evorez.in.">
+  <script>
+    try {
+      const de = document.documentElement;
+      const systemDark = matchMedia('(prefers-color-scheme: dark)');
+      const accents = ['neutral','red','green','blue','purple','golden','chocolate'];
+      function applyAppearance() {
+        const appearance = localStorage.getItem('evorez-appearance');
+        const base = appearance === 'system' ? (systemDark.matches ? 'black' : 'white') : appearance === 'dark' ? 'black' : appearance === 'light' ? 'white' : localStorage.getItem('evorez-base') === 'black' ? 'black' : 'white';
+        de.dataset.base = base;
+        try { localStorage.setItem('evorez-base', base); } catch {}
+        const accent = localStorage.getItem('evorez-accent');
+        de.dataset.accent = accents.includes(accent) ? accent : 'purple';
+      }
+      applyAppearance();
+      systemDark.addEventListener?.('change', applyAppearance);
+      window.addEventListener('storage', applyAppearance);
+    } catch {}
+  </script>
   <link rel="icon" href="/favicon.ico?v=4" sizes="any">
   <link rel="icon" type="image/png" sizes="128x128" href="/favicon-128.png?v=4">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4">
   <style>
-    :root{color-scheme:light dark;--accent:#7c3aed;--ink:#1d1730;--muted:#736d87;--line:#e9e1ff}
+    :root{color-scheme:light dark;--bg:#faf8ff;--accent:#6425c5;--ink:#1d1730;--muted:#625b75;--line:#e9e1ff}
+    [data-base="black"]{color-scheme:dark;--bg:#000;--accent:#a78bfa;--ink:#fff;--muted:#c5bdd9;--line:rgba(167,139,250,.24)}
+    [data-base="white"]{color-scheme:light;--bg:#faf8ff;--accent:#6425c5;--ink:#1d1730;--muted:#625b75;--line:#e9e1ff}
+    [data-accent="neutral"]{--accent:#62626b}[data-accent="red"]{--accent:#b91525}[data-accent="green"]{--accent:#06743e}[data-accent="blue"]{--accent:#2454d7}[data-accent="purple"]{--accent:#6425c5}[data-accent="golden"]{--accent:#7f5b00}[data-accent="chocolate"]{--accent:#7d4728}
+    [data-base="black"][data-accent="neutral"]{--accent:#8e8e96}[data-base="black"][data-accent="red"]{--accent:#f04b5c}[data-base="black"][data-accent="green"]{--accent:#0aa55f}[data-base="black"][data-accent="blue"]{--accent:#2f6bff}[data-base="black"][data-accent="purple"]{--accent:#a78bfa}[data-base="black"][data-accent="golden"]{--accent:#c99812}[data-base="black"][data-accent="chocolate"]{--accent:#c18a5a}
     *{margin:0;padding:0;box-sizing:border-box}
-    body{min-height:100dvh;display:grid;place-items:center;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#faf8ff;color:var(--ink);padding:24px;text-align:center}
-    @media(prefers-color-scheme:dark){:root{--ink:#fff;--muted:#a8a8b3;--line:#2c2c33}body{background:#000}}
+    body{min-height:100dvh;display:grid;place-items:center;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);padding:24px;text-align:center}
+    @media(prefers-color-scheme:dark){:root:not([data-base]){--bg:#000;--accent:#a78bfa;--ink:#fff;--muted:#a8a8b3;--line:#2c2c33}}
     .word{font-family:"Anthropic Serif Text",Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:.16em;font-size:.85rem;margin-bottom:22px}
     .code{font-size:clamp(4.5rem,18vw,8.5rem);font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--accent)}
     h1{font-size:1.5rem;letter-spacing:-.02em;margin-top:14px}
     p{color:var(--muted);max-width:42ch;margin:12px auto 26px;line-height:1.6}
     .links{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-    .links a{padding:11px 18px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:650;font-size:.92rem}
-    .links a.primary{background:var(--accent);border-color:transparent;color:#fff}
+    .links a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 18px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:650;font-size:.92rem}
+    .links a.primary{background:var(--accent);border-color:transparent;color:var(--bg)}
     .links a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
   </style>
   <link rel="stylesheet" href="/assets/evorez-font.css">
@@ -38,7 +60,6 @@
     </div>
   </main>
   <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
-  <script defer src="/_vercel/insights/script.js"></script>
   <script>document.querySelectorAll('[data-play]').forEach(function(el){el.addEventListener('click',function(){if(window.va)window.va('event',{name:'play_click',data:{app:el.getAttribute('data-play')}});});});</script>
 </body>
 </html>

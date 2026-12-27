@@ -147,3 +147,17 @@ html[data-lite="true"] .scene::before,html[data-lite="true"] .scene::after,html[
   .reading-policy header .back{width:auto}
   .reading-policy .exec-tabs{margin-left:auto}
 }
+
+/* Light-appearance text and CTA tokens keep the accent hue but meet
+   normal-text contrast on white and tinted surfaces. Dark appearance
+   uses lighter text-safe variants for the same accent hues. */
+[data-base="white"][data-accent="neutral"]{--tone:#62626b;--tone2:#62626b;--tone3:#62626b}
+[data-base="white"][data-accent="red"]{--tone:#b91525;--tone2:#b91525;--tone3:#b91525}
+[data-base="white"][data-accent="green"]{--tone:#06743e;--tone2:#06743e;--tone3:#06743e}
+[data-base="white"][data-accent="blue"]{--tone:#2454d7;--tone2:#2454d7;--tone3:#2454d7}
+[data-base="white"][data-accent="purple"]{--tone:#6425c5;--tone2:#6425c5;--tone3:#6425c5}
+[data-base="white"][data-accent="golden"]{--tone:#7f5b00;--tone2:#7f5b00;--tone3:#7f5b00}
+[data-base="white"][data-accent="chocolate"]{--tone:#7d4728;--tone2:#7d4728;--tone3:#7d4728}
+[data-base="black"][data-accent="red"]{--tone:#f04b5c;--tone2:#f04b5c;--tone3:#f04b5c}
+[data-base="black"][data-accent="purple"]{--tone:#a78bfa;--tone2:#a78bfa;--tone3:#a78bfa}
+[data-base="black"][data-accent="chocolate"]{--tone:#c18a5a;--tone2:#c18a5a;--tone3:#c18a5a}
