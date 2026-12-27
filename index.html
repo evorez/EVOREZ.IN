@@ -1078,8 +1078,14 @@
   let introTimer = 0, sequenceTimer = 0, autoplayTimer = 0;
   let sequenceActive = false, sequenceIndex = -1, sequenceFromAutoplay = false;
   let animationsEnabled = document.documentElement.dataset.animations !== 'off';
+  // Ambient/autoplay motion follows the preference. A touch-initiated
+  // sequence is an explicit manual exception; mouse and keyboard stay gated.
+  let manualTouch = false;
   const pointer = { x: 0, y: 0, inside: false, down: false, vx: 0, vy: 0, lx: 0, ly: 0 };
   let tiltX = 0, tiltY = 0, targetRX = 0, targetRY = 0, lastTiltX = 0, lastTiltY = 0;
+  function canRunMotion() {
+    return !reduced.matches && (animationsEnabled || manualTouch);
+  }
 
   function parseRGB(c) {
     if (!c) return null;
@@ -1502,7 +1508,7 @@
     });
   }
   function transitionTo(mode, snap = false) {
-    if (!particles.length || (!animationsEnabled && !snap)) return;
+    if (!particles.length || (!snap && !canRunMotion())) return;
     morphMode = mode;
     hero.dataset.evzMorph = mode; hero.dataset.evzStage = mode;
     setTargets(mode);
@@ -1562,6 +1568,7 @@
     const wasActive = sequenceActive;
     sequenceActive = false;
     sequenceFromAutoplay = false;
+    manualTouch = false;
     clearTimeout(sequenceTimer); sequenceTimer = 0;
     clearTimeout(introTimer); introTimer = 0;
     clearTimeout(autoplayTimer); autoplayTimer = 0;
@@ -1579,7 +1586,7 @@
     sequenceTimer = setTimeout(advanceSequence, stageDuration(mode));
   }
   function startSequence(fromAutoplay = false) {
-    if (!heroStarted || reduced.matches || !animationsEnabled) return;
+    if (!heroStarted || !canRunMotion() || (fromAutoplay && !animationsEnabled)) return;
     // A manual tap can restart an auto-started sequence; repeated taps during
     // a manual sequence keep the existing disturb-only behavior.
     if (sequenceActive && (fromAutoplay || !sequenceFromAutoplay)) return;
@@ -1600,6 +1607,7 @@
   }
   function syncAnimations(enabled) {
     animationsEnabled = enabled;
+    manualTouch = false;
     if (!animationsEnabled) {
       clearTimeout(autoplayTimer); autoplayTimer = 0;
       clearTimeout(introTimer); introTimer = 0;
@@ -1691,11 +1699,11 @@
     ctx.globalCompositeOperation = 'source-over'; drawParticles();
   }
   function ensureLoop() {
-    if (!animationsEnabled || !heroStarted || raf || !window.requestAnimationFrame) return;
+    if (!canRunMotion() || !heroStarted || raf || !window.requestAnimationFrame) return;
     last = performance.now(); raf = requestAnimationFrame(frame);
   }
   function frame() {
-    if (!animationsEnabled || !heroStarted) { raf = 0; return; }
+    if (!canRunMotion() || !heroStarted) { raf = 0; return; }
     const now = performance.now();
     const dt = Math.min(50, Math.max(0, now - last)) / 16.7; last = now;
     const s = Math.max(dt, .2);
@@ -1740,13 +1748,17 @@
       lastTiltX = tiltX; lastTiltY = tiltY;
     }
     if (morphMode !== 'ball' && !pointer.inside && maxDisp < .6 && maxSpeed < .08 && Math.abs(tiltX) < .02 && Math.abs(tiltY) < .02 && colorDelta < 2.5 && performance.now() - lastColorAt > (document.documentElement.hasAttribute('data-auto-wave') ? 2600 : 850)) {
-      raf = 0; for (const p of particles) { p.x = p.hx; p.y = p.hy; p.z = p.hz; p.vx = p.vy = p.vz = 0; }
+      raf = 0;
+      // Keep permission for an active manual sequence's future stages, but
+      // do not let a settled touch interaction re-enable ambient motion.
+      if (!sequenceActive) manualTouch = false;
+      for (const p of particles) { p.x = p.hx; p.y = p.hy; p.z = p.hz; p.vx = p.vy = p.vz = 0; }
       hero.style.setProperty('--evz-rx','0deg'); hero.style.setProperty('--evz-ry','0deg'); lastTiltX = 0; lastTiltY = 0; draw(); return;
     }
     raf = requestAnimationFrame(frame);
   }
   function impulse(cx, cy) {
-    if (!heroStarted || !particles.length || !animationsEnabled) return;
+    if (!heroStarted || !particles.length || !canRunMotion()) return;
     const R = Math.min(Math.max(W * .22 * SCALE,72 * SCALE),150 * SCALE) * 1.7;
     for (const p of particles) {
       const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx,dy);
@@ -1789,14 +1801,20 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshCanvasFont);
 
   hero.addEventListener('pointermove', e => {
-    if (!heroStarted || !animationsEnabled) return;
+    if (!heroStarted || reduced.matches) return;
+    const touchManual = e.pointerType === 'touch';
+    if (!animationsEnabled && !touchManual) return;
+    if (touchManual) manualTouch = true;
     const p = rel(e); pointer.vx = pointer.vx * .6 + (p.x - pointer.lx) * .4; pointer.vy = pointer.vy * .6 + (p.y - pointer.ly) * .4;
     pointer.x = p.x; pointer.y = p.y; pointer.lx = p.x; pointer.ly = p.y; pointer.inside = true;
     if (W > 0 && H > 0) { targetRY = (p.x / W * 2 - 1) * 7; targetRX = -(p.y / H * 2 - 1) * 5; }
     ensureLoop();
   });
   hero.addEventListener('pointerdown', e => {
-    if (!heroStarted || !animationsEnabled) return;
+    if (!heroStarted || reduced.matches) return;
+    const touchManual = e.pointerType === 'touch';
+    if (!animationsEnabled && !touchManual) return;
+    if (touchManual) manualTouch = true;
     const p = rel(e); pointer.x = p.x; pointer.y = p.y; pointer.lx = p.x; pointer.ly = p.y; pointer.vx = 0; pointer.vy = 0; pointer.inside = true; pointer.down = true;
     try { hero.setPointerCapture(e.pointerId); } catch {}
     bump(); startSequence(); impulse(p.x,p.y);
@@ -1805,9 +1823,9 @@
   hero.addEventListener('pointerup', endPointer); hero.addEventListener('pointercancel', endPointer);
   hero.addEventListener('pointerleave', () => { pointer.inside = false; pointer.down = false; targetRX = 0; targetRY = 0; ensureLoop(); });
   hero.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!animationsEnabled) return; bump(); startSequence(); impulse(W / 2,H / 2); }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!animationsEnabled || reduced.matches) return; bump(); startSequence(); impulse(W / 2,H / 2); }
   });
-  window.__evzBurst = (x,y) => { if (!animationsEnabled) return; bump(); startSequence(); impulse(x ?? W / 2,y ?? H / 2); };
+  window.__evzBurst = (x,y) => { if (!animationsEnabled || reduced.matches) return; bump(); startSequence(); impulse(x ?? W / 2,y ?? H / 2); };
   window.__evzStartSequence = startSequence;
   window.__evzStopSequence = stopSequence;
   window.__evzShowShape = id => {

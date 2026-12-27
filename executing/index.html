@@ -668,7 +668,8 @@
   // depth bands + z springs give a soft 3D pop, and the whole plane tilts
   // in perspective toward the pointer. Springs pull every dot home and
   // the loop sleeps when settled (Lite-safe). Plain wordmark remains as
-  // fallback; reduced motion skips it and Animations off freezes it.
+  // fallback; reduced motion skips it. Animations off freezes ambient motion,
+  // while a touch-initiated effect remains an explicit manual exception.
   const hero = document.getElementById('xHero');
   if (!hero || !window.HTMLCanvasElement) return;
   const word = hero.querySelector('.xhero-word');
@@ -691,6 +692,10 @@
   let raf = 0, last = 0, PADY = 0;
   const pointer = { x: 0, y: 0, inside: false, down: false, vx: 0, vy: 0, lx: 0, ly: 0 };
   let tiltX = 0, tiltY = 0, targetRX = 0, targetRY = 0;
+  let manualTouch = false, motionWasOff = motionOff();
+  function canRunMotion() {
+    return !reduced.matches && (!motionOff() || manualTouch);
+  }
 
   function parseRGB(c) {
     if (!c) return null;
@@ -811,11 +816,11 @@
     drawParticles();
   }
   function ensureLoop() {
-    if (motionOff()) { if (raf) cancelAnimationFrame(raf); raf = 0; return; }
+    if (!canRunMotion()) { if (raf) cancelAnimationFrame(raf); raf = 0; return; }
     if (!raf && window.requestAnimationFrame) { last = performance.now(); raf = requestAnimationFrame(frame); }
   }
   function frame(now) {
-    if (motionOff()) { raf = 0; return; }
+    if (!canRunMotion()) { raf = 0; return; }
     const dt = Math.min(50, now - last) / 16.7; last = now;
     const s = Math.max(dt, .2);
     const R = Math.min(Math.max(W * .22, 72), 150);
@@ -882,6 +887,9 @@
     hero.style.setProperty('--x-ry', tiltY.toFixed(2) + 'deg');
     if (!pointer.inside && maxDisp < .6 && maxSpeed < .08 && Math.abs(tiltX) < .02 && Math.abs(tiltY) < .02 && colorDelta < 2.5 && performance.now() - lastColorAt > (document.documentElement.hasAttribute('data-auto-wave') ? 2600 : 850)) {
       raf = 0;
+      // The touch exception belongs to this effect, not to later ambient
+      // accent changes or pointer events while animations are off.
+      manualTouch = false;
       for (const p of particles) { p.x = p.hx; p.y = p.hy; p.z = p.hz; p.vx = 0; p.vy = 0; p.vz = 0; }
       hero.style.setProperty('--x-rx', '0deg');
       hero.style.setProperty('--x-ry', '0deg');
@@ -891,7 +899,7 @@
     raf = requestAnimationFrame(frame);
   }
   function impulse(cx, cy) {
-    if (motionOff()) return;
+    if (!canRunMotion()) return;
     const R = Math.min(Math.max(W * .22, 72), 150) * 1.7;
     for (const p of particles) {
       const dx = p.x - cx, dy = p.y - cy;
@@ -915,7 +923,10 @@
   draw();
 
   hero.addEventListener('pointermove', e => {
-    if (motionOff()) return;
+    if (reduced.matches) return;
+    const touchManual = e.pointerType === 'touch';
+    if (motionOff() && !touchManual) return;
+    if (touchManual) manualTouch = true;
     const p = rel(e);
     pointer.vx = pointer.vx * .6 + (p.x - pointer.lx) * .4;
     pointer.vy = pointer.vy * .6 + (p.y - pointer.ly) * .4;
@@ -927,7 +938,10 @@
     ensureLoop();
   });
   hero.addEventListener('pointerdown', e => {
-    if (motionOff()) return;
+    if (reduced.matches) return;
+    const touchManual = e.pointerType === 'touch';
+    if (motionOff() && !touchManual) return;
+    if (touchManual) manualTouch = true;
     const p = rel(e);
     pointer.x = p.x; pointer.y = p.y; pointer.lx = p.x; pointer.ly = p.y;
     pointer.vx = 0; pointer.vy = 0;
@@ -945,17 +959,20 @@
   });
   hero.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault(); if (motionOff()) return; bump();
+      e.preventDefault(); if (motionOff() || reduced.matches) return; bump();
       impulse(W / 2, H / 2);
     }
   });
-  window.__xBurst = (x, y) => { if (motionOff()) return; bump(); impulse(x ?? W / 2, y ?? H / 2); };
+  window.__xBurst = (x, y) => { if (motionOff() || reduced.matches) return; bump(); impulse(x ?? W / 2, y ?? H / 2); };
 
   // Accent changes recolour the dots; motion preference changes freeze or
   // resume the same static particle wordmark without rebuilding the page.
   new MutationObserver(() => {
+    const off = motionOff();
+    if (off !== motionWasOff) manualTouch = false;
+    motionWasOff = off;
     readColor(); lastColorAt = performance.now();
-    if (motionOff()) {
+    if (off && !manualTouch) {
       if (raf) cancelAnimationFrame(raf); raf = 0;
       for (const p of particles) { p.x = p.hx; p.y = p.hy; p.z = p.hz; p.vx = 0; p.vy = 0; p.vz = 0; }
       hero.style.setProperty('--x-rx', '0deg'); hero.style.setProperty('--x-ry', '0deg');
