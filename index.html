@@ -1079,7 +1079,7 @@
   let sequenceActive = false, sequenceIndex = -1, sequenceFromAutoplay = false;
   let animationsEnabled = document.documentElement.dataset.animations !== 'off';
   // Ambient/autoplay motion follows the preference. A touch-initiated
-  // sequence is an explicit manual exception; mouse and keyboard stay gated.
+  // ball/impulse is an explicit manual exception; mouse and keyboard stay gated.
   let manualTouch = false;
   const pointer = { x: 0, y: 0, inside: false, down: false, vx: 0, vy: 0, lx: 0, ly: 0 };
   let tiltX = 0, tiltY = 0, targetRX = 0, targetRY = 0, lastTiltX = 0, lastTiltY = 0;
@@ -1578,7 +1578,14 @@
   function advanceSequence() {
     if (!sequenceActive) return;
     if (sequenceFromAutoplay && !animationsEnabled) { stopSequence(); return; }
-    sequenceIndex = (sequenceIndex + 1) % SEQUENCE.length;
+    const nextIndex = (sequenceIndex + 1) % SEQUENCE.length;
+    // With animations off, a touch may form the ball and return to the
+    // wordmark, but must not enter the shape gallery (trex, star, heart, …).
+    if (!animationsEnabled && manualTouch && nextIndex > 1) {
+      stopSequence();
+      return;
+    }
+    sequenceIndex = nextIndex;
     const mode = SEQUENCE[sequenceIndex];
     transitionTo(mode, false);
     hero.dataset.evzSequenceIndex = String(sequenceIndex);
