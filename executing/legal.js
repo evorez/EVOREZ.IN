@@ -1,11 +1,12 @@
 // Executing theme depends on the home page choices (same keys), incl. Auto cycling.
 (() => {
-  if (!location.pathname.startsWith('/executing/')) return;
   const de = document.documentElement;
+  const store = { get(k){try{return localStorage.getItem(k)}catch{return null}}, set(k,v){try{localStorage.setItem(k,v)}catch{}} };
+  de.dataset.animations = store.get('evorez-animations') === '0' ? 'off' : 'on';
+  if (!location.pathname.startsWith('/executing/')) return;
   const validBase = ['white','black'];
   const validAccent = ['neutral','red','green','blue','purple','golden','chocolate'];
   const order = ['red','blue','green','purple','golden','chocolate'];
-  const store = { get(k){try{return localStorage.getItem(k)}catch{return null}}, set(k,v){try{localStorage.setItem(k,v)}catch{}} };
   const systemDark = matchMedia('(prefers-color-scheme: dark)');
   function resolvedBase(){
     const appearance = store.get('evorez-appearance');
@@ -25,6 +26,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let timer = null;
   function applyFromStore(){
+    de.dataset.animations = store.get('evorez-animations') === '0' ? 'off' : 'on';
     const b = resolvedBase(), a = store.get('evorez-accent');
     if (store.get('evorez-base') !== b) store.set('evorez-base', b);
     de.dataset.base = validBase.includes(b) ? b : 'white';
@@ -34,7 +36,7 @@
   function stopAuto(){ if (timer){clearInterval(timer); timer=null;} de.removeAttribute('data-auto-wave'); }
   function startAuto(){
     stopAuto();
-    if (document.hidden || reduced.matches) return;
+    if (store.get('evorez-animations') === '0' || document.hidden || reduced.matches) return;
     de.setAttribute('data-auto-wave','');
     timer = setInterval(() => {
       const idx = (order.indexOf(de.dataset.accent) + 1) % order.length;
@@ -46,13 +48,13 @@
   let waveTimer = null;
   function sync(doWave){
     const autoOn = store.get('evorez-auto') === '1';
-    if (doWave && !autoOn && !reduced.matches){
+    if (doWave && !autoOn && !reduced.matches && store.get('evorez-animations') !== '0'){
       de.setAttribute('data-wave','');
       clearTimeout(waveTimer);
       waveTimer = setTimeout(()=>de.removeAttribute('data-wave'), 750);
     }
     applyFromStore();
-    if (autoOn) startAuto(); else stopAuto();
+    if (autoOn && store.get('evorez-animations') !== '0') startAuto(); else stopAuto();
   }
   sync();
   document.addEventListener('visibilitychange', () => { if (!document.hidden && store.get('evorez-auto') === '1') startAuto(); });
@@ -63,7 +65,7 @@
     sync(true);
   });
   window.addEventListener('storage', (e) => {
-    if (!e.key || ['evorez-base','evorez-accent','evorez-appearance','evorez-auto','evorez-lite','evorez-theme'].includes(e.key)) sync(true);
+    if (!e.key || ['evorez-base','evorez-accent','evorez-appearance','evorez-animations','evorez-auto','evorez-lite','evorez-theme'].includes(e.key)) sync(true);
   });
 })();
 // Keep policy HTML readable without JS and use it as the only source of policy text.
@@ -72,6 +74,7 @@
   if (!nav || !window.fetch) return;
   const home = nav.classList.contains('executing-links');
   const lite = () => document.documentElement.dataset.lite === 'true';
+  const motionOff = () => document.documentElement.dataset.animations === 'off';
   const links = Array.from(nav.querySelectorAll('a'));
   const paths = links.map(a => a.pathname);
   const main = home ? document.createElement('div') : document.querySelector('main');
@@ -180,7 +183,7 @@
     sky.innerHTML = '<i></i><i></i><i></i>';
     document.body.prepend(sky);
   }
-  // No play/pause button: motion follows the lite (theme) base only - lite pauses all, otherwise it plays.
+  // No play/pause button: motion follows Lite, Animations, and reduced-motion preferences.
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let active, frame;
   function release(){
@@ -189,7 +192,7 @@
     active = null;
   }
   function reflect(e){
-    if (lite() || reduced.matches || !e.isPrimary || (e.pointerType === 'touch' && e.type === 'pointermove')) return;
+    if (lite() || motionOff() || reduced.matches || !e.isPrimary || (e.pointerType === 'touch' && e.type === 'pointermove')) return;
     const card = e.target.closest(home ? '.policy-block' : 'figure,.features>div,.policy-block');
     if (card !== active) release();
     if (!card) return;
@@ -217,7 +220,7 @@
     if (e.animationName === 'ev-stretch') nav.classList.remove('travelling');
   });
   function select(index) {
-    if (current !== index && !lite() && !reduced.matches) nav.classList.add('travelling');
+    if (current !== index && !lite() && !motionOff() && !reduced.matches) nav.classList.add('travelling');
     nav.style.setProperty('--position', index * 100 + '%');
     links.forEach((a,i) => {
       if (i === index) a.setAttribute('aria-current',home ? 'true' : 'page');
@@ -255,7 +258,7 @@
     entrances.clear();
   }
   reduced.addEventListener?.('change',stopEntrances);
-  if (home) new MutationObserver(stopEntrances).observe(document.documentElement,{attributes:true,attributeFilter:['data-lite']});
+  new MutationObserver(stopEntrances).observe(document.documentElement,{attributes:true,attributeFilter:['data-lite','data-animations']});
   function paint(index, hash, initial = false) {
     stopEntrances();
     const direction = index < current ? -1 : 1;
@@ -280,7 +283,7 @@
       else window.scrollTo({top:0,behavior:'instant'});
     }
     if (hash === '#delete') document.getElementById('delete')?.scrollIntoView({behavior:'instant'});
-    if (!lite() && !matchMedia('(prefers-reduced-motion: reduce)').matches && main.animate && !hash) {
+    if (!lite() && !motionOff() && !matchMedia('(prefers-reduced-motion: reduce)').matches && main.animate && !hash) {
       const items = index ? reader.querySelectorAll('h1,.policy-block') : overview?.querySelectorAll('.hero > *, .features > div, .app-preview') || [];
       Array.from(items).slice(0,6).forEach((el,i) => {
         const animation = el.animate([

@@ -630,6 +630,7 @@
 <link rel="stylesheet" href="/assets/evorez-font.css">
 <script>
   try {
+    document.documentElement.dataset.animations = localStorage.getItem('evorez-animations') === '0' ? 'off' : 'on';
     const b = localStorage.getItem('evorez-base'), a = localStorage.getItem('evorez-accent');
     const appearance = localStorage.getItem('evorez-appearance');
     if (appearance === 'system') document.documentElement.dataset.base = matchMedia('(prefers-color-scheme: dark)').matches ? 'black' : 'white';
@@ -680,7 +681,7 @@
     <div class="theme-backdrop" id="themeBackdrop"></div>
     <div class="theme-panel" id="themePanel" role="dialog" aria-modal="true" aria-label="Theme menu">
       <div class="menu-header"><div class="menu-title">Theme</div><button class="menu-close" id="themeClose" aria-label="Close">✕</button></div>
-      <div class="mode-row"><button class="auto-btn" id="autoBtn" aria-pressed="false" aria-label="Cycle accent colors automatically">◎ Auto</button><button class="lite-btn" id="liteBtn" aria-pressed="false" aria-label="Toggle Lite mode">◎ Lite</button><button class="auto-btn animations-btn" id="animationsBtn" aria-pressed="true" aria-label="Turn off autoplay animations">◎ Animations</button></div>
+      <div class="mode-row"><button class="auto-btn" id="autoBtn" aria-pressed="false" aria-label="Cycle accent colors automatically">◎ Auto</button><button class="lite-btn" id="liteBtn" aria-pressed="false" aria-label="Toggle Lite mode">◎ Lite</button><button class="auto-btn animations-btn" id="animationsBtn" aria-pressed="true" aria-label="Turn off animations">◎ Animations</button></div>
       <div class="menu-section appearance-section">
         <div class="appearance-slider" id="appearanceSlider" role="group" aria-label="Appearance">
           <span class="appearance-thumb" id="appearanceThumb" aria-hidden="true"></span>
@@ -785,10 +786,18 @@
     document.documentElement.dataset.animations=v?'on':'off';
     animationsBtn.classList.toggle('on',v);
     animationsBtn.setAttribute('aria-pressed',String(v));
-    animationsBtn.setAttribute('aria-label',v?'Turn off autoplay animations':'Turn on autoplay animations');
+    animationsBtn.setAttribute('aria-label',v?'Turn off animations':'Turn on animations');
     animationsBtn.textContent=v?'◉ Animations':'◎ Animations';
     if(save) storage.setItem(ANIMATIONS_KEY,v?'1':'0');
-    // The hero listens for this event; manual tap/drag effects are not changed.
+    // Pause automatic colour cycling too; an explicit Auto choice is retained
+    // and resumes when Animations is switched back on.
+    if (!v) {
+      if (autoTimer) { clearInterval(autoTimer); autoTimer=null; }
+      clearTimeout(waveTimer);
+      document.documentElement.removeAttribute('data-wave');
+    }
+    document.documentElement.removeAttribute('data-auto-wave');
+    if (v && auto) startAuto();
     window.dispatchEvent(new CustomEvent('evorez-animations-change',{detail:{enabled:v}}));
   }
   function resolvedBase(mode){
@@ -845,7 +854,7 @@
   }
   let waveTimer=null;
   function applyTheme(b,a,save=true,wave=false){
-    if(wave && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    if(wave && animations && !matchMedia('(prefers-reduced-motion: reduce)').matches){
       document.documentElement.setAttribute('data-wave','');
       clearTimeout(waveTimer);
       waveTimer=setTimeout(()=>document.documentElement.removeAttribute('data-wave'), 750);
@@ -956,11 +965,15 @@
   document.querySelectorAll('[data-accent-opt]').forEach(b=>{ b.addEventListener('click', ()=>{ stopAuto(); applyTheme(base, b.getAttribute('data-accent-opt'), true, true); }); });
   function startAuto(){
     auto=true; storage.setItem(AUTO_KEY,'1');
-    document.documentElement.setAttribute('data-auto-wave','');
     const meta=document.querySelector('meta[name="theme-color"]'); if(meta) meta.content=base==='white'?'#ffffff':'#000000';
     autoBtn.classList.add('on'); autoBtn.setAttribute('aria-pressed','true'); autoBtn.textContent='◉ Auto · 4s';
     if(autoTimer) clearInterval(autoTimer);
-    if(document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    autoTimer=null;
+    if(!animations || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.removeAttribute('data-auto-wave');
+      return;
+    }
+    document.documentElement.setAttribute('data-auto-wave','');
     autoTimer=setInterval(()=>{ let idx=orderAccent.indexOf(accent); idx=(idx+1)%orderAccent.length; applyTheme(base, orderAccent[idx], true, true); }, 4000);
   }
   function stopAuto(){
@@ -1489,7 +1502,7 @@
     });
   }
   function transitionTo(mode, snap = false) {
-    if (!particles.length) return;
+    if (!particles.length || (!animationsEnabled && !snap)) return;
     morphMode = mode;
     hero.dataset.evzMorph = mode; hero.dataset.evzStage = mode;
     setTargets(mode);
@@ -1566,7 +1579,7 @@
     sequenceTimer = setTimeout(advanceSequence, stageDuration(mode));
   }
   function startSequence(fromAutoplay = false) {
-    if (!heroStarted || reduced.matches || (fromAutoplay && !animationsEnabled)) return;
+    if (!heroStarted || reduced.matches || !animationsEnabled) return;
     // A manual tap can restart an auto-started sequence; repeated taps during
     // a manual sequence keep the existing disturb-only behavior.
     if (sequenceActive && (fromAutoplay || !sequenceFromAutoplay)) return;
@@ -1590,11 +1603,17 @@
     if (!animationsEnabled) {
       clearTimeout(autoplayTimer); autoplayTimer = 0;
       clearTimeout(introTimer); introTimer = 0;
-      if (sequenceActive && sequenceFromAutoplay) stopSequence();
-      else if (!sequenceActive && morphMode === 'ball') transitionTo(TEXT, true);
+      clearTimeout(sequenceTimer); sequenceTimer = 0;
+      sequenceActive = false; sequenceFromAutoplay = false;
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      hero.dataset.evzPlaying = 'false';
+      // Leave a static wordmark, never a running particle frame.
+      if (heroStarted && particles.length) transitionTo(TEXT, true);
       return;
     }
+    if (!heroStarted) { startHero(); return; }
     scheduleAutoplay();
+    ensureLoop();
   }
   function rebuild() {
     if (!heroStarted || !build()) return false;
@@ -1672,9 +1691,11 @@
     ctx.globalCompositeOperation = 'source-over'; drawParticles();
   }
   function ensureLoop() {
-    if (heroStarted && !raf && window.requestAnimationFrame) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    if (!animationsEnabled || !heroStarted || raf || !window.requestAnimationFrame) return;
+    last = performance.now(); raf = requestAnimationFrame(frame);
   }
   function frame() {
+    if (!animationsEnabled || !heroStarted) { raf = 0; return; }
     const now = performance.now();
     const dt = Math.min(50, Math.max(0, now - last)) / 16.7; last = now;
     const s = Math.max(dt, .2);
@@ -1725,7 +1746,7 @@
     raf = requestAnimationFrame(frame);
   }
   function impulse(cx, cy) {
-    if (!heroStarted || !particles.length) return;
+    if (!heroStarted || !particles.length || !animationsEnabled) return;
     const R = Math.min(Math.max(W * .22 * SCALE,72 * SCALE),150 * SCALE) * 1.7;
     for (const p of particles) {
       const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx,dy);
@@ -1768,14 +1789,14 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshCanvasFont);
 
   hero.addEventListener('pointermove', e => {
-    if (!heroStarted) return;
+    if (!heroStarted || !animationsEnabled) return;
     const p = rel(e); pointer.vx = pointer.vx * .6 + (p.x - pointer.lx) * .4; pointer.vy = pointer.vy * .6 + (p.y - pointer.ly) * .4;
     pointer.x = p.x; pointer.y = p.y; pointer.lx = p.x; pointer.ly = p.y; pointer.inside = true;
     if (W > 0 && H > 0) { targetRY = (p.x / W * 2 - 1) * 7; targetRX = -(p.y / H * 2 - 1) * 5; }
     ensureLoop();
   });
   hero.addEventListener('pointerdown', e => {
-    if (!heroStarted) return;
+    if (!heroStarted || !animationsEnabled) return;
     const p = rel(e); pointer.x = p.x; pointer.y = p.y; pointer.lx = p.x; pointer.ly = p.y; pointer.vx = 0; pointer.vy = 0; pointer.inside = true; pointer.down = true;
     try { hero.setPointerCapture(e.pointerId); } catch {}
     bump(); startSequence(); impulse(p.x,p.y);
@@ -1784,13 +1805,13 @@
   hero.addEventListener('pointerup', endPointer); hero.addEventListener('pointercancel', endPointer);
   hero.addEventListener('pointerleave', () => { pointer.inside = false; pointer.down = false; targetRX = 0; targetRY = 0; ensureLoop(); });
   hero.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bump(); startSequence(); impulse(W / 2,H / 2); }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!animationsEnabled) return; bump(); startSequence(); impulse(W / 2,H / 2); }
   });
-  window.__evzBurst = (x,y) => { bump(); startSequence(); impulse(x ?? W / 2,y ?? H / 2); };
+  window.__evzBurst = (x,y) => { if (!animationsEnabled) return; bump(); startSequence(); impulse(x ?? W / 2,y ?? H / 2); };
   window.__evzStartSequence = startSequence;
   window.__evzStopSequence = stopSequence;
   window.__evzShowShape = id => {
-    if (id !== TEXT && !SHAPES.some(shape => shape.id === id)) return;
+    if (!animationsEnabled || (id !== TEXT && !SHAPES.some(shape => shape.id === id))) return;
     stopSequence(); transitionTo(id,true);
   };
   window.addEventListener('evorez-animations-change', event => {

@@ -9,6 +9,7 @@
   <script>
     try {
       const de = document.documentElement;
+      de.dataset.animations = localStorage.getItem('evorez-animations') === '0' ? 'off' : 'on';
       const systemDark = matchMedia('(prefers-color-scheme: dark)');
       const accents = ['neutral','red','green','blue','purple','golden','chocolate'];
       function applyAppearance() {

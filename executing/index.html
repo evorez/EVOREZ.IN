@@ -33,6 +33,7 @@
     document.documentElement.classList.add("js");
     try {
       const de = document.documentElement;
+      de.dataset.animations = localStorage.getItem('evorez-animations') === '0' ? 'off' : 'on';
       const appearance = localStorage.getItem('evorez-appearance');
       const systemDark = matchMedia('(prefers-color-scheme: dark)');
       de.dataset.base = appearance === 'system' ? (systemDark.matches ? 'black' : 'white') : appearance === 'dark' ? 'black' : appearance === 'light' ? 'white' : localStorage.getItem('evorez-base') === 'black' ? 'black' : 'white';
@@ -667,12 +668,13 @@
   // depth bands + z springs give a soft 3D pop, and the whole plane tilts
   // in perspective toward the pointer. Springs pull every dot home and
   // the loop sleeps when settled (Lite-safe). Plain wordmark remains as
-  // fallback; skipped entirely under reduced motion.
+  // fallback; reduced motion skips it and Animations off freezes it.
   const hero = document.getElementById('xHero');
   if (!hero || !window.HTMLCanvasElement) return;
   const word = hero.querySelector('.xhero-word');
   if (!word) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const motionOff = () => document.documentElement.dataset.animations === 'off';
   if (reduced.matches) return;
   const canvas = document.createElement('canvas');
   canvas.className = 'xhero-canvas';
@@ -809,9 +811,11 @@
     drawParticles();
   }
   function ensureLoop() {
+    if (motionOff()) { if (raf) cancelAnimationFrame(raf); raf = 0; return; }
     if (!raf && window.requestAnimationFrame) { last = performance.now(); raf = requestAnimationFrame(frame); }
   }
   function frame(now) {
+    if (motionOff()) { raf = 0; return; }
     const dt = Math.min(50, now - last) / 16.7; last = now;
     const s = Math.max(dt, .2);
     const R = Math.min(Math.max(W * .22, 72), 150);
@@ -887,6 +891,7 @@
     raf = requestAnimationFrame(frame);
   }
   function impulse(cx, cy) {
+    if (motionOff()) return;
     const R = Math.min(Math.max(W * .22, 72), 150) * 1.7;
     for (const p of particles) {
       const dx = p.x - cx, dy = p.y - cy;
@@ -910,6 +915,7 @@
   draw();
 
   hero.addEventListener('pointermove', e => {
+    if (motionOff()) return;
     const p = rel(e);
     pointer.vx = pointer.vx * .6 + (p.x - pointer.lx) * .4;
     pointer.vy = pointer.vy * .6 + (p.y - pointer.ly) * .4;
@@ -921,6 +927,7 @@
     ensureLoop();
   });
   hero.addEventListener('pointerdown', e => {
+    if (motionOff()) return;
     const p = rel(e);
     pointer.x = p.x; pointer.y = p.y; pointer.lx = p.x; pointer.ly = p.y;
     pointer.vx = 0; pointer.vy = 0;
@@ -938,14 +945,23 @@
   });
   hero.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault(); bump();
+      e.preventDefault(); if (motionOff()) return; bump();
       impulse(W / 2, H / 2);
     }
   });
-  window.__xBurst = (x, y) => { bump(); impulse(x ?? W / 2, y ?? H / 2); };
+  window.__xBurst = (x, y) => { if (motionOff()) return; bump(); impulse(x ?? W / 2, y ?? H / 2); };
 
-  // Accent changes (theme picks / Auto wave) recolour the dots.
-  new MutationObserver(() => { readColor(); lastColorAt = performance.now(); ensureLoop(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-accent', 'data-base'] });
+  // Accent changes recolour the dots; motion preference changes freeze or
+  // resume the same static particle wordmark without rebuilding the page.
+  new MutationObserver(() => {
+    readColor(); lastColorAt = performance.now();
+    if (motionOff()) {
+      if (raf) cancelAnimationFrame(raf); raf = 0;
+      for (const p of particles) { p.x = p.hx; p.y = p.hy; p.z = p.hz; p.vx = 0; p.vy = 0; p.vz = 0; }
+      hero.style.setProperty('--x-rx', '0deg'); hero.style.setProperty('--x-ry', '0deg');
+      draw();
+    } else ensureLoop();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-accent', 'data-base', 'data-animations'] });
 
   let resizeTimer = 0;
   window.addEventListener('resize', () => {

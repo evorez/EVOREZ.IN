@@ -29,6 +29,7 @@
   <script>
     try {
       const de = document.documentElement;
+      de.dataset.animations = localStorage.getItem('evorez-animations') === '0' ? 'off' : 'on';
       const appearance = localStorage.getItem('evorez-appearance');
       const systemDark = matchMedia('(prefers-color-scheme: dark)');
       de.dataset.base = appearance === 'system' ? (systemDark.matches ? 'black' : 'white') : appearance === 'dark' ? 'black' : appearance === 'light' ? 'white' : localStorage.getItem('evorez-base') === 'black' ? 'black' : 'white';
