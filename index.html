@@ -1083,12 +1083,12 @@
   let manualTouch = false;
   let touchTapTimer = 0, lastTouchTapAt = 0, touchGesture = null, lastTouchPointerAt = 0;
   const TOUCH_DOUBLE_TAP_MS = 600, TOUCH_COMPATIBILITY_MS = 800;
-  // Some mobile browsers emit compatibility mouse pointer events after touch.
+  // Some mobile browsers emit compatibility mouse/pointer events after touch.
   // Ignore that short window so one physical tap cannot trigger two impulses.
   function isCompatibilityMouseEvent(e) {
-    if (e.pointerType !== 'mouse') return false;
-    const at = e.timeStamp || performance.now();
-    return lastTouchPointerAt > 0 && at >= lastTouchPointerAt && at - lastTouchPointerAt <= TOUCH_COMPATIBILITY_MS;
+    if (e.pointerType === 'touch') return false;
+    const elapsed = performance.now() - lastTouchPointerAt;
+    return lastTouchPointerAt > 0 && elapsed >= 0 && elapsed <= TOUCH_COMPATIBILITY_MS;
   }
   const pointer = { x: 0, y: 0, inside: false, down: false, vx: 0, vy: 0, lx: 0, ly: 0 };
   let tiltX = 0, tiltY = 0, targetRX = 0, targetRY = 0, lastTiltX = 0, lastTiltY = 0;
@@ -1852,7 +1852,7 @@
   hero.addEventListener('pointermove', e => {
     if (!heroStarted || reduced.matches) return;
     const touchManual = e.pointerType === 'touch';
-    if (touchManual) lastTouchPointerAt = e.timeStamp || performance.now();
+    if (touchManual) lastTouchPointerAt = performance.now();
     else if (isCompatibilityMouseEvent(e)) return;
     if (!animationsEnabled && !touchManual) return;
     if (touchManual) manualTouch = true;
@@ -1873,7 +1873,7 @@
     if (!animationsEnabled && !touchManual) return;
     let doubleCandidate = false;
     if (touchManual) {
-      lastTouchPointerAt = e.timeStamp || performance.now();
+      lastTouchPointerAt = performance.now();
       const at = e.timeStamp || performance.now();
       doubleCandidate = lastTouchTapAt > 0 && at >= lastTouchTapAt && at - lastTouchTapAt <= TOUCH_DOUBLE_TAP_MS;
       clearTimeout(touchTapTimer); touchTapTimer = 0;
@@ -1892,7 +1892,7 @@
     }
   });
   const endPointer = e => {
-    if (e.pointerType === 'touch') lastTouchPointerAt = e.timeStamp || performance.now();
+    if (e.pointerType === 'touch') lastTouchPointerAt = performance.now();
     else if (isCompatibilityMouseEvent(e)) { pointer.down = false; return; }
     const gesture = touchGesture && touchGesture.id === e.pointerId ? touchGesture : null;
     if (gesture) touchGesture = null;
@@ -1905,7 +1905,7 @@
   };
   hero.addEventListener('pointerup', endPointer);
   hero.addEventListener('pointercancel', e => {
-    if (e.pointerType === 'touch') lastTouchPointerAt = e.timeStamp || performance.now();
+    if (e.pointerType === 'touch') lastTouchPointerAt = performance.now();
     else if (isCompatibilityMouseEvent(e)) { pointer.down = false; return; }
     if (touchGesture && touchGesture.id === e.pointerId) {
       touchGesture = null;
