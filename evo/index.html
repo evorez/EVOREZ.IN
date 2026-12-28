@@ -26,7 +26,7 @@
   <meta name="twitter:image" content="https://evorez.in/assets/og-cover.png?v=3">
   <meta name="twitter:image:alt" content="EVOREZ - Evo Browser">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Evo Browser","url":"https://evorez.in/evo/","sameAs":"https://github.com/evorez/EVOO","applicationCategory":"BrowserApplication","operatingSystem":"Android 8.0 or later","description":"A private Android web browser with an iOS-style glass interface, built on Android System WebView and Jetpack Compose.","downloadUrl":"https://play.google.com/store/apps/details?id=in.evorez.evo","author":{"@type":"Organization","name":"Evorez Labs","url":"https://evorez.in/"},"featureList":["Organized tabs","Reader view","Encrypted DNS","Ad and tracker blocking","Private tabs"]}
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Evo Browser","url":"https://evorez.in/evo/","sameAs":"https://github.com/evorez/Evo","applicationCategory":"BrowserApplication","operatingSystem":"Android 8.0 or later","description":"A private Android web browser with an iOS-style glass interface, built on Android System WebView and Jetpack Compose.","author":{"@type":"Organization","name":"Evorez Labs","url":"https://evorez.in/"},"featureList":["Organized tabs","Reader view","Encrypted DNS","Ad and tracker blocking","Private tabs","Privacy dashboard","App and private-tab locks","Clear browsing data","Encrypted local backups"]}
   </script>
   <link rel="stylesheet" href="/evo/site.css">
   <script>
@@ -97,6 +97,10 @@
   .browser-card{padding:18px;border:1px solid var(--line);border-radius:20px;background:var(--panel)}
   .browser-card h3{margin:18px 0 5px;font-size:1rem;letter-spacing:-.02em}
   .browser-card p{font-size:.86rem;line-height:1.55}
+  .dashboard-kicker{margin:0 0 14px;color:var(--tone2);font-size:.62rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+  .dashboard-card h3{margin-top:0}
+  .dashboard-note{max-width:68ch;margin-top:16px;font-size:.86rem}
+  #privacy-dashboard{scroll-margin-top:24px}
   .mini-browser{overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
   .mini-chrome{display:flex;align-items:center;gap:7px;padding:9px}
   .mini-address{display:flex;align-items:center;gap:6px;flex:1;padding:7px 9px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:.63rem}
@@ -152,7 +156,7 @@
         <p class="eyebrow">Private Android browsing</p>
         <h1>Browse <em>evolved.</em></h1>
         <p>A private Android web browser with an iOS-style glass interface, built on Android System WebView and Jetpack Compose.</p>
-        <p class="hero-cta-row"><a class="hero-cta" href="https://play.google.com/store/apps/details?id=in.evorez.evo" target="_blank" rel="noopener" data-play="evo">Get it on Google Play <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></p>
+        <p class="hero-cta-row"><a class="hero-cta" href="https://github.com/evorez/Evo/releases" target="_blank" rel="noopener noreferrer">View test builds <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></p>
         <a class="action" href="#features">Explore the features <span aria-hidden="true">↓</span></a>
       </div>
       <div class="browser-visual" role="img" aria-label="Illustration of Evo Browser with a glass address bar, a new tab page and tracking controls">
@@ -169,7 +173,7 @@
             <div class="browser-reader"><span class="browser-line"></span><span class="browser-line"></span><span class="browser-line"></span><span class="browser-line"></span><span class="browser-line"></span></div>
           </div>
         </div>
-        <div class="browser-float"><span class="browser-float-icon" aria-hidden="true">✓</span><span><strong>Tracking blocked</strong><small>Privacy controls at a glance</small></span></div>
+        <div class="browser-float"><span class="browser-float-icon" aria-hidden="true">✓</span><span><strong>Privacy dashboard</strong><small>On-device totals &amp; controls</small></span></div>
       </div>
     </section>
 
@@ -188,20 +192,30 @@
       </div>
     </section>
 
+    <section class="browser-showcase" id="privacy-dashboard" aria-labelledby="privacy-dashboard-title">
+      <div class="section-heading"><p class="preview-eyebrow">On this device</p><h2 id="privacy-dashboard-title">Privacy dashboard</h2><p>See what EVO is blocking and which protections are active without sending those statistics to a website.</p></div>
+      <div class="browser-showcase-grid">
+        <div class="browser-card dashboard-card"><p class="dashboard-kicker">Totals</p><h3>On-device activity</h3><p>Ads blocked, trackers blocked and HTTPS upgrades, counted locally since statistics were last cleared.</p></div>
+        <div class="browser-card dashboard-card"><p class="dashboard-kicker">Last 7 days</p><h3>Trends and protection</h3><p>A daily blocked-items chart plus ad, tracker, cookie, tracking-parameter, HTTPS and pop-up statuses.</p></div>
+        <div class="browser-card dashboard-card"><p class="dashboard-kicker">This device</p><h3>Capabilities and cleanup</h3><p>Private-tab support, Safe Browsing and filter-list status, plus a Clear statistics action. Availability depends on WebView and your settings.</p></div>
+      </div>
+      <p class="dashboard-note">These are in-app controls and local statistics—not analytics collected by evorez.in. <a href="/evo/privacy/">Read the privacy details</a>.</p>
+    </section>
+
     <section id="faq">
       <h2>Good to know</h2>
       <h3>Which Android versions are supported?</h3>
       <p>Evo Browser supports Android 8.0 or later. Page rendering, media playback and security updates depend on the Android System WebView installed on your device.</p>
-      <h3>Do I need a Google account?</h3>
-      <p>No. EVO has no accounts, telemetry, analytics, advertising or crash reporting. Searches go to your chosen search engine; DuckDuckGo is the default.</p>
+      <h3>Does EVO need an account?</h3>
+      <p>No. EVO itself has no accounts, telemetry, analytics, advertising or crash reporting. Searches go to your chosen search engine; DuckDuckGo is the default.</p>
       <h3>What are the platform limits?</h3>
-      <p>EVO does not include browser extensions, Tor or a VPN. Private tabs depend on WebView multi-profile support; see the <a href="https://github.com/evorez/EVOO/blob/main/docs/LIMITATIONS.md" target="_blank" rel="noopener noreferrer">official platform limitations</a>.</p>
+      <p>EVO does not include browser extensions, Tor or a VPN. Private tabs depend on WebView multi-profile support; see the <a href="https://github.com/evorez/Evo/blob/main/docs/LIMITATIONS.md" target="_blank" rel="noopener noreferrer">official platform limitations</a>.</p>
     </section>
 
     <section id="account">
       <h2>Project documentation</h2>
       <p>Feature and platform details come from the EVO Browser project documentation. For data handling, read the project’s privacy and security notes.</p>
-      <div class="docs-links"><a href="https://github.com/evorez/EVOO" target="_blank" rel="noopener noreferrer">EVO on GitHub</a><a href="https://github.com/evorez/EVOO/blob/main/docs/PRIVACY.md" target="_blank" rel="noopener noreferrer">Privacy notes</a><a href="https://github.com/evorez/EVOO/blob/main/docs/SECURITY.md" target="_blank" rel="noopener noreferrer">Security notes</a></div>
+      <div class="docs-links"><a href="https://github.com/evorez/Evo" target="_blank" rel="noopener noreferrer">EVO on GitHub</a><a href="https://github.com/evorez/Evo/blob/main/docs/PRIVACY.md" target="_blank" rel="noopener noreferrer">Privacy notes</a><a href="https://github.com/evorez/Evo/blob/main/docs/SECURITY.md" target="_blank" rel="noopener noreferrer">Security notes</a><a href="https://github.com/evorez/Evo/blob/main/docs/LIMITATIONS.md" target="_blank" rel="noopener noreferrer">Platform limitations</a><a href="https://github.com/evorez/Evo/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer">Third-party notices</a></div>
     </section>
   </main>
   <footer>
