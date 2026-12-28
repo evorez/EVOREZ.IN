@@ -1,3 +1,12 @@
+/* Brand artwork needs a contrasting tile in either site theme.
+   The Executing phone preview overrides this variable locally to stay light. */
+:root { --logo-surface-bg:#000; }
+[data-base="black"] { --logo-surface-bg:#fff; }
+[data-base="white"] { --logo-surface-bg:#000; }
+.logo-surface { background-color:var(--logo-surface-bg,#000); }
+/* This slightly more specific rule also replaces Home's legacy black tile. */
+.project-logo.logo-surface { background-color:var(--logo-surface-bg,#000); }
+
 html[data-lite="true"],html[data-lite="true"] *,html[data-lite="true"]::before,html[data-lite="true"]::after,html[data-lite="true"] *::before,html[data-lite="true"] *::after {
   animation:none!important;
   transition:none!important;
