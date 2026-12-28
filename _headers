@@ -29,6 +29,9 @@
 /assets/lite.css
   Cache-Control: public, max-age=0, must-revalidate
 
+/assets/projects/ezseed.webp
+  Cache-Control: public, max-age=0, must-revalidate
+
 /assets/projects/executing.webp
   Cache-Control: public, max-age=0, must-revalidate
 
