@@ -110,7 +110,7 @@ npx wrangler deploy
 - Changelog: <https://github.com/evorez/Executing/blob/main/CHANGELOG.md>
 - Owner roadmap: <https://github.com/evorez/Executing/blob/main/docs/roadmap-v4-owner.md>
 
-The public `v1.0.0` release was inspected and had no downloadable release assets at verification time. Accordingly, the overview links to verified source/release history and does not invent a direct APK URL. A Google Play listing was not verified, so no unverified Play Store call to action is shown.
+The public `v1.0.0` release was inspected and had no downloadable release assets at verification time. Accordingly, the overview and the Home EXECUTING card link to verified source/release history and do not invent a direct APK URL. A Google Play listing was not verified, so no unverified Play Store call to action is shown.
 
 ## Source layout
 

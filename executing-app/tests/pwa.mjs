@@ -42,6 +42,8 @@ try {
   await cdp.send('Page.enable');
   const appManifest = await cdp.send('Page.getAppManifest');
   check((appManifest.errors || []).length === 0, 'web app manifest parses without errors', appManifest.errors || []);
+  const installability = await cdp.send('Page.getInstallabilityErrors');
+  check((installability.installabilityErrors || []).length === 0, 'Chrome reports no PWA installability errors', installability.installabilityErrors || []);
 
   await page.setOfflineMode(true);
   await page.reload({ waitUntil: 'domcontentloaded', timeout: 15000 });

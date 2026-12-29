@@ -12,7 +12,7 @@ The final staged production build passes type checking, unit tests, the producti
 | `npm run test:browser` | **32 checks passed** |
 | `npm run test:interactions` | **41 checks passed** |
 | `npm run test:responsive` | **91 checks passed** |
-| `npm run test:pwa` | **7 checks passed** |
+| `npm run test:pwa` | **8 checks passed** |
 | `npm run test:a11y` | **105 checks passed** (104 axe audit cases plus browser-error check) |
 | Browser/console errors in final suites | **None** |
 
@@ -75,10 +75,11 @@ The PWA suite disables the browser HTTP cache before testing. It verifies that:
 1. Built JavaScript and CSS are present in the service-worker cache.
 2. The manifest and standard 192/512 PNG icons are precached.
 3. The web app manifest parses without errors.
-4. The overview reloads offline.
-5. Hash-route navigation works offline.
-6. The cached privacy document loads offline.
-7. No offline browser errors occur.
+4. Chrome reports no PWA installability errors.
+5. The overview reloads offline.
+6. Hash-route navigation works offline.
+7. The cached privacy document loads offline.
+8. No offline browser errors occur.
 
 The service worker requires one successful online production visit before offline use.
 
@@ -92,6 +93,10 @@ The accessibility suite runs axe-core with WCAG 2.1 A/AA rules against:
 - All 21 routes on a 390 × 844 mobile viewport in both themes.
 
 The final run has **104 clean axe audit cases and no browser errors**. Modal and mobile-drawer settled-state audits were also reviewed. This is an automated accessibility check, not a claim of complete WCAG certification; visual and interaction review was performed separately.
+
+## Link and distribution audit
+
+A browser audit visited all **21 routes** and checked **561 anchors** and **446 buttons**. It found no dead hash links, missing accessible names, or unresolved local targets. Internal document links (`/`, `/executing/privacy/`, and `/executing/terms/`) resolved successfully. External overview links are limited to the verified GitHub repository, changelog, roadmap, and releases. The Home EXECUTING card uses the same verified GitHub source URL; no Play Store or APK download CTA is presented for EXECUTING.
 
 ## Reproduce
 
@@ -119,7 +124,7 @@ To regenerate the screenshots:
 npm run screenshots
 ```
 
-The GitHub Actions workflow `.github/workflows/executing-overview.yml` runs the same build and test sequence in CI. The workflow is configured in this workspace; a remote GitHub Actions run has not been claimed as completed here.
+The GitHub Actions workflow `.github/workflows/executing-overview.yml` runs the same build and test sequence in CI using the Chrome already included on the Ubuntu runner. Remote run [`52509203957`](https://github.com/evorez/EVOREZ.IN/actions/runs/52509203957) completed successfully for commit `a058d186cb651fe77283fd5da47e7a6ad9016196`, including the browser server startup, all browser suites, and production artifact upload.
 
 ## Product/source verification notes
 
