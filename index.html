@@ -671,7 +671,7 @@
   </header>
   <main class="wrap"><div class="stack">
     <div class="lead">
-    <div class="evz-hero" id="evzHero" role="button" tabindex="0" aria-label="Evorez — tap for a particle impulse; drag or hover to disturb the particles" title="Tap for a particle impulse · drag to disturb"><h1 class="evz-word">Evorez</h1></div>
+    <div class="evz-hero" id="evzHero" role="button" tabindex="0" aria-label="Evorez — single tap for a particle impulse, double tap for the planet; drag to disturb the particles" title="Single tap: impulse · Double tap: planet · drag to disturb"><h1 class="evz-word">Evorez</h1></div>
     <nav class="links" aria-label="Quick links">
       <a href="#projects" class="accent" hidden style="display:none!important"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="evz-brand">Evorez Labs</span></a>
       <a href="mailto:evorez.in@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>Email</a>
@@ -1069,6 +1069,8 @@
   let heroStarted = false, fontLoaded = false, canvasFontLoaded = false, fontStartTimer = 0;
   let introStage = 'off', introStartedAt = 0;
   let lastTouchPointerAt = 0;
+  let tapTimer = 0, lastTapAt = 0, tapGesture = null;
+  const DOUBLE_TAP_MS = 400;
 
   // Match Executing: ignore only compatibility mouse events in the same
   // event-timestamp window as the touch that preceded them.
@@ -1411,6 +1413,45 @@
     hero.dataset.evzMorph = 'text';
     hero.dataset.evzPlaying = 'false';
   }
+  function playPlanet() {
+    if (!heroStarted || reduced.matches) return;
+    clearTimeout(tapTimer); tapTimer = 0; lastTapAt = 0;
+    if (introStage !== 'off') finishIntro(true);
+    introStage = 'planet';
+    if (!build()) {
+      finishIntro(true);
+      draw();
+      ensureLoop();
+      return;
+    }
+    canvasFontLoaded = fontLoaded;
+    hero.classList.add('particles-on');
+    hero.dataset.evzPlaying = 'true';
+    hero.dataset.evzShapeCount = '0';
+    hero.dataset.evzMorph = 'planet';
+    hero.dataset.evzStage = 'planet';
+    introStartedAt = performance.now();
+    draw();
+    ensureLoop();
+  }
+  function handleTap(p) {
+    const now = performance.now();
+    const isDouble = lastTapAt > 0 && now >= lastTapAt && now - lastTapAt <= DOUBLE_TAP_MS;
+    clearTimeout(tapTimer); tapTimer = 0;
+    if (isDouble) {
+      playPlanet();
+      return;
+    }
+    lastTapAt = now;
+    // Delay the single-tap impulse so the second tap can choose the planet.
+    tapTimer = setTimeout(() => {
+      tapTimer = 0; lastTapAt = 0;
+      if (!heroStarted || reduced.matches) return;
+      if (introStage !== 'off') finishIntro(true);
+      bump();
+      impulse(p.x, p.y);
+    }, DOUBLE_TAP_MS);
+  }
   function startHero() {
     if (heroStarted) return;
     if (reduced.matches) { canvas.remove(); return; }
@@ -1469,6 +1510,11 @@
     if (touchManual) lastTouchPointerAt = e.timeStamp || performance.now();
     else if (isCompatibilityMouseEvent(e)) return;
     const p = rel(e);
+    if (tapGesture && tapGesture.id === e.pointerId &&
+        Math.hypot(p.x - tapGesture.x, p.y - tapGesture.y) > 12) {
+      tapGesture.moved = true;
+      clearTimeout(tapTimer); tapTimer = 0; lastTapAt = 0;
+    }
     pointer.vx = pointer.vx * .6 + (p.x - pointer.lx) * .4;
     pointer.vy = pointer.vy * .6 + (p.y - pointer.ly) * .4;
     pointer.x = p.x; pointer.y = p.y; pointer.lx = p.x; pointer.ly = p.y; pointer.inside = true;
@@ -1480,24 +1526,33 @@
   });
   hero.addEventListener('pointerdown', e => {
     if (!heroStarted || reduced.matches) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     const touchManual = e.pointerType === 'touch';
     if (touchManual) lastTouchPointerAt = e.timeStamp || performance.now();
     else if (isCompatibilityMouseEvent(e)) return;
+    if (tapGesture && tapGesture.id !== e.pointerId) return;
+    clearTimeout(tapTimer); tapTimer = 0;
     if (introStage !== 'off') finishIntro(true);
     const p = rel(e);
+    tapGesture = { id: e.pointerId, x: p.x, y: p.y, moved: false };
     pointer.x = p.x; pointer.y = p.y; pointer.lx = p.x; pointer.ly = p.y;
     pointer.vx = 0; pointer.vy = 0;
     pointer.inside = true; pointer.down = true;
     try { hero.setPointerCapture(e.pointerId); } catch {}
-    bump();
-    impulse(p.x, p.y);
+    ensureLoop();
   });
   const endPointer = e => {
     if (e.pointerType === 'touch') lastTouchPointerAt = e.timeStamp || performance.now();
     else if (isCompatibilityMouseEvent(e)) { pointer.down = false; return; }
+    const gesture = tapGesture && tapGesture.id === e.pointerId ? tapGesture : null;
+    if (gesture) tapGesture = null;
     pointer.down = false;
     if (e.pointerType === 'touch') pointer.inside = false;
     ensureLoop();
+    if (gesture && !gesture.moved && e.type === 'pointerup') handleTap(rel(e));
+    else if (gesture) {
+      clearTimeout(tapTimer); tapTimer = 0; lastTapAt = 0;
+    }
   };
   hero.addEventListener('pointerup', endPointer);
   hero.addEventListener('pointercancel', endPointer);
@@ -1510,14 +1565,13 @@
   hero.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      if (reduced.matches) return;
-      if (introStage !== 'off') finishIntro(true);
-      bump();
-      impulse(W / 2, H / 2);
+      if (reduced.matches || e.repeat) return;
+      handleTap({ x: W / 2, y: H / 2 });
     }
   });
   window.__evzBurst = (x, y) => {
     if (reduced.matches) return;
+    clearTimeout(tapTimer); tapTimer = 0; lastTapAt = 0;
     if (introStage !== 'off') finishIntro(true);
     bump();
     impulse(x ?? W / 2, y ?? H / 2);
