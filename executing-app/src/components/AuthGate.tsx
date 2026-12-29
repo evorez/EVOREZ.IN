@@ -41,7 +41,7 @@ export function SignInGate() {
         <span className="metric-icon account-login-icon"><UserRound size={22} /></span>
         <span className="eyebrow">Account required</span>
         <h2 id="sign-in-title">Sign in to open EXECUTING.</h2>
-        <p>The signed-out local demo is disabled. Use Google to load your cloud workspace and keep it in sync across your devices.</p>
+        <p>Use Google to open your cloud workspace and keep it in sync across your devices.</p>
         {!configured && <div className="account-setup-note" role="status"><AlertCircle size={16} /><span>Google sign-in is not configured yet. Add the public Supabase URL and publishable key, then enable Google in Supabase Auth.</span></div>}
         {error && <p className="form-message form-error" role="alert">{error}</p>}
         <Button variant="primary" size="large" className="full-width-button auth-google-button" onClick={runGoogle} disabled={!configured || busy}><Globe2 size={18} />{busy ? 'Opening Google…' : 'Continue with Google'}</Button>
@@ -71,7 +71,7 @@ export function CloudRecoveryGate({ message, configured, onRetry }: { message: s
         <span className="metric-icon account-login-icon"><Cloud size={22} /></span>
         <span className="eyebrow">Cloud workspace</span>
         <h2 id="cloud-recovery-title">We could not open your workspace.</h2>
-        <p>Your local demo fallback is disabled, so no browser-only workspace is being shown. Retry the cloud load, or sign out and try Google again.</p>
+        <p>No browser-only workspace is shown. Retry the cloud load, or sign out and try Google again.</p>
         <p className="form-message form-error" role="alert">{message || 'The cloud workspace could not be loaded.'}</p>
         {localError && <p className="form-message form-error" role="alert">{localError}</p>}
         <div className="modal-actions">

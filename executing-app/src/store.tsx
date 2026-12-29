@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { makeSeed, normalizeState } from './demo';
+import { createEmptyWorkspace, normalizeState } from './demo';
 import type { DemoState } from './types';
 import { useAuth } from './auth';
 import { readCloudWorkspace, writeCloudWorkspace } from './cloud';
@@ -27,7 +27,7 @@ const errorMessage = (error: unknown, fallback: string) => error instanceof Erro
 
 export function DemoProvider({ children }: { children: ReactNode }) {
   const { user, ready: authReady, configured: authConfigured } = useAuth();
-  const [state, setState] = useState<DemoState>(() => makeSeed());
+  const [state, setState] = useState<DemoState>(() => createEmptyWorkspace());
   const [ready, setReady] = useState(false);
   const [readyUserId, setReadyUserId] = useState<string | null>(null);
   const [cloudReady, setCloudReady] = useState(false);
@@ -58,7 +58,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   useEffect(() => { stateRef.current = state; }, [state]);
 
   // Initialize only from Supabase. In particular, do not read or write the old
-  // IndexedDB demo while signed out, and never use another account's cache.
+  // IndexedDB workspace while signed out, and never use another account's cache.
   useEffect(() => {
     const generation = ++loadGenerationRef.current;
     let active = true;
@@ -78,7 +78,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       return () => { active = false; };
     }
 
-    const fresh = makeSeed();
+    const fresh = createEmptyWorkspace();
     stateRef.current = fresh;
     setState(fresh);
     revisionRef.current += 1;
@@ -114,7 +114,8 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       if (remote) {
         stateRef.current = remote.state;
         setState(remote.state);
-        lastPushedRef.current = JSON.stringify(remote.state);
+        // Persist the legacy sample cleanup without blocking the loaded workspace.
+        lastPushedRef.current = remote.migrated ? '' : JSON.stringify(remote.state);
       } else {
         // A new account gets a real cloud row; this is not a local sign-in mock.
         const snapshot = stateRef.current;
@@ -196,10 +197,10 @@ export function DemoProvider({ children }: { children: ReactNode }) {
 
   const reset = useCallback(async () => {
     revisionRef.current += 1;
-    const fresh = makeSeed();
+    const fresh = createEmptyWorkspace();
     stateRef.current = fresh;
     setState(fresh);
-    notify('Workspace reset to sample data');
+    notify('Workspace reset to an empty plan');
   }, [notify]);
 
   const importState = useCallback((value: unknown) => {

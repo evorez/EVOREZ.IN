@@ -54,7 +54,7 @@ export function AccountControl() {
       </div> : <div className="account-panel">
         <span className="metric-icon account-login-icon"><UserRound size={21} /></span>
         <h3>One workspace, wherever you sign in.</h3>
-        <p className="modal-copy">Google sign-in is required to open your EXECUTING workspace. The signed-out local demo is disabled; your workspace is stored in your Supabase account.</p>
+        <p className="modal-copy">Google sign-in is required to open your EXECUTING workspace. Your workspace is stored in your Supabase account.</p>
         {!configured && <div className="account-setup-note" role="status"><AlertCircle size={16} /><span>Google sign-in is not configured yet. Add the public Supabase URL and publishable key, then enable Google in Supabase Auth.</span></div>}
         {error && <p className="form-message form-error" role="alert">{error}</p>}
         <Button variant="primary" className="full-width-button" onClick={runGoogle} disabled={!configured || busy}><Globe2 size={17} />{busy ? 'Opening Google…' : 'Continue with Google'}</Button>

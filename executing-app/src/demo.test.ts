@@ -1,22 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { calculateDailyProgress, calculateScore, getActivityMap, getWeeklyData, goalProgress, habitStreak, makeSeed, normalizeState, recentDates, shiftDate, todayKey } from './demo';
+import { calculateDailyProgress, calculateScore, createEmptyWorkspace, getActivityMap, getWeeklyData, goalProgress, habitStreak, normalizeState, recentDates, shiftDate, todayKey, withoutLegacyDemoData } from './demo';
 
 const today = todayKey();
 
-describe('EXECUTING demo calculations', () => {
-  it('creates a complete, realistic sample workspace', () => {
-    const state = makeSeed();
+describe('EXECUTING workspace calculations', () => {
+  it('creates a blank workspace for a new account', () => {
+    const state = createEmptyWorkspace();
     expect(state.version).toBe(1);
-    expect(state.tasks.length).toBeGreaterThan(0);
-    expect(state.habits.length).toBeGreaterThan(0);
-    expect(state.goals.length).toBeGreaterThan(0);
-    expect(state.notes.length).toBeGreaterThan(0);
-    expect(state.sessions.length).toBeGreaterThan(0);
+    expect(state.tasks).toEqual([]);
+    expect(state.habits).toEqual([]);
+    expect(state.goals).toEqual([]);
+    expect(state.routines).toEqual([]);
+    expect(state.trackers).toEqual([]);
+    expect(state.notes).toEqual([]);
+    expect(state.sessions).toEqual([]);
     expect(state.activeWidgets.length).toBeGreaterThan(5);
   });
 
   it('derives daily completion from tasks and habit check-ins', () => {
-    const state = makeSeed();
+    const state = createEmptyWorkspace();
     state.tasks = [
       { id: 'done', title: 'Done', date: today, completed: true, priority: 'high', subtasks: [] },
       { id: 'open', title: 'Open', date: today, completed: false, priority: 'low', subtasks: [] },
@@ -32,7 +34,7 @@ describe('EXECUTING demo calculations', () => {
   });
 
   it('calculates a transparent weighted score and responds to weights', () => {
-    const state = makeSeed();
+    const state = createEmptyWorkspace();
     state.tasks = [
       { id: 'done', title: 'Done', date: today, completed: true, priority: 'high', subtasks: [] },
       { id: 'open', title: 'Open', date: today, completed: false, priority: 'low', subtasks: [] },
@@ -49,7 +51,8 @@ describe('EXECUTING demo calculations', () => {
   });
 
   it('calculates streaks without requiring a check-in today', () => {
-    const state = makeSeed();
+    const state = createEmptyWorkspace();
+    state.habits = [{ id: 'habit', title: 'Read', category: 'Learning', color: '#fff', checkins: [] }];
     const habit = state.habits[0];
     habit.checkins = [today, shiftDate(today, -1), shiftDate(today, -2)];
     expect(habitStreak(habit)).toBe(3);
@@ -60,18 +63,40 @@ describe('EXECUTING demo calculations', () => {
   });
 
   it('derives goal, weekly and heatmap views from the same state', () => {
-    const state = makeSeed();
+    const state = createEmptyWorkspace();
+    state.goals = [{ id: 'goal', title: 'Goal', target: 'Finish', deadline: today, milestones: [
+      { id: 'one', title: 'One', done: true },
+      { id: 'two', title: 'Two', done: true },
+      { id: 'three', title: 'Three', done: false },
+    ] }];
     expect(goalProgress(state.goals[0])).toBe(67);
     expect(getWeeklyData(state)).toHaveLength(7);
     expect(getActivityMap(state, 84)).toHaveLength(84);
     expect(recentDates(3)).toEqual([shiftDate(today, -2), shiftDate(today, -1), today]);
   });
 
+  it('removes legacy sample ids while preserving user-created records', () => {
+    const state = createEmptyWorkspace();
+    state.tasks = [
+      { id: 'task-read', title: 'Legacy sample', date: today, completed: false, priority: 'low', subtasks: [] },
+      { id: 'user-task', title: 'My task', date: today, completed: false, priority: 'low', subtasks: [] },
+    ];
+    state.habits = [
+      { id: 'habit-read', title: 'Legacy sample', category: 'Test', color: '#fff', checkins: [] },
+      { id: 'user-habit', title: 'My habit', category: 'Test', color: '#fff', checkins: [] },
+    ];
+    const cleaned = withoutLegacyDemoData(state);
+    expect(cleaned.tasks.map((item) => item.id)).toEqual(['user-task']);
+    expect(cleaned.habits.map((item) => item.id)).toEqual(['user-habit']);
+  });
+
   it('rejects malformed imports and preserves valid workspace data', () => {
     expect(normalizeState(null)).toBeNull();
     expect(normalizeState({ version: 1, tasks: [] })).toBeNull();
-    const valid = normalizeState(makeSeed());
-    expect(valid?.version).toBe(1);
-    expect(valid?.tasks.length).toBeGreaterThan(0);
+    const valid = createEmptyWorkspace();
+    valid.tasks.push({ id: 'user-task', title: 'My task', date: today, completed: false, priority: 'medium', subtasks: [] });
+    const normalized = normalizeState(valid);
+    expect(normalized?.version).toBe(1);
+    expect(normalized?.tasks.map((item) => item.id)).toEqual(['user-task']);
   });
 });

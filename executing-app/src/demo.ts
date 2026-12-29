@@ -23,84 +23,54 @@ export const uid = (prefix: string) => {
   return `${prefix}-${id}`;
 };
 
-const checkins = (pattern: number[], count = 21) =>
-  recentDates(count).filter((_, index) => pattern[index % pattern.length] === 1);
+const emptyWidgets = ['progress', 'score', 'rank', 'today', 'habits', 'weekly', 'heatmap', 'goals', 'focus', 'activity', 'insight'];
 
-export function makeSeed(): DemoState {
-  const today = todayKey();
-  const now = Date.now();
+// A new account starts with a blank planner. Guided routines, tasks, habits,
+// goals, trackers, notes and sessions are all created by the user.
+export function createEmptyWorkspace(): DemoState {
   return {
     version: 1,
-    selectedDate: today,
+    selectedDate: todayKey(),
     theme: 'dark',
     accent: 'crimson',
     font: 'inter',
     reducedMotion: false,
     sidebarCollapsed: false,
-    activeWidgets: ['progress', 'score', 'rank', 'today', 'habits', 'weekly', 'heatmap', 'goals', 'focus', 'activity', 'insight'],
+    activeWidgets: [...emptyWidgets],
     scoreWeights: { tasks: 50, habits: 30, focus: 20 },
-    tasks: [
-      { id: 'task-roadmap', title: 'Review product roadmap', date: today, time: '09:30', completed: true, priority: 'high', subtasks: [
-        { id: 'sub-1', title: 'Check release notes', done: true },
-        { id: 'sub-2', title: 'Confirm next milestone', done: false },
-      ] },
-      { id: 'task-design', title: 'Refine dashboard layout', date: today, time: '11:00', completed: false, priority: 'high', subtasks: [
-        { id: 'sub-3', title: 'Tighten spacing', done: true },
-        { id: 'sub-4', title: 'Test mobile navigation', done: false },
-      ] },
-      { id: 'task-read', title: 'Read 20 pages', date: today, time: '20:00', completed: false, priority: 'low', subtasks: [] },
-      { id: 'task-plan', title: 'Plan tomorrow’s priorities', date: shiftDate(today, 1), time: '18:00', completed: false, priority: 'medium', subtasks: [] },
-      { id: 'task-git', title: 'Ship web overview', date: shiftDate(today, -1), time: '16:00', completed: true, priority: 'medium', subtasks: [] },
-      { id: 'task-inbox', title: 'Clear quick inbox', date: today, time: '14:00', completed: false, priority: 'medium', subtasks: [] },
-    ],
-    habits: [
-      { id: 'habit-read', title: 'Read with intention', category: 'Learning', color: '#e34b5d', checkins: checkins([1, 1, 0, 1, 1, 1, 0]) },
-      { id: 'habit-move', title: 'Move your body', category: 'Health', color: '#e58a4b', checkins: checkins([1, 0, 1, 1, 0, 1, 1]) },
-      { id: 'habit-water', title: 'Hydrate through the day', category: 'Wellbeing', color: '#5b9bd5', checkins: checkins([1, 1, 1, 0, 1, 1, 1]) },
-      { id: 'habit-journal', title: 'Evening reflection', category: 'Mind', color: '#9b7ede', checkins: checkins([0, 1, 1, 1, 0, 1, 0]) },
-    ],
-    goals: [
-      { id: 'goal-launch', title: 'Ship a calmer product', target: 'Launch with confidence', deadline: shiftDate(today, 24), milestones: [
-        { id: 'goal-1', title: 'Map the core workflow', done: true },
-        { id: 'goal-2', title: 'Polish responsive demo', done: true },
-        { id: 'goal-3', title: 'Publish release notes', done: false },
-      ] },
-      { id: 'goal-read', title: 'Read 12 books this year', target: '12 books', deadline: shiftDate(today, 180), milestones: [
-        { id: 'goal-4', title: 'Finish first book', done: true },
-        { id: 'goal-5', title: 'Finish second book', done: false },
-      ] },
-      { id: 'goal-run', title: 'Build a consistent running rhythm', target: '4 runs / week', deadline: shiftDate(today, 60), milestones: [
-        { id: 'goal-6', title: 'Complete two weeks', done: true },
-        { id: 'goal-7', title: 'Complete four weeks', done: false },
-      ] },
-    ],
-    routines: [
-      { id: 'routine-morning', title: 'Morning reset', description: 'A quiet start before the day gets loud.', steps: [
-        { id: 'step-1', title: 'Make the bed', minutes: 2, done: true },
-        { id: 'step-2', title: 'Water & stretch', minutes: 5, done: false },
-        { id: 'step-3', title: 'Choose top three', minutes: 3, done: false },
-      ] },
-      { id: 'routine-evening', title: 'Evening shutdown', description: 'Close the day with a clear mind.', steps: [
-        { id: 'step-4', title: 'Review the day', minutes: 5, done: false },
-        { id: 'step-5', title: 'Write one reflection', minutes: 5, done: false },
-        { id: 'step-6', title: 'Set up for tomorrow', minutes: 2, done: false },
-      ] },
-    ],
-    trackers: [
-      { id: 'tracker-water', title: 'Water', value: 5, unit: 'glasses', max: 8, icon: 'water' },
-      { id: 'tracker-sleep', title: 'Sleep', value: 7, unit: 'hours', max: 10, icon: 'sleep' },
-      { id: 'tracker-mood', title: 'Mood', value: 4, unit: '/ 5', max: 5, icon: 'mood' },
-      { id: 'tracker-energy', title: 'Energy', value: 72, unit: '%', max: 100, icon: 'energy' },
-    ],
-    notes: [
-      { id: 'note-today', title: 'A quieter kind of progress', body: 'The best days are not the busiest ones. They are the ones where the important thing gets my full attention.\n\nToday: protect the first focus block and leave a little room for reflection.', updated: new Date(now - 1000 * 60 * 42).toISOString() },
-      { id: 'note-ideas', title: 'Product notes', body: 'Keep the interface calm. Make the next action obvious. Let the user see progress without turning it into a scoreboard.', updated: new Date(now - 1000 * 60 * 60 * 26).toISOString() },
-    ],
-    sessions: [
-      { id: 'session-1', startedAt: new Date(now - 1000 * 60 * 60 * 3).toISOString(), minutes: 25, mode: 'pomodoro' },
-      { id: 'session-2', startedAt: new Date(now - 1000 * 60 * 60 * 26).toISOString(), minutes: 50, mode: 'countdown' },
-      { id: 'session-3', startedAt: new Date(now - 1000 * 60 * 60 * 50).toISOString(), minutes: 25, mode: 'pomodoro' },
-    ],
+    tasks: [],
+    habits: [],
+    goals: [],
+    routines: [],
+    trackers: [],
+    notes: [],
+    sessions: [],
+  };
+}
+
+// Older previews used fixed ids for their sample records. Remove only those
+// legacy ids when an old cloud row or backup is opened; user-created ids and
+// their contents are left untouched.
+const legacyIds = {
+  tasks: new Set(['task-roadmap', 'task-design', 'task-read', 'task-plan', 'task-git', 'task-inbox']),
+  habits: new Set(['habit-read', 'habit-move', 'habit-water', 'habit-journal']),
+  goals: new Set(['goal-launch', 'goal-read', 'goal-run']),
+  routines: new Set(['routine-morning', 'routine-evening']),
+  trackers: new Set(['tracker-water', 'tracker-sleep', 'tracker-mood', 'tracker-energy']),
+  notes: new Set(['note-today', 'note-ideas']),
+  sessions: new Set(['session-1', 'session-2', 'session-3']),
+};
+
+export function withoutLegacyDemoData(state: DemoState): DemoState {
+  return {
+    ...state,
+    tasks: state.tasks.filter((item) => !legacyIds.tasks.has(item.id)),
+    habits: state.habits.filter((item) => !legacyIds.habits.has(item.id)),
+    goals: state.goals.filter((item) => !legacyIds.goals.has(item.id)),
+    routines: state.routines.filter((item) => !legacyIds.routines.has(item.id)),
+    trackers: state.trackers.filter((item) => !legacyIds.trackers.has(item.id)),
+    notes: state.notes.filter((item) => !legacyIds.notes.has(item.id)),
+    sessions: state.sessions.filter((item) => !legacyIds.sessions.has(item.id)),
   };
 }
 
@@ -211,11 +181,19 @@ export function normalizeState(value: unknown): DemoState | null {
   if (!value || typeof value !== 'object') return null;
   const candidate = value as Partial<DemoState>;
   if (candidate.version !== 1 || !Array.isArray(candidate.tasks) || !Array.isArray(candidate.habits) || !Array.isArray(candidate.notes)) return null;
-  const seed = makeSeed();
-  return {
-    ...seed,
+  const defaults = createEmptyWorkspace();
+  const normalized = {
+    ...defaults,
     ...candidate,
-    scoreWeights: { ...seed.scoreWeights, ...candidate.scoreWeights },
-    activeWidgets: Array.isArray(candidate.activeWidgets) ? candidate.activeWidgets : seed.activeWidgets,
+    tasks: candidate.tasks,
+    habits: candidate.habits,
+    goals: Array.isArray(candidate.goals) ? candidate.goals : defaults.goals,
+    routines: Array.isArray(candidate.routines) ? candidate.routines : defaults.routines,
+    trackers: Array.isArray(candidate.trackers) ? candidate.trackers : defaults.trackers,
+    notes: candidate.notes,
+    sessions: Array.isArray(candidate.sessions) ? candidate.sessions : defaults.sessions,
+    scoreWeights: { ...defaults.scoreWeights, ...candidate.scoreWeights },
+    activeWidgets: Array.isArray(candidate.activeWidgets) ? candidate.activeWidgets : defaults.activeWidgets,
   } as DemoState;
+  return withoutLegacyDemoData(normalized);
 }

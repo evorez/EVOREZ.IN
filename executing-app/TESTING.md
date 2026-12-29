@@ -1,6 +1,21 @@
 # EXECUTING web overview — testing report
 
-## Mandatory Google auth/cloud validation (local isolated build; not deployed)
+## Current demo-free workspace revision
+
+| Check | Result |
+| --- | --- |
+| `npm run typecheck` | Pass |
+| `npm test` | **13/13 tests passed** (7 workspace tests + 6 cloud helper tests) |
+| `npm run build` | Pass; production static output regenerated in `executing/` |
+| `npm run test:auth` | **12/12 checks passed** for the signed-out gate, OAuth request, legal pages and mobile layout |
+| Isolated authenticated UI review | Passed all 21 routes at desktop and mobile sizes, empty states, task/routine/journal creation, product data binding and light/dark toggling |
+| Dark and light overview axe audits | Passed with no violations |
+
+The isolated UI review used a fake browser session and intercepted Supabase responses; it did **not** complete a real Google login or write to the real cloud project. New accounts start with a blank workspace, and known legacy sample records are cleaned from older cloud rows while user-created records are preserved. Glass surfaces, aurora background and theme/accent/font/reduced-motion preferences are applied to the document root.
+
+Real Google authentication, OAuth callback, authenticated Supabase reads/writes and cross-account RLS isolation still require an interactive real-account test. The earlier mandatory-auth report below is retained as historical context, not as validation of this revision.
+
+## Earlier mandatory-auth validation (historical)
 
 The current mandatory-auth working tree was checked against an isolated static build with public Supabase browser configuration only:
 
@@ -163,5 +178,5 @@ The GitHub Actions workflow `.github/workflows/executing-overview.yml` runs the 
 - The public Android source and `v1.0.0` release history were inspected.
 - The inspected public release had no downloadable release assets, so the overview does not invent a direct APK link.
 - A Google Play listing was not verified; the unverified Play Store CTA was removed in favor of the verified GitHub source link.
-- Android capabilities and upcoming/verification-pending items are labeled separately. The web demo does not modify or claim to be the native Android app.
-- Dashboard numbers are realistic sample data and calculations from the signed-in cloud workspace, not real user statistics, reviews, downloads, or user counts.
+- Android capabilities and upcoming/verification-pending items are labeled separately. The web workspace does not modify or claim to be the native Android app.
+- Dashboard numbers are calculated from the signed-in user’s own workspace; new accounts start blank and legacy sample records are cleaned.

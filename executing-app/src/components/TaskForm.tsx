@@ -25,7 +25,7 @@ export function TaskForm({ open, onClose, defaultDate = todayKey() }: { open: bo
       subtasks: subtasks.split(',').map((item) => item.trim()).filter(Boolean).map((item) => ({ id: uid('subtask'), title: item, done: false })),
     };
     update((current) => ({ ...current, tasks: [...current.tasks, task], selectedDate: task.date }));
-    notify('Task added to your demo plan');
+    notify('Task added to your plan');
     onClose();
   };
 

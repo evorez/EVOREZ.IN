@@ -2,7 +2,7 @@
 
 A premium, original React + TypeScript + Vite overview for the EXECUTING Android product by **EVOREZ LABS**. MyNooks was used only as a high-level functional/design reference; no MyNooks code, screenshots, or proprietary assets are included.
 
-This is an interactive web demo, **not the Android application**. The Android repository is not modified by this work.
+This is an interactive web workspace, **not the Android application**. The Android repository is not modified by this work.
 
 ## Run locally
 
@@ -31,7 +31,7 @@ The build writes the deployable static site to `../executing/`. Existing hand-wr
 - **Tasks & Subtasks** — filters, search, completion, subtasks, creation, and deletion.
 - **Habit Tracker** — check-ins, streaks, history, and new habits.
 - **Calendar & Scheduling** — month navigation and day-specific task scheduling.
-- **Routines** — sequential routine runner and reset.
+- **Routines** — create personal routines, run them step by step, and reset progress.
 - **Goals & Milestones** — goal creation and milestone progress.
 - **Journal & Notebooks** — cloud-synced notebook entries with autosave.
 - **Personal Trackers** — adjustable values and custom trackers.
@@ -52,7 +52,7 @@ After Google sign-in, hash routes are available at `/executing/#/<module>` (for 
 
 ## Supabase auth and cloud sync
 
-The web workspace requires **Google sign-in through Supabase Auth** and uses account-scoped cloud sync. It does not implement email/password or magic-link sign-in. The signed-out IndexedDB local demo is disabled; direct workspace routes open the login gate instead.
+The web workspace requires **Google sign-in through Supabase Auth** and uses account-scoped cloud sync. It does not implement email/password or magic-link sign-in. Direct workspace routes open the login gate instead of a browser-only workspace.
 
 To configure a deployment, copy `.env.example` to `.env.local` and set only the public browser values:
 
@@ -69,11 +69,11 @@ Google sign-in also requires OAuth client credentials; they are intentionally no
 2. In Supabase Dashboard → **Authentication → Sign In / Providers → Google**, enable the provider and paste that client's ID and secret.
 3. Confirm the Supabase site URL and redirect allow-list include the deployed app URL (and the local development URL when testing locally).
 
-When signed in, the workspace loads the current user's `demo_workspaces` row, writes changes after a short debounce, and offers **Sync now** in the account dialog. A new account receives a real cloud row containing the initial sample workspace. Row Level Security policies restrict each row to its owner. If the initial cloud load fails, a recovery screen offers retry/sign-out; no browser-only workspace is shown as a fallback. If a later write fails, the UI reports that changes are not synced.
+When signed in, the workspace loads the current user's `demo_workspaces` row, writes changes after a short debounce, and offers **Sync now** in the account dialog. A new account receives a real cloud row containing a blank workspace. Legacy sample records from older previews are cleaned when an older row is opened. Row Level Security policies restrict each row to its owner. If the initial cloud load fails, a recovery screen offers retry/sign-out; no browser-only workspace is shown as a fallback. If a later write fails, the UI reports that changes are not synced.
 
 ## Cloud data and PWA
 
-- Workspace state is stored in **Supabase** for the signed-in account. The workspace provider does not read or write the legacy IndexedDB demo as a fallback.
+- Workspace state is stored in **Supabase** for the signed-in account. The workspace provider does not read or write a legacy IndexedDB fallback.
 - The small `executing-web-theme` preference may be cached in local storage for the login screen; it is not a workspace data fallback.
 - No analytics or advertising is used by the web workspace. Cloud upload happens only for the authenticated account.
 - Exported JSON files are device downloads. Importing or resetting a validated workspace updates the signed-in cloud copy after the normal sync debounce.
@@ -93,7 +93,7 @@ Then, from `executing-app`, with a local Chrome/Chromium executable:
 export CHROME_PATH=/path/to/chrome
 export TEST_URL=http://127.0.0.1:4182/executing/
 
-npm run test:auth          # signed-out gate, local-fallback block, and real OAuth request
+npm run test:auth          # signed-out gate, workspace block, and real OAuth request
 npm run test:pwa           # offline login shell with the HTTP cache disabled
 npm run test:browser       # core interactions and all routes (authenticated only)
 npm run test:interactions  # creation, backup/import/reset, and mobile overflow (authenticated only)
@@ -153,7 +153,7 @@ src/App.tsx                 hash router, navigation, palette, themes, PWA regist
 src/auth.tsx, src/store.tsx Google session and account-scoped cloud workspace state
 src/modules/               dashboard and all feature modules
 src/components/            shared UI, authentication gate, task form/list, and heatmap
-src/demo.ts                realistic seed data and selectors
+src/demo.ts                blank workspace defaults, legacy cleanup, and selectors
 src/styles.css             original responsive visual system
 public/                    manifest, icons, and offline service worker
 tests/                     reproducible browser, responsive, PWA, and accessibility suites

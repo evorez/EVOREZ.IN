@@ -62,7 +62,7 @@ try {
   check(await page.evaluate(() => getComputedStyle(document.querySelector('.sidebar')).display !== 'none' && getComputedStyle(document.querySelector('.mobile-bottom-nav')).display === 'none'), 'tablet landscape uses desktop sidebar');
   await page.click('.profile-avatar');
   await page.waitForSelector('[data-route="themes"]');
-  check(true, 'demo profile opens preferences');
+  check(true, 'theme preferences open preferences');
   check(errors.length === 0, 'no responsive browser errors', errors);
 } catch (error) {
   failures += 1;

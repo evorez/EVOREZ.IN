@@ -107,6 +107,25 @@ export default function App() {
   useEffect(() => { window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); }, [route, reduceMotion]);
 
   useEffect(() => {
+    const root = document.documentElement;
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const applyPreferences = () => {
+      const resolvedTheme = state.theme === 'system' ? (media.matches ? 'dark' : 'light') : state.theme;
+      root.dataset.theme = resolvedTheme;
+      root.dataset.accent = state.accent;
+      root.dataset.font = state.font;
+      root.dataset.reducedMotion = String(state.reducedMotion);
+      if (state.theme === 'light' || state.theme === 'dark') {
+        try { localStorage.setItem('executing-web-theme', state.theme); } catch { /* Storage can be unavailable in private contexts. */ }
+      }
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolvedTheme === 'dark' ? '#0b0b0d' : '#f5f3f6');
+    };
+    applyPreferences();
+    if (state.theme === 'system') media.addEventListener('change', applyPreferences);
+    return () => { if (state.theme === 'system') media.removeEventListener('change', applyPreferences); };
+  }, [state.theme, state.accent, state.font, state.reducedMotion]);
+
+  useEffect(() => {
     if (ready && import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('/executing/sw.js').catch(() => {});
   }, [ready]);
 
@@ -147,7 +166,7 @@ export default function App() {
 
   return <div className={state.sidebarCollapsed ? 'app-shell sidebar-is-collapsed' : 'app-shell'}>
     <Sidebar route={route} navigate={navigate} collapsed={state.sidebarCollapsed} />
-    <div className="app-content"><header className="topbar"><div className="topbar-left"><Button variant="ghost" size="small" className="desktop-collapse icon-button" aria-label={state.sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={() => update((current) => ({ ...current, sidebarCollapsed: !current.sidebarCollapsed }))}>{state.sidebarCollapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}</Button><Button variant="ghost" size="small" className="mobile-menu icon-button" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={19} /></Button><div className="breadcrumb"><span>EXECUTING</span><ChevronRight size={13} /><strong>{currentItem.label}</strong></div></div><div className="topbar-actions"><button type="button" className="command-trigger" aria-label="Search modules" onClick={() => setCommandOpen(true)}><Search size={15} /><span>Search modules</span><kbd>⌘ K</kbd></button><AccountControl /><span className="demo-badge"><i />Demo</span><Button variant="ghost" size="small" className="icon-button theme-toggle" aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'} onClick={toggleTheme}>{isDark ? <Moon size={17} /> : <Sparkles size={17} />}</Button><button type="button" className="profile-avatar" aria-label="Open demo preferences" title="Demo preferences" onClick={() => navigate('themes')}>A</button></div></header>
+    <div className="app-content"><header className="topbar"><div className="topbar-left"><Button variant="ghost" size="small" className="desktop-collapse icon-button" aria-label={state.sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={() => update((current) => ({ ...current, sidebarCollapsed: !current.sidebarCollapsed }))}>{state.sidebarCollapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}</Button><Button variant="ghost" size="small" className="mobile-menu icon-button" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={19} /></Button><div className="breadcrumb"><span>EXECUTING</span><ChevronRight size={13} /><strong>{currentItem.label}</strong></div></div><div className="topbar-actions"><button type="button" className="command-trigger" aria-label="Search modules" onClick={() => setCommandOpen(true)}><Search size={15} /><span>Search modules</span><kbd>⌘ K</kbd></button><AccountControl /><Button variant="ghost" size="small" className="icon-button theme-toggle" aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'} onClick={toggleTheme}>{isDark ? <Moon size={17} /> : <Sparkles size={17} />}</Button><button type="button" className="profile-avatar" aria-label="Open theme preferences" title="Theme preferences" onClick={() => navigate('themes')}><Settings2 size={15} /></button></div></header>
       <main className="app-main"><AnimatePresence mode="wait"><motion.div key={route} data-route={route} className="route-frame" initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduceMotion ? 0 : -5 }} transition={{ duration: reduceMotion ? 0 : 0.2 }}>{renderModule()}</motion.div></AnimatePresence><footer className="app-footer"><span>EXECUTING · Interactive web workspace</span><span>{syncStatus === 'synced' ? 'Cloud workspace synced' : syncStatus === 'error' ? 'Cloud sync needs attention · changes not saved' : syncStatus === 'unconfigured' ? 'Cloud sync not configured' : 'Cloud workspace'} <i /> EVOREZ LABS</span></footer></main>
     </div>
     <MobileBottomNav route={route} navigate={navigate} onMore={() => setMobileOpen(true)} />

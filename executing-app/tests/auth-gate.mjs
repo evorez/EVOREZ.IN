@@ -40,7 +40,7 @@ try {
   check(await page.evaluate(() => Boolean(document.querySelector('.auth-gate')) && !document.querySelector('.dashboard-module') && !document.querySelector('.sidebar') && !document.querySelector('[data-route="tasks"]')), 'signed-out hash route cannot open the workspace');
   const text = await page.evaluate(() => document.body.innerText);
   check(text.includes('Sign in to open EXECUTING') && text.includes('Continue with Google'), 'Google sign-in method is visible');
-  check(text.includes('signed-out local demo is disabled'), 'signed-out local fallback is explicitly disabled');
+  check(text.includes('Use Google to open your cloud workspace'), 'signed-out workspace fallback is blocked');
   check(!text.toLowerCase().includes('magic link') && !await page.$('input[type="email"]'), 'no email/password or magic-link login method is presented');
   check(await page.evaluate(() => window.__executingIdbOpens.length === 0), 'signed-out workspace does not open IndexedDB', await page.evaluate(() => window.__executingIdbOpens));
   await page.addScriptTag({ path: axePath });

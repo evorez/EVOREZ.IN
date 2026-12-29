@@ -5,6 +5,7 @@ import type { DemoState } from './types';
 export interface CloudWorkspace {
   state: DemoState;
   updatedAt: string;
+  migrated: boolean;
 }
 
 export async function readCloudWorkspace(userId: string): Promise<CloudWorkspace | null> {
@@ -17,8 +18,9 @@ export async function readCloudWorkspace(userId: string): Promise<CloudWorkspace
   if (error) throw error;
   if (!data) return null;
   const state = normalizeState(data.state);
-  if (!state) throw new Error('The cloud workspace contains invalid demo data.');
-  return { state, updatedAt: data.updated_at };
+  if (!state) throw new Error('The cloud workspace contains invalid workspace data.');
+  const migrated = JSON.stringify(data.state) !== JSON.stringify(state);
+  return { state, updatedAt: data.updated_at, migrated };
 }
 
 export async function writeCloudWorkspace(userId: string, state: DemoState): Promise<void> {
