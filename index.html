@@ -1085,7 +1085,7 @@
   hero.appendChild(canvas);
 
   const SCALE = 1.5;
-  const INTRO_PLANET_MS = 1250, INTRO_MORPH_MS = 1350;
+  const INTRO_PLANET_MS = 3000, INTRO_MORPH_MS = 1350;
   const TOUCH_COMPATIBILITY_MS = 800;
   let particles = [];
   let textPoints = [];
@@ -1097,7 +1097,7 @@
   let heroStarted = false, fontLoaded = false, canvasFontLoaded = false, fontStartTimer = 0;
   let introStage = 'off', introStartedAt = 0;
   let lastTouchPointerAt = 0;
-  let tapTimer = 0, lastTapAt = 0, tapGesture = null;
+  let tapTimer = 0, lastTapAt = 0, tapGesture = null, lastGestureMoved = false;
   const DOUBLE_TAP_MS = 400;
 
   // Ignore compatibility mouse events emitted just after a touch. Use one
@@ -1462,9 +1462,10 @@
     draw();
     ensureLoop();
   }
-  function handleTap(p, pointerType = '') {
+  function handleTap(p) {
+    // Never let a tap cut short the readable planet intro.
+    if (introStage !== 'off') return;
     const now = performance.now();
-    if (pointerType === 'mouse' && lastTouchPointerAt > 0 && now >= lastTouchPointerAt && now - lastTouchPointerAt <= TOUCH_COMPATIBILITY_MS) return;
     const isDouble = lastTapAt > 0 && now >= lastTapAt && now - lastTapAt <= DOUBLE_TAP_MS;
     clearTimeout(tapTimer); tapTimer = 0;
     if (isDouble) {
@@ -1472,11 +1473,11 @@
       return;
     }
     lastTapAt = now;
-    // Delay the single-tap impulse so the second tap can choose the planet.
+    // Use the native click as the single source of truth for a tap. This
+    // prevents touch compatibility pointer events from becoming a second tap.
     tapTimer = setTimeout(() => {
       tapTimer = 0; lastTapAt = 0;
-      if (!heroStarted || reduced.matches) return;
-      if (introStage !== 'off') finishIntro(true);
+      if (!heroStarted || reduced.matches || introStage !== 'off') return;
       bump();
       impulse(p.x, p.y);
     }, DOUBLE_TAP_MS);
@@ -1538,10 +1539,12 @@
     const touchManual = e.pointerType === 'touch';
     if (touchManual) lastTouchPointerAt = performance.now();
     else if (isCompatibilityMouseEvent(e)) return;
+    if (introStage !== 'off') return;
     const p = rel(e);
     if (tapGesture && tapGesture.id === e.pointerId &&
         Math.hypot(p.x - tapGesture.x, p.y - tapGesture.y) > 12) {
       tapGesture.moved = true;
+      lastGestureMoved = true;
       clearTimeout(tapTimer); tapTimer = 0; lastTapAt = 0;
     }
     pointer.vx = pointer.vx * .6 + (p.x - pointer.lx) * .4;
@@ -1559,9 +1562,10 @@
     const touchManual = e.pointerType === 'touch';
     if (touchManual) lastTouchPointerAt = performance.now();
     else if (isCompatibilityMouseEvent(e)) return;
+    if (introStage !== 'off') return;
     if (tapGesture && tapGesture.id !== e.pointerId) return;
     clearTimeout(tapTimer); tapTimer = 0;
-    if (introStage !== 'off') finishIntro(true);
+    lastGestureMoved = false;
     const p = rel(e);
     tapGesture = { id: e.pointerId, x: p.x, y: p.y, moved: false };
     pointer.x = p.x; pointer.y = p.y; pointer.lx = p.x; pointer.ly = p.y;
@@ -1575,16 +1579,21 @@
     else if (isCompatibilityMouseEvent(e)) { pointer.down = false; return; }
     const gesture = tapGesture && tapGesture.id === e.pointerId ? tapGesture : null;
     if (gesture) tapGesture = null;
+    lastGestureMoved = !gesture || gesture.moved || e.type === 'pointercancel';
     pointer.down = false;
     if (e.pointerType === 'touch') pointer.inside = false;
     ensureLoop();
-    if (gesture && !gesture.moved && e.type === 'pointerup') handleTap(rel(e), e.pointerType);
-    else if (gesture) {
+    if (lastGestureMoved) {
       clearTimeout(tapTimer); tapTimer = 0; lastTapAt = 0;
     }
   };
   hero.addEventListener('pointerup', endPointer);
   hero.addEventListener('pointercancel', endPointer);
+  hero.addEventListener('click', e => {
+    if (e.pointerType === 'mouse' && isCompatibilityMouseEvent(e)) return;
+    if (lastGestureMoved) { lastGestureMoved = false; return; }
+    handleTap(rel(e));
+  });
   hero.addEventListener('pointerleave', () => {
     pointer.inside = false;
     pointer.down = false;
