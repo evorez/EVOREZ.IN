@@ -645,8 +645,28 @@
   html[data-particles-only="true"] .evz-hero.particles-on::before,
   html[data-particles-only="true"] .evz-hero.particles-on::after {display:none!important}
   html[data-particles-only="true"] #projects::details-content {transition:none!important}
-  html[data-particles-only="true"] #autoBtn,
   html[data-particles-only="true"] #animationsBtn {display:none!important}
+  /* Auto is an explicit palette-only exception. Registered color properties
+     interpolate on every display frame (including 144 Hz displays), while
+     particle motion and every other transition remain paused. */
+  html[data-particles-only="true"][data-auto-wave] {
+    transition: --glow1 2.2s ease-in-out 0s,
+      --glow2 2.2s ease-in-out .36s,
+      --glow3 2.2s ease-in-out .72s,
+      --card-border 2.2s ease-in-out .18s,
+      --card-glow 2.2s ease-in-out .18s,
+      --status-bg 2.2s ease-in-out .18s,
+      --status-border 2.2s ease-in-out .18s,
+      --status-text 2.2s ease-in-out .18s,
+      --link-border 2.2s ease-in-out .18s,
+      --link-accent-bg 2.2s ease-in-out .18s,
+      --link-accent-border 2.2s ease-in-out .18s,
+      --link-accent-glow 2.2s ease-in-out .18s,
+      --projects-border 2.2s ease-in-out .18s,
+      --projects-glow 2.2s ease-in-out .18s,
+      --avatar-ring 2.2s ease-in-out .18s,
+      --avatar-glow 2.2s ease-in-out .18s !important;
+  }
 
   /* Compact theme menu: approximately 20% smaller, with every accent in one row. */
   .theme-panel {
@@ -699,7 +719,7 @@
   </header>
   <main class="wrap"><div class="stack">
     <div class="lead">
-    <div class="evz-hero" id="evzHero" role="button" tabindex="0" aria-label="Evorez — single tap for a particle impulse, double tap for the planet; drag to disturb the particles" title="Single tap: impulse · Double tap: planet · drag to disturb"><h1 class="evz-word">Evorez</h1></div>
+    <div class="evz-hero" id="evzHero" role="button" tabindex="0" aria-label="Evorez — tap for a particle impulse; drag to disturb the particles" title="Tap for a particle impulse · drag to disturb"><h1 class="evz-word">Evorez</h1></div>
     <nav class="links" aria-label="Quick links">
       <a href="#projects" class="accent" hidden style="display:none!important"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="evz-brand">Evorez Labs</span></a>
       <a href="mailto:evorez.in@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>Email</a>
@@ -812,7 +832,7 @@
   let appearance=storage.getItem(APPEARANCE_KEY);
   if(!validAppearance.includes(appearance)) appearance=base==='black'?'dark':base==='white'?'light':'system';
   base=appearance==='system'?(systemDark.matches?'black':'white'):appearance==='dark'?'black':'white';
-  let auto = particlesOnly ? false : storage.getItem(AUTO_KEY) === '1';
+  let auto = storage.getItem(AUTO_KEY) === '1';
   let lite = storage.getItem(LITE_KEY) === '1';
   let animations = storage.getItem(ANIMATIONS_KEY) !== '0';
   let autoTimer=null;
@@ -1020,13 +1040,14 @@
   window.addEventListener('resize',()=>positionAppearanceThumb(),{passive:true});
   document.querySelectorAll('[data-accent-opt]').forEach(b=>{ b.addEventListener('click', ()=>{ stopAuto(); applyTheme(base, b.getAttribute('data-accent-opt'), true, true); }); });
   function startAuto(){
-    if (particlesOnly) { stopAuto(); return; }
     auto=true; storage.setItem(AUTO_KEY,'1');
     const meta=document.querySelector('meta[name="theme-color"]'); if(meta) meta.content=base==='white'?'#ffffff':'#000000';
     autoBtn.classList.add('on'); autoBtn.setAttribute('aria-pressed','true'); autoBtn.textContent='◉ Auto · 4s';
     if(autoTimer) clearInterval(autoTimer);
     autoTimer=null;
-    if(!animations || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // Particles-only disables decorative motion, not an explicit Auto color
+    // choice. Registered custom properties still interpolate on every frame.
+    if((!particlesOnly && !animations) || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       document.documentElement.removeAttribute('data-auto-wave');
       return;
     }
@@ -1097,8 +1118,7 @@
   let heroStarted = false, fontLoaded = false, canvasFontLoaded = false, fontStartTimer = 0;
   let introStage = 'off', introStartedAt = 0;
   let lastTouchPointerAt = 0;
-  let tapTimer = 0, lastTapAt = 0, tapGesture = null, lastGestureMoved = false;
-  const DOUBLE_TAP_MS = 400;
+  let tapGesture = null, lastGestureMoved = false;
 
   // Ignore compatibility mouse events emitted just after a touch. Use one
   // clock for both event types because some browsers use different timestamp origins.
@@ -1321,6 +1341,9 @@
       raf = 0;
       return;
     }
+    // Follow Auto's registered CSS color transition on every display frame,
+    // including 144 Hz, so canvas particles blend with the rest of the theme.
+    if (document.documentElement.hasAttribute('data-auto-wave')) snapColor();
     if (introStage === 'planet' && now - introStartedAt >= INTRO_PLANET_MS) {
       for (const p of particles) { p.hx = p.fx; p.hy = p.fy; p.hz = p.fz; }
       introStage = 'morph';
@@ -1333,8 +1356,10 @@
       draw();
       hero.style.setProperty('--evz-rx', '0deg');
       hero.style.setProperty('--evz-ry', '0deg');
-      raf = 0;
-      return;
+      if (!document.documentElement.hasAttribute('data-auto-wave')) {
+        raf = 0;
+        return;
+      }
     }
     const dt = Math.min(50, Math.max(0, now - last)) / 16.7;
     last = now;
@@ -1400,7 +1425,9 @@
     tiltY += (targetRY - tiltY) * ease;
     hero.style.setProperty('--evz-rx', tiltX.toFixed(2) + 'deg');
     hero.style.setProperty('--evz-ry', tiltY.toFixed(2) + 'deg');
-    if (introStage === 'off' && !pointer.inside && maxDisp < .6 && maxSpeed < .08 && Math.abs(tiltX) < .02 && Math.abs(tiltY) < .02) {
+    if (introStage === 'off' && !pointer.inside && maxDisp < .6 && maxSpeed < .08 &&
+        Math.abs(tiltX) < .02 && Math.abs(tiltY) < .02 &&
+        !document.documentElement.hasAttribute('data-auto-wave')) {
       raf = 0;
       for (const p of particles) { p.x = p.hx; p.y = p.hy; p.z = p.hz; p.vx = p.vy = p.vz = 0; }
       hero.style.setProperty('--evz-rx', '0deg');
@@ -1441,46 +1468,11 @@
     hero.dataset.evzMorph = 'text';
     hero.dataset.evzPlaying = 'false';
   }
-  function playPlanet() {
-    if (!heroStarted || reduced.matches) return;
-    clearTimeout(tapTimer); tapTimer = 0; lastTapAt = 0;
-    if (introStage !== 'off') finishIntro(true);
-    introStage = 'planet';
-    if (!build()) {
-      finishIntro(true);
-      draw();
-      ensureLoop();
-      return;
-    }
-    canvasFontLoaded = fontLoaded;
-    hero.classList.add('particles-on');
-    hero.dataset.evzPlaying = 'true';
-    hero.dataset.evzShapeCount = '0';
-    hero.dataset.evzMorph = 'planet';
-    hero.dataset.evzStage = 'planet';
-    introStartedAt = performance.now();
-    draw();
-    ensureLoop();
-  }
   function handleTap(p) {
-    // Never let a tap cut short the readable planet intro.
-    if (introStage !== 'off') return;
-    const now = performance.now();
-    const isDouble = lastTapAt > 0 && now >= lastTapAt && now - lastTapAt <= DOUBLE_TAP_MS;
-    clearTimeout(tapTimer); tapTimer = 0;
-    if (isDouble) {
-      playPlanet();
-      return;
-    }
-    lastTapAt = now;
-    // Use the native click as the single source of truth for a tap. This
-    // prevents touch compatibility pointer events from becoming a second tap.
-    tapTimer = setTimeout(() => {
-      tapTimer = 0; lastTapAt = 0;
-      if (!heroStarted || reduced.matches || introStage !== 'off') return;
-      bump();
-      impulse(p.x, p.y);
-    }, DOUBLE_TAP_MS);
+    // Single tap only: never cut short the readable planet intro.
+    if (!heroStarted || reduced.matches || introStage !== 'off') return;
+    bump();
+    impulse(p.x, p.y);
   }
   function startHero() {
     if (heroStarted) return;
@@ -1545,7 +1537,6 @@
         Math.hypot(p.x - tapGesture.x, p.y - tapGesture.y) > 12) {
       tapGesture.moved = true;
       lastGestureMoved = true;
-      clearTimeout(tapTimer); tapTimer = 0; lastTapAt = 0;
     }
     pointer.vx = pointer.vx * .6 + (p.x - pointer.lx) * .4;
     pointer.vy = pointer.vy * .6 + (p.y - pointer.ly) * .4;
@@ -1564,7 +1555,6 @@
     else if (isCompatibilityMouseEvent(e)) return;
     if (introStage !== 'off') return;
     if (tapGesture && tapGesture.id !== e.pointerId) return;
-    clearTimeout(tapTimer); tapTimer = 0;
     lastGestureMoved = false;
     const p = rel(e);
     tapGesture = { id: e.pointerId, x: p.x, y: p.y, moved: false };
@@ -1583,9 +1573,6 @@
     pointer.down = false;
     if (e.pointerType === 'touch') pointer.inside = false;
     ensureLoop();
-    if (lastGestureMoved) {
-      clearTimeout(tapTimer); tapTimer = 0; lastTapAt = 0;
-    }
   };
   hero.addEventListener('pointerup', endPointer);
   hero.addEventListener('pointercancel', endPointer);
@@ -1609,17 +1596,22 @@
   });
   window.__evzBurst = (x, y) => {
     if (reduced.matches) return;
-    clearTimeout(tapTimer); tapTimer = 0; lastTapAt = 0;
     if (introStage !== 'off') finishIntro(true);
     bump();
     impulse(x ?? W / 2, y ?? H / 2);
   };
 
   new MutationObserver(records => {
-    snapColor();
+    const autoWave = document.documentElement.hasAttribute('data-auto-wave');
+    // While Auto is blending, sample the in-flight computed color on the next
+    // animation frame instead of snapping the canvas to the new accent.
+    if (autoWave) readColor(); else snapColor();
     if (heroStarted && records.some(record => record.attributeName === 'data-lite')) rebuild();
-    else if (heroStarted) { draw(); ensureLoop(); }
-  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-accent', 'data-base', 'data-lite'] });
+    else if (heroStarted) {
+      if (!autoWave) draw();
+      ensureLoop();
+    }
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-accent', 'data-base', 'data-lite', 'data-auto-wave'] });
   let resizeTimer = 0;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
