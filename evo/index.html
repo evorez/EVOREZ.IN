@@ -51,12 +51,16 @@
   .hero h1{margin:12px 0 14px;font-size:clamp(2.7rem,6vw,5rem);line-height:1.02}
   .hero p{max-width:46ch;font-size:1.08rem}
   .hero .hero-copy>p:not(.eyebrow):not(.hero-cta-row){margin-top:0}
-  .xhero{position:relative;display:block;width:100%;max-width:480px;margin:0;padding:4px 2px;border-radius:18px;text-align:center;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y;transform:perspective(820px) rotateX(var(--x-rx,0deg)) rotateY(var(--x-ry,0deg));will-change:transform}
+  .xhero{position:relative;display:flex;align-items:center;justify-content:center;width:100%;max-width:480px;min-height:clamp(220px,42vw,340px);margin:0;padding:4px 2px;border-radius:18px;text-align:center;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y;transform:perspective(820px) rotateX(var(--x-rx,0deg)) rotateY(var(--x-ry,0deg));will-change:transform}
   .xhero:active{cursor:grabbing}
   .xhero:focus-visible{outline:2px solid var(--tone);outline-offset:4px}
-  .xhero-word{display:block;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:clamp(4rem,15vw,8rem);font-weight:800;line-height:1.05;letter-spacing:.04em;color:var(--tone)}
+  .xhero-word{position:relative;z-index:1;display:block;width:100%;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:clamp(4rem,15vw,8rem);font-weight:800;line-height:1.05;letter-spacing:.04em;color:var(--tone)}
   .xhero.particles-on .xhero-word{color:transparent}
-  .xhero-canvas{position:absolute;left:0;width:100%;pointer-events:none}
+  .xhero-canvas{position:absolute;left:0;width:100%;pointer-events:none;z-index:1}
+  .xhero.particles-on::before,.xhero.particles-on::after{content:"";position:absolute;pointer-events:none;z-index:0;border-radius:50%}
+  .xhero.particles-on::before{inset:12% 12%;background:radial-gradient(ellipse,color-mix(in srgb,var(--tone3) 22%,transparent),transparent 68%);opacity:.45}
+  .xhero.particles-on::after{left:20%;right:20%;bottom:8%;height:12%;background:radial-gradient(ellipse,rgba(0,0,0,.22),transparent 70%);opacity:.55}
+  [data-lite="true"] .xhero.particles-on::before,[data-lite="true"] .xhero.particles-on::after{display:none}
   .hero-cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
   .hero-cta{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;background:var(--tone);color:var(--bg);font-weight:750;text-decoration:none;transition:transform .2s ease}
   .hero-cta:hover{transform:translateY(-2px);color:var(--bg)}
@@ -152,7 +156,7 @@
     <div class="brand"><img class="logo-surface" src="/assets/projects/evo.webp?v=3" width="36" height="36" style="border-radius:10px" alt=""> <span>E<span class="brand-x">v</span>o Browser</span></div>
     <section class="hero">
       <div class="hero-copy">
-        <div class="xhero" id="xHero" role="button" tabindex="0" aria-label="Evo Browser — tap or drag for an effect" title="Tap for an effect"><span class="xhero-word">EVO</span></div>
+        <div class="xhero" id="xHero" role="button" tabindex="0" aria-label="Evo Browser — single tap for a particle impulse, double tap for the planet; drag to disturb the particles" title="Single tap: impulse · Double tap: planet · drag to disturb"><span class="xhero-word">EVO</span></div>
         <p class="eyebrow">Private Android browsing</p>
         <h1>Browse <em>evolved.</em></h1>
         <p>A private Android web browser with an iOS-style glass interface, built on Android System WebView and Jetpack Compose.</p>
@@ -226,22 +230,17 @@
   </footer>
   <script>
 (() => {
-  // Evo Browser particle wordmark: thousands of dots sampled from
-  // the glyphs, each with a depth (z). Tap = explosion impulse, drag/hover
-  // = repulsion carving a circle + pointer-velocity entrainment so the
-  // letters flow like liquid; a grid velocity-diffusion pass makes
-  // neighbours drag together, destination-out fading leaves gooey trails,
-  // depth bands + z springs give a soft 3D pop, and the whole plane tilts
-  // in perspective toward the pointer. Springs pull every dot home and
-  // the loop sleeps when settled (Lite-safe). Plain wordmark remains as
-  // fallback; reduced motion skips it. Animations off freezes ambient motion,
-  // while a touch-initiated effect remains an explicit manual exception.
+  // Evo Browser adaptation of the Evorez particle engine: the same planet
+  // intro, tap/double-tap replay, drag/hover physics and reduced-motion fallback.
   const hero = document.getElementById('xHero');
   if (!hero || !window.HTMLCanvasElement) return;
   const word = hero.querySelector('.xhero-word');
   if (!word) return;
+  const wordStyle = getComputedStyle(word);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const motionOff = () => document.documentElement.dataset.animations === 'off';
+  let manualTouch = false;
+  const canRunMotion = () => !reduced.matches && (!motionOff() || manualTouch);
   if (reduced.matches) return;
   const canvas = document.createElement('canvas');
   canvas.className = 'xhero-canvas';
@@ -251,23 +250,29 @@
   if (!ctx) return;
   hero.appendChild(canvas);
 
+  const SCALE = 1.5;
+  const INTRO_PLANET_MS = 1250, INTRO_MORPH_MS = 1350;
+  const TOUCH_COMPATIBILITY_MS = 800;
+  const X_RED = 'rgb(224,36,60)';
   let particles = [];
+  let textPoints = [];
   let W = 0, H = 0, gap = 3, color = '#7c3aed';
-  let curRGB = [124, 58, 237], tgtRGB = [124, 58, 237], colorInit = false, lastColorAt = 0;
-  const X_RED = 'rgb(224,36,60)'; // Only the dots sampled from the second letter (V) stay red (the red tone). All other dots follow --tone.
+  let curRGB = [124, 58, 237], tgtRGB = [124, 58, 237];
   let raf = 0, last = 0, PADY = 0;
   const pointer = { x: 0, y: 0, inside: false, down: false, vx: 0, vy: 0, lx: 0, ly: 0 };
   let tiltX = 0, tiltY = 0, targetRX = 0, targetRY = 0;
-  let manualTouch = false, motionWasOff = motionOff(), lastTouchPointerAt = 0;
-  const TOUCH_COMPATIBILITY_MS = 800;
-  // Ignore compatibility mouse pointer events emitted just after touch.
+  let heroStarted = false, fontLoaded = false, canvasFontLoaded = false, fontStartTimer = 0;
+  let introStage = 'off', introStartedAt = 0;
+  let lastTouchPointerAt = 0;
+  let tapTimer = 0, lastTapAt = 0, tapGesture = null;
+  const DOUBLE_TAP_MS = 400;
+
+  // Ignore compatibility mouse events emitted just after a touch. Use one
+  // clock for both event types because some browsers use different timestamp origins.
   function isCompatibilityMouseEvent(e) {
     if (e.pointerType !== 'mouse') return false;
-    const at = e.timeStamp || performance.now();
+    const at = performance.now();
     return lastTouchPointerAt > 0 && at >= lastTouchPointerAt && at - lastTouchPointerAt <= TOUCH_COMPATIBILITY_MS;
-  }
-  function canRunMotion() {
-    return !reduced.matches && (!motionOff() || manualTouch);
   }
 
   function parseRGB(c) {
@@ -287,71 +292,172 @@
     const rgb = parseRGB(getComputedStyle(document.documentElement).getPropertyValue('--tone'));
     if (rgb) tgtRGB = rgb;
   }
-  function stepColor(dtms) {
+  function snapColor() {
     readColor();
-    const auto = document.documentElement.hasAttribute('data-auto-wave');
-    const k = 1 - Math.exp(-Math.max(dtms, 1) / (auto ? 420 : 160));
-    for (let i = 0; i < 3; i++) curRGB[i] += (tgtRGB[i] - curRGB[i]) * k;
+    curRGB = tgtRGB.slice();
     color = 'rgb(' + curRGB.map(v => Math.round(v)).join(',') + ')';
-    return Math.max(Math.abs(tgtRGB[0] - curRGB[0]), Math.abs(tgtRGB[1] - curRGB[1]), Math.abs(tgtRGB[2] - curRGB[2]));
   }
+
+  function hash01(n) {
+    const v = Math.sin(n) * 43758.5453;
+    return v - Math.floor(v);
+  }
+  function targetFor(pts, i, count) {
+    if (!pts.length) return { x: W / 2, y: H / 2, z: 0 };
+    const q = pts[Math.floor(i * pts.length / count) % pts.length] || pts[0];
+    const spread = pts.length < count ? gap * .9 : gap * .42;
+    return {
+      x: q.x + (hash01(i + 1) - .5) * spread,
+      y: q.y + (hash01(i + 1009) - .5) * spread,
+      z: q.z,
+      red: q.red
+    };
+  }
+
   function build() {
-    readColor();
-    if (!colorInit) { curRGB = tgtRGB.slice(); color = 'rgb(' + curRGB.join(',') + ')'; colorInit = true; }
+    snapColor();
     W = hero.clientWidth || word.offsetWidth || 600;
-    H = hero.clientHeight || word.offsetHeight || 150;
+    H = hero.clientHeight || word.offsetHeight || 180;
+    const baseH = H / SCALE;
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const lite = document.documentElement.dataset.lite === 'true';
     PADY = Math.round(H * .6);
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round((H + PADY * 2) * dpr);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round((H + PADY * 2) * dpr);
     canvas.style.top = (-PADY) + 'px';
     canvas.style.height = (H + PADY * 2) + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, PADY * dpr);
-    gap = Math.max(2, Math.round(W / 300));
-    const SS = 2, SW = Math.round(W * SS), SH = Math.round(H * SS);
+    gap = lite ? Math.max(3, Math.round(W / 180)) : Math.max(2, Math.round(W / 300));
+    const SS = 2, SW = Math.round(W * SS), SH = Math.round(baseH * SS);
     const off = document.createElement('canvas');
-    off.width = SW; off.height = SH;
-    const octx = off.getContext('2d');
+    off.width = SW;
+    off.height = SH;
+    const octx = off.getContext('2d', { willReadFrequently: true });
     if (!octx) return false;
-    const fontSize = parseFloat(getComputedStyle(word).fontSize) || 80;
-    const setFont = fs => { octx.font = '800 ' + fs + 'px system-ui,-apple-system,"Segoe UI",sans-serif'; try { octx.letterSpacing = '0.04em'; } catch {} };
-    setFont(fontSize * SS);
-    octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.fillStyle = '#000';
-    let inkW = 0;
-    try { inkW = octx.measureText ? octx.measureText('EVO').width : 0; } catch {}
-    if (inkW > SW * .98) setFont(fontSize * SS * (SW * .98 / inkW));
-    octx.fillText('EVO', SW / 2, SH / 2 + fontSize * SS * 0.04);
-    let data;
-    try { data = octx.getImageData(0, 0, SW, SH).data; } catch { return false; }
-    // Find the second letter: it is the second contiguous ink run.
-    // Ink columns form one contiguous run per letter, separated by empty
-    // gaps. The other letters stay in the accent tone.
-    let xStart = -1, xEnd = -1;
-    const colInk = new Uint8Array(SW);
-    for (let y = 0; y < SH; y++) {
-      const row = y * SW * 4;
-      for (let x = 0; x < SW; x++) if (data[row + x * 4 + 3] > 128) colInk[x] = 1;
-    }
-    let runs = 0, inRun = false, runStart = 0;
-    for (let x = 0; x < SW; x++) {
-      if (colInk[x] && !inRun) { inRun = true; runStart = x; }
-      else if (!colInk[x] && inRun) {
-        inRun = false; runs++;
-        if (runs === 2) { xStart = runStart; xEnd = x - 1; break; }
+    const sample = (draw, scale = 1, markRed = false) => {
+      octx.setTransform(1, 0, 0, 1, 0, 0);
+      octx.globalCompositeOperation = 'source-over';
+      octx.globalAlpha = 1;
+      octx.clearRect(0, 0, SW, SH);
+      draw(octx, SW, SH);
+      let data;
+      try { data = octx.getImageData(0, 0, SW, SH).data; } catch { return []; }
+      let redStart = -1, redEnd = -1;
+      if (markRed) {
+        const colInk = new Uint8Array(SW);
+        for (let y = 0; y < SH; y++) {
+          const row = y * SW * 4;
+          for (let x = 0; x < SW; x++) if (data[row + x * 4 + 3] > 128) colInk[x] = 1;
+        }
+        let runs = 0, inRun = false, runStart = 0;
+        for (let x = 0; x < SW; x++) {
+          if (colInk[x] && !inRun) { inRun = true; runStart = x; }
+          else if (!colInk[x] && inRun) {
+            inRun = false; runs++;
+            if (runs === 2) { redStart = runStart; redEnd = x - 1; break; }
+          }
+        }
+        if (redStart < 0 && inRun && runs === 1) { redStart = runStart; redEnd = SW - 1; }
       }
-    }
-    if (xStart < 0 && inRun && runs === 1) { xStart = runStart; xEnd = SW - 1; }
-    particles = [];
-    const step = gap * SS;
-    for (let y = 0; y < SH; y += step) {
-      for (let x = 0; x < SW; x += step) {
-        if (data[(y * SW + x) * 4 + 3] > 128) {
-          const z = (Math.random() * 2 - 1) * .85;
-          particles.push({ hx: x / SS, hy: y / SS, hz: z, x: x / SS, y: y / SS, z, vx: 0, vy: 0, vz: 0, s: .93 + Math.random() * .14, xred: xStart >= 0 && x >= xStart && x <= xEnd });
+      const pts = [], step = Math.max(1, Math.round(gap * SS));
+      for (let y = 0; y < SH; y += step) for (let x = 0; x < SW; x += step) {
+        const pixel = (y * SW + x) * 4;
+        if (data[pixel + 3] > 80) {
+          const bx = x / SS, by = y / SS;
+          pts.push({
+            x: W / 2 + (bx - W / 2) * scale,
+            y: H / 2 + (by - baseH / 2) * scale,
+            z: (Math.random() * 2 - 1) * .85,
+            red: markRed && redStart >= 0 && x >= redStart && x <= redEnd
+          });
         }
       }
+      return pts;
+    };
+    const fontSize = parseFloat(getComputedStyle(word).fontSize) || 80;
+    textPoints = sample((c, sw, sh) => {
+      let fs = fontSize * SS;
+      c.font = wordStyle.fontWeight + ' ' + fs + 'px ' + wordStyle.fontFamily;
+      try { c.letterSpacing = '0.04em'; } catch {}
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillStyle = '#000';
+      const inkW = c.measureText ? c.measureText('EVO').width : 0;
+      if (inkW > sw * .98) {
+        fs *= sw * .98 / inkW;
+        c.font = wordStyle.fontWeight + ' ' + fs + 'px ' + wordStyle.fontFamily;
+      }
+      c.fillText('EVO', sw / 2, sh / 2 + fontSize * SS * .04);
+    }, 1, true);
+    if (textPoints.length <= 40) return false;
+
+    // The intro is a ringed planet with EVO across its face. A clear
+    // strip keeps the ring from cutting through the lettering.
+    let planetPoints = [];
+    if (introStage === 'planet') {
+      const radius = Math.min(SH * .48, SW * .24);
+      planetPoints = sample((c, sw, sh) => {
+        const cx = sw / 2, cy = sh / 2;
+        const line = Math.max(3, gap * SS * 1.1);
+        c.strokeStyle = '#000';
+        c.fillStyle = '#000';
+        c.lineWidth = line;
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+        let fs = radius * .52;
+        const setFont = () => { c.font = wordStyle.fontWeight + ' ' + fs + 'px ' + wordStyle.fontFamily; };
+        setFont();
+        try { c.letterSpacing = '0.04em'; } catch {}
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        const maxW = radius * 1.65;
+        const inkW = c.measureText ? c.measureText('EVO').width : maxW;
+        if (inkW > maxW) { fs *= maxW / inkW; setFont(); }
+        const textY = cy + fs * .05;
+        c.save();
+        c.translate(cx, cy);
+        c.rotate(-.16);
+        c.beginPath();
+        c.ellipse(0, 0, radius * 1.28, radius * .30, 0, 0, Math.PI * 2);
+        c.stroke();
+        c.restore();
+        // Keep the ring behind the wordmark rather than through its letters.
+        c.globalCompositeOperation = 'destination-out';
+        c.fillRect(cx - maxW * .58, textY - fs * .62, maxW * 1.16, fs * 1.24);
+        c.globalCompositeOperation = 'source-over';
+        c.lineWidth = line;
+        c.beginPath();
+        c.arc(cx, cy, radius, 0, Math.PI * 2);
+        c.stroke();
+        c.fillText('EVO', cx, textY);
+        c.lineWidth = line * .65;
+        if (c.strokeText) c.strokeText('EVO', cx, textY);
+      });
+      if (planetPoints.length <= 40) return false;
+    }
+
+    const cap = lite ? 1200 : (W < 500 ? 2200 : 3600);
+    const count = Math.min(cap, textPoints.length);
+    const intro = introStage === 'planet';
+    particles = [];
+    for (let i = 0; i < count; i++) {
+      const finalTarget = targetFor(textPoints, i, count);
+      const startTarget = intro ? targetFor(planetPoints, i, count) : finalTarget;
+      const angle = hash01(i + 3001) * Math.PI * 2;
+      const radius = Math.min(W, H) * (.12 + hash01(i + 4001) * .24);
+      particles.push({
+        hx: startTarget.x, hy: startTarget.y, hz: startTarget.z,
+        fx: finalTarget.x, fy: finalTarget.y, fz: finalTarget.z,
+        x: intro ? W / 2 + Math.cos(angle) * radius : finalTarget.x,
+        y: intro ? H / 2 + Math.sin(angle) * radius * .65 : finalTarget.y,
+        z: intro ? (hash01(i + 5001) - .5) * 2 : finalTarget.z,
+        vx: 0, vy: 0, vz: 0, s: .93 + Math.random() * .14,
+        red: finalTarget.red
+      });
     }
     return particles.length > 40;
   }
+
   const BANDS = [
     { test: z => z < -.35, alpha: .8, scale: .94 },
     { test: z => z >= -.35 && z < .35, alpha: .93, scale: 1 },
@@ -365,16 +471,15 @@
       ctx.fillStyle = color;
       ctx.beginPath();
       for (const p of particles) {
-        if (p.xred || !b.test(p.z)) continue;
+        if (p.red || !b.test(p.z)) continue;
         ctx.moveTo(p.x + r * p.s, p.y);
         ctx.arc(p.x, p.y, r * p.s, 0, Math.PI * 2);
       }
       ctx.fill();
-      // Only the second-letter dots: always the red tone, whatever the accent is.
       ctx.fillStyle = X_RED;
       ctx.beginPath();
       for (const p of particles) {
-        if (!p.xred || !b.test(p.z)) continue;
+        if (!p.red || !b.test(p.z)) continue;
         ctx.moveTo(p.x + r * p.s, p.y);
         ctx.arc(p.x, p.y, r * p.s, 0, Math.PI * 2);
       }
@@ -388,15 +493,49 @@
     drawParticles();
   }
   function ensureLoop() {
-    if (!canRunMotion()) { if (raf) cancelAnimationFrame(raf); raf = 0; return; }
-    if (!raf && window.requestAnimationFrame) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    if (!heroStarted || !canRunMotion()) {
+      if (!canRunMotion() && introStage !== 'off') { finishIntro(true); draw(); }
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      return;
+    }
+    if (!window.requestAnimationFrame) {
+      if (introStage !== 'off') finishIntro(true);
+      draw();
+      return;
+    }
+    if (!raf) {
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
   }
   function frame(now) {
-    if (!canRunMotion()) { raf = 0; return; }
-    const dt = Math.min(50, now - last) / 16.7; last = now;
+    if (!heroStarted) { raf = 0; return; }
+    if (!canRunMotion()) {
+      if (introStage !== 'off') { finishIntro(true); draw(); }
+      manualTouch = false;
+      raf = 0;
+      return;
+    }
+    if (introStage === 'planet' && now - introStartedAt >= INTRO_PLANET_MS) {
+      for (const p of particles) { p.hx = p.fx; p.hy = p.fy; p.hz = p.fz; }
+      introStage = 'morph';
+      introStartedAt = now;
+      hero.dataset.xStage = 'morph';
+      hero.dataset.xMorph = 'morph';
+      hero.dataset.xPlaying = 'true';
+    } else if (introStage === 'morph' && now - introStartedAt >= INTRO_MORPH_MS) {
+      finishIntro(true);
+      draw();
+      hero.style.setProperty('--x-rx', '0deg');
+      hero.style.setProperty('--x-ry', '0deg');
+      raf = 0;
+      return;
+    }
+    const dt = Math.min(50, Math.max(0, now - last)) / 16.7;
+    last = now;
     const s = Math.max(dt, .2);
-    const R = Math.min(Math.max(W * .22, 72), 150);
-    const damp = Math.pow(.88, s);
+    const R = Math.min(Math.max(W * .22, 72), 150), damp = Math.pow(.88, s);
     let maxDisp = 0, maxSpeed = 0;
     for (const p of particles) {
       p.vx += (p.hx - p.x) * .02 * s;
@@ -427,7 +566,7 @@
       const sp = Math.abs(p.vx) + Math.abs(p.vy) + Math.abs(p.vz);
       if (sp > maxSpeed) maxSpeed = sp;
     }
-    // Liquid viscosity: neighbours within a coarse cell share velocity.
+    // Liquid viscosity: neighbouring dots share velocity like Executing.
     const cell = Math.max(8, gap * 4);
     const sums = new Map();
     for (const p of particles) {
@@ -443,26 +582,24 @@
         p.vy += (a.y / a.n - p.vy) * .16 * s;
       }
     }
-    pointer.vx *= Math.pow(.8, s); pointer.vy *= Math.pow(.8, s);
-    const colorDelta = stepColor(dt * 16.7);
-    // Gooey trails: fade previous frame instead of clearing it.
+    pointer.vx *= Math.pow(.8, s);
+    pointer.vy *= Math.pow(.8, s);
+    // Gooey trails: fade the previous frame instead of clearing it.
     ctx.globalCompositeOperation = 'destination-out';
     ctx.fillStyle = 'rgba(0,0,0,.32)';
     ctx.fillRect(0, -PADY, W, H + PADY * 2);
     ctx.globalCompositeOperation = 'source-over';
     drawParticles();
-    // 3D plane tilt easing toward the pointer.
+    // Perspective tilt toward the pointer, using Home's CSS variables.
     const ease = Math.min(1, .1 * s);
     tiltX += (targetRX - tiltX) * ease;
     tiltY += (targetRY - tiltY) * ease;
     hero.style.setProperty('--x-rx', tiltX.toFixed(2) + 'deg');
     hero.style.setProperty('--x-ry', tiltY.toFixed(2) + 'deg');
-    if (!pointer.inside && maxDisp < .6 && maxSpeed < .08 && Math.abs(tiltX) < .02 && Math.abs(tiltY) < .02 && colorDelta < 2.5 && performance.now() - lastColorAt > (document.documentElement.hasAttribute('data-auto-wave') ? 2600 : 850)) {
+    if (introStage === 'off' && !pointer.inside && maxDisp < .6 && maxSpeed < .08 && Math.abs(tiltX) < .02 && Math.abs(tiltY) < .02) {
+      if (motionOff()) manualTouch = false;
       raf = 0;
-      // The touch exception belongs to this effect, not to later ambient
-      // accent changes or pointer events while animations are off.
-      manualTouch = false;
-      for (const p of particles) { p.x = p.hx; p.y = p.hy; p.z = p.hz; p.vx = 0; p.vy = 0; p.vz = 0; }
+      for (const p of particles) { p.x = p.hx; p.y = p.hy; p.z = p.hz; p.vx = p.vy = p.vz = 0; }
       hero.style.setProperty('--x-rx', '0deg');
       hero.style.setProperty('--x-ry', '0deg');
       draw();
@@ -471,14 +608,14 @@
     raf = requestAnimationFrame(frame);
   }
   function impulse(cx, cy) {
-    if (!canRunMotion()) return;
+    if (!heroStarted || !particles.length || !canRunMotion()) return;
     const R = Math.min(Math.max(W * .22, 72), 150) * 1.7;
     for (const p of particles) {
-      const dx = p.x - cx, dy = p.y - cy;
-      const d = Math.hypot(dx, dy);
+      const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy);
       if (d < R && d > .01) {
         const f = (1 - d / R) * (4 + Math.random() * 5);
-        p.vx += (dx / d) * f; p.vy += (dy / d) * f;
+        p.vx += (dx / d) * f;
+        p.vy += (dy / d) * f;
         p.vz += (1 - d / R) * (Math.random() * 3 - .6);
       }
     }
@@ -490,18 +627,125 @@
   }
   function bump() { hero.dataset.bursts = String((+hero.dataset.bursts || 0) + 1); }
 
-  if (!build()) { canvas.remove(); return; }
-  hero.classList.add('particles-on');
-  draw();
+  function finishIntro(snap) {
+    introStage = 'off';
+    introStartedAt = 0;
+    for (const p of particles) {
+      if (Number.isFinite(p.fx)) { p.hx = p.fx; p.hy = p.fy; p.hz = p.fz; }
+      if (snap) { p.x = p.hx; p.y = p.hy; p.z = p.hz; p.vx = p.vy = p.vz = 0; }
+    }
+    hero.dataset.xStage = 'text';
+    hero.dataset.xMorph = 'text';
+    hero.dataset.xPlaying = 'false';
+  }
+  function playPlanet() {
+    if (!heroStarted || !canRunMotion()) return;
+    clearTimeout(tapTimer); tapTimer = 0; lastTapAt = 0;
+    if (introStage !== 'off') finishIntro(true);
+    introStage = 'planet';
+    if (!build()) {
+      finishIntro(true);
+      draw();
+      ensureLoop();
+      return;
+    }
+    canvasFontLoaded = fontLoaded;
+    hero.classList.add('particles-on');
+    hero.dataset.xPlaying = 'true';
+    hero.dataset.xShapeCount = '0';
+    hero.dataset.xMorph = 'planet';
+    hero.dataset.xStage = 'planet';
+    introStartedAt = performance.now();
+    draw();
+    ensureLoop();
+  }
+  function handleTap(p, pointerType = '') {
+    const now = performance.now();
+    if (pointerType === 'mouse' && lastTouchPointerAt > 0 && now >= lastTouchPointerAt && now - lastTouchPointerAt <= TOUCH_COMPATIBILITY_MS) return;
+    const isDouble = lastTapAt > 0 && now >= lastTapAt && now - lastTapAt <= DOUBLE_TAP_MS;
+    clearTimeout(tapTimer); tapTimer = 0;
+    if (isDouble) {
+      playPlanet();
+      return;
+    }
+    lastTapAt = now;
+    // Delay the single-tap impulse so the second tap can choose the planet.
+    tapTimer = setTimeout(() => {
+      tapTimer = 0; lastTapAt = 0;
+      if (!heroStarted || !canRunMotion()) return;
+      if (introStage !== 'off') finishIntro(true);
+      bump();
+      impulse(p.x, p.y);
+    }, DOUBLE_TAP_MS);
+  }
+  function startHero() {
+    if (heroStarted) return;
+    if (reduced.matches) { canvas.remove(); return; }
+    heroStarted = true;
+    introStage = motionOff() ? 'off' : 'planet';
+    if (!build()) {
+      canvas.remove();
+      heroStarted = false;
+      introStage = 'off';
+      return;
+    }
+    canvasFontLoaded = fontLoaded;
+    hero.classList.add('particles-on');
+    if (introStage === 'planet') {
+      hero.dataset.xPlaying = 'true';
+      hero.dataset.xShapeCount = '0';
+      hero.dataset.xMorph = 'planet';
+      hero.dataset.xStage = 'planet';
+      introStartedAt = performance.now();
+    } else {
+      finishIntro(true);
+    }
+    draw();
+    ensureLoop();
+  }
+  function rebuild() {
+    if (!heroStarted) return false;
+    const restartingIntro = introStage !== 'off';
+    if (restartingIntro) introStage = 'planet';
+    if (!build()) {
+      if (restartingIntro) { finishIntro(true); draw(); ensureLoop(); }
+      return false;
+    }
+    hero.dataset.xStage = restartingIntro ? 'planet' : 'text';
+    hero.dataset.xMorph = restartingIntro ? 'planet' : 'text';
+    hero.dataset.xPlaying = restartingIntro ? 'true' : 'false';
+    if (restartingIntro) introStartedAt = performance.now();
+    draw();
+    ensureLoop();
+    return true;
+  }
+  function refreshCanvasFont() { if (!heroStarted || canvasFontLoaded || !fontLoaded) return; canvasFontLoaded = rebuild(); }
+  function startWhenFontReady() {
+    clearTimeout(fontStartTimer); fontStartTimer = 0;
+    if (!heroStarted) startHero();
+  }
+  const fontRequest = document.fonts && document.fonts.load
+    ? document.fonts.load(wordStyle.fontWeight + ' 80px ' + wordStyle.fontFamily, 'EVO').then(faces => {
+        fontLoaded = !!(faces && faces.length) || document.fonts.check(wordStyle.fontWeight + ' 80px ' + wordStyle.fontFamily, 'EVO');
+        refreshCanvasFont();
+      }).catch(() => {})
+    : Promise.resolve();
+  fontRequest.then(startWhenFontReady);
+  fontStartTimer = setTimeout(startWhenFontReady, 900);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshCanvasFont);
 
   hero.addEventListener('pointermove', e => {
-    if (reduced.matches) return;
+    if (!heroStarted || reduced.matches) return;
     const touchManual = e.pointerType === 'touch';
-    if (touchManual) lastTouchPointerAt = e.timeStamp || performance.now();
+    if (touchManual) { lastTouchPointerAt = performance.now(); manualTouch = true; }
     else if (isCompatibilityMouseEvent(e)) return;
     if (motionOff() && !touchManual) return;
-    if (touchManual) manualTouch = true;
     const p = rel(e);
+    if (tapGesture && tapGesture.id === e.pointerId &&
+        Math.hypot(p.x - tapGesture.x, p.y - tapGesture.y) > 12) {
+      tapGesture.moved = true;
+      clearTimeout(tapTimer); tapTimer = 0; lastTapAt = 0;
+    }
     pointer.vx = pointer.vx * .6 + (p.x - pointer.lx) * .4;
     pointer.vy = pointer.vy * .6 + (p.y - pointer.ly) * .4;
     pointer.x = p.x; pointer.y = p.y; pointer.lx = p.x; pointer.ly = p.y; pointer.inside = true;
@@ -512,58 +756,82 @@
     ensureLoop();
   });
   hero.addEventListener('pointerdown', e => {
-    if (reduced.matches) return;
+    if (!heroStarted || reduced.matches) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     const touchManual = e.pointerType === 'touch';
-    if (touchManual) lastTouchPointerAt = e.timeStamp || performance.now();
+    if (touchManual) { lastTouchPointerAt = performance.now(); manualTouch = true; }
     else if (isCompatibilityMouseEvent(e)) return;
     if (motionOff() && !touchManual) return;
-    if (touchManual) manualTouch = true;
+    if (tapGesture && tapGesture.id !== e.pointerId) return;
+    clearTimeout(tapTimer); tapTimer = 0;
+    if (introStage !== 'off') finishIntro(true);
     const p = rel(e);
+    tapGesture = { id: e.pointerId, x: p.x, y: p.y, moved: false };
     pointer.x = p.x; pointer.y = p.y; pointer.lx = p.x; pointer.ly = p.y;
     pointer.vx = 0; pointer.vy = 0;
     pointer.inside = true; pointer.down = true;
     try { hero.setPointerCapture(e.pointerId); } catch {}
-    bump(); impulse(p.x, p.y);
+    ensureLoop();
   });
   const endPointer = e => {
-    if (e.pointerType === 'touch') lastTouchPointerAt = e.timeStamp || performance.now();
+    if (e.pointerType === 'touch') lastTouchPointerAt = performance.now();
     else if (isCompatibilityMouseEvent(e)) { pointer.down = false; return; }
-    pointer.down = false; ensureLoop();
+    const gesture = tapGesture && tapGesture.id === e.pointerId ? tapGesture : null;
+    if (gesture) tapGesture = null;
+    pointer.down = false;
+    if (e.pointerType === 'touch') pointer.inside = false;
+    ensureLoop();
+    if (gesture && !gesture.moved && e.type === 'pointerup') handleTap(rel(e), e.pointerType);
+    else if (gesture) {
+      clearTimeout(tapTimer); tapTimer = 0; lastTapAt = 0;
+    }
   };
   hero.addEventListener('pointerup', endPointer);
   hero.addEventListener('pointercancel', endPointer);
   hero.addEventListener('pointerleave', () => {
-    pointer.inside = false; pointer.down = false;
+    pointer.inside = false;
+    pointer.down = false;
     targetRX = 0; targetRY = 0;
     ensureLoop();
   });
   hero.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault(); if (motionOff() || reduced.matches) return; bump();
-      impulse(W / 2, H / 2);
+      e.preventDefault();
+      if (reduced.matches || e.repeat || motionOff()) return;
+      handleTap({ x: W / 2, y: H / 2 });
     }
   });
-  window.__xBurst = (x, y) => { if (motionOff() || reduced.matches) return; bump(); impulse(x ?? W / 2, y ?? H / 2); };
+  window.__xBurst = (x, y) => {
+    if (reduced.matches || motionOff()) return;
+    clearTimeout(tapTimer); tapTimer = 0; lastTapAt = 0;
+    if (introStage !== 'off') finishIntro(true);
+    bump();
+    impulse(x ?? W / 2, y ?? H / 2);
+  };
 
-  // Accent changes recolour the dots; motion preference changes freeze or
-  // resume the same static particle wordmark without rebuilding the page.
-  new MutationObserver(() => {
+  let motionWasOff = motionOff();
+  new MutationObserver(records => {
+    snapColor();
     const off = motionOff();
-    if (off !== motionWasOff) manualTouch = false;
-    motionWasOff = off;
-    readColor(); lastColorAt = performance.now();
-    if (off && !manualTouch) {
-      if (raf) cancelAnimationFrame(raf); raf = 0;
-      for (const p of particles) { p.x = p.hx; p.y = p.hy; p.z = p.hz; p.vx = 0; p.vy = 0; p.vz = 0; }
-      hero.style.setProperty('--x-rx', '0deg'); hero.style.setProperty('--x-ry', '0deg');
-      draw();
-    } else ensureLoop();
-  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-accent', 'data-base', 'data-animations'] });
-
+    if (off !== motionWasOff) {
+      motionWasOff = off;
+      if (off) {
+        manualTouch = false;
+        clearTimeout(tapTimer); tapTimer = 0; lastTapAt = 0;
+        if (introStage !== 'off') finishIntro(true);
+      }
+    }
+    if (heroStarted && records.some(record => record.attributeName === 'data-lite')) rebuild();
+    else if (heroStarted) { draw(); ensureLoop(); }
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-accent', 'data-base', 'data-lite', 'data-animations'] });
   let resizeTimer = 0;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { if (build()) draw(); }, 160);
+    resizeTimer = setTimeout(() => {
+      const nextW = hero.clientWidth || word.offsetWidth || W, nextH = hero.clientHeight || word.offsetHeight || H;
+      if (nextW === W && nextH === H) return;
+      rebuild();
+    }, 160);
   });
 })();
 </script>

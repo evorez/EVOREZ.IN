@@ -648,21 +648,6 @@
   html[data-particles-only="true"] #autoBtn,
   html[data-particles-only="true"] #animationsBtn {display:none!important}
 
-  /* Evo's branded planet: the ring stays crisp at the small project-icon size. */
-  .project-icon.evo-planet {
-    position: relative;
-    background: transparent;
-    border: 0;
-    overflow: visible;
-    pointer-events: none;
-  }
-  .project-icon .evo-planet-art { width: 100%; height: 100%; overflow: visible; }
-  .evo-planet-ring { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
-  .evo-planet-ring-back { opacity: .45; }
-  .evo-planet-ring-front { opacity: .95; }
-  .evo-planet-body { fill: #101018; stroke: rgba(255,255,255,.35); stroke-width: .8; }
-  .evo-planet-moon { fill: currentColor; stroke: #fff; stroke-width: .65; }
-
   /* Compact theme menu: approximately 20% smaller, with every accent in one row. */
   .theme-panel {
     width: min(288px, calc(80vw - 25.6px));
@@ -726,7 +711,7 @@
       <h2 class="sr-only">Evorez Labs projects</h2>
       <div class="project-list">
       <a class="project-item project-link" href="https://ezseed.vercel.app/"><div class="project-icon project-logo"><img src="/assets/projects/ezseed.webp?v=2" alt="" width="42" height="42"></div><div class="project-copy"><h3>EZseed</h3><p>Minecraft seed map · Java &amp; Bedrock. Explore biomes and find structures.</p></div></a>
-      <article class="project-item project-stretched"><a class="project-stretched-link" href="/evo/" aria-label="Evo Browser overview"></a><div class="project-icon project-logo evo-planet" aria-hidden="true"><svg class="evo-planet-art" viewBox="0 0 48 48" focusable="false"><defs><clipPath id="evo-planet-clip"><circle cx="24" cy="24" r="12.5"/></clipPath></defs><ellipse class="evo-planet-ring evo-planet-ring-back" cx="24" cy="24" rx="21" ry="7" transform="rotate(-18 24 24)"/><circle class="evo-planet-body" cx="24" cy="24" r="12.5"/><image href="/assets/projects/evo.webp?v=3" x="11.5" y="11.5" width="25" height="25" preserveAspectRatio="xMidYMid slice" clip-path="url(#evo-planet-clip)"/><path class="evo-planet-ring evo-planet-ring-front" d="M44 17.5 A21 7 -18 0 0 4 30.5"/><circle class="evo-planet-moon" cx="44" cy="17.5" r="2.4"/></svg></div><div class="project-copy"><h3>Evo Browser</h3><p>A personal take on Android browsing.</p></div>
+      <article class="project-item project-stretched"><a class="project-stretched-link" href="/evo/" aria-label="Evo Browser overview"></a><div class="project-icon project-logo logo-surface"><img src="/assets/projects/evo.webp?v=3" alt="" width="42" height="42"></div><div class="project-copy"><h3>Evo Browser</h3><p>A personal take on Android browsing.</p></div>
         <nav class="executing-links evo-links" aria-label="Evo Browser">
           <a href="/evo/">Overview</a>
           <a href="/evo/privacy/">Privacy</a>
@@ -1082,49 +1067,6 @@
 </script>
 <script>
 (() => {
-  const planet = document.querySelector('.evo-planet');
-  const moon = planet && planet.querySelector('.evo-planet-moon');
-  if (!planet || !moon || !window.requestAnimationFrame) return;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const TAU = Math.PI * 2, tilt = -18 * Math.PI / 180;
-  let angle = 0, raf = 0, last = 0, inView = true;
-  function placeMoon() {
-    const x = 21 * Math.cos(angle), y = 7 * Math.sin(angle);
-    const mx = 24 + x * Math.cos(tilt) - y * Math.sin(tilt);
-    const my = 24 + x * Math.sin(tilt) + y * Math.cos(tilt);
-    moon.setAttribute('cx', mx.toFixed(2));
-    moon.setAttribute('cy', my.toFixed(2));
-    // The moon disappears only while it passes behind the planet's face.
-    moon.setAttribute('opacity', Math.sin(angle) >= 0 || Math.hypot(mx - 24, my - 24) > 13 ? '1' : '0');
-  }
-  function frame(now) {
-    if (!last) last = now;
-    const elapsed = Math.min(50, now - last);
-    last = now;
-    angle = (angle + elapsed / 7000 * TAU) % TAU;
-    placeMoon();
-    raf = requestAnimationFrame(frame);
-  }
-  function sync() {
-    if (raf) cancelAnimationFrame(raf);
-    raf = 0; last = 0;
-    if (!reduced.matches && inView && !document.hidden) raf = requestAnimationFrame(frame);
-  }
-  placeMoon();
-  if ('IntersectionObserver' in window) {
-    inView = false;
-    new IntersectionObserver(entries => {
-      inView = entries.some(entry => entry.isIntersecting);
-      sync();
-    }, { rootMargin: '80px' }).observe(planet);
-  }
-  reduced.addEventListener?.('change', sync);
-  document.addEventListener('visibilitychange', sync);
-  sync();
-})();
-</script>
-<script>
-(() => {
   // Home adaptation of the Executing particle engine: depth bands, liquid
   // viscosity, gooey trails, pointer tilt and tap/drag impulse physics.
   // Home keeps its particles-only CSS mode; one planet intro, no shape gallery.
@@ -1158,11 +1100,11 @@
   let tapTimer = 0, lastTapAt = 0, tapGesture = null;
   const DOUBLE_TAP_MS = 400;
 
-  // Match Executing: ignore only compatibility mouse events in the same
-  // event-timestamp window as the touch that preceded them.
+  // Ignore compatibility mouse events emitted just after a touch. Use one
+  // clock for both event types because some browsers use different timestamp origins.
   function isCompatibilityMouseEvent(e) {
     if (e.pointerType !== 'mouse') return false;
-    const at = e.timeStamp || performance.now();
+    const at = performance.now();
     return lastTouchPointerAt > 0 && at >= lastTouchPointerAt && at - lastTouchPointerAt <= TOUCH_COMPATIBILITY_MS;
   }
 
@@ -1520,8 +1462,9 @@
     draw();
     ensureLoop();
   }
-  function handleTap(p) {
+  function handleTap(p, pointerType = '') {
     const now = performance.now();
+    if (pointerType === 'mouse' && lastTouchPointerAt > 0 && now >= lastTouchPointerAt && now - lastTouchPointerAt <= TOUCH_COMPATIBILITY_MS) return;
     const isDouble = lastTapAt > 0 && now >= lastTapAt && now - lastTapAt <= DOUBLE_TAP_MS;
     clearTimeout(tapTimer); tapTimer = 0;
     if (isDouble) {
@@ -1593,7 +1536,7 @@
   hero.addEventListener('pointermove', e => {
     if (!heroStarted || reduced.matches) return;
     const touchManual = e.pointerType === 'touch';
-    if (touchManual) lastTouchPointerAt = e.timeStamp || performance.now();
+    if (touchManual) lastTouchPointerAt = performance.now();
     else if (isCompatibilityMouseEvent(e)) return;
     const p = rel(e);
     if (tapGesture && tapGesture.id === e.pointerId &&
@@ -1614,7 +1557,7 @@
     if (!heroStarted || reduced.matches) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     const touchManual = e.pointerType === 'touch';
-    if (touchManual) lastTouchPointerAt = e.timeStamp || performance.now();
+    if (touchManual) lastTouchPointerAt = performance.now();
     else if (isCompatibilityMouseEvent(e)) return;
     if (tapGesture && tapGesture.id !== e.pointerId) return;
     clearTimeout(tapTimer); tapTimer = 0;
@@ -1628,14 +1571,14 @@
     ensureLoop();
   });
   const endPointer = e => {
-    if (e.pointerType === 'touch') lastTouchPointerAt = e.timeStamp || performance.now();
+    if (e.pointerType === 'touch') lastTouchPointerAt = performance.now();
     else if (isCompatibilityMouseEvent(e)) { pointer.down = false; return; }
     const gesture = tapGesture && tapGesture.id === e.pointerId ? tapGesture : null;
     if (gesture) tapGesture = null;
     pointer.down = false;
     if (e.pointerType === 'touch') pointer.inside = false;
     ensureLoop();
-    if (gesture && !gesture.moved && e.type === 'pointerup') handleTap(rel(e));
+    if (gesture && !gesture.moved && e.type === 'pointerup') handleTap(rel(e), e.pointerType);
     else if (gesture) {
       clearTimeout(tapTimer); tapTimer = 0; lastTapAt = 0;
     }
