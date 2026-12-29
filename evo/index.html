@@ -251,6 +251,7 @@
   hero.appendChild(canvas);
 
   const SCALE = 1.5;
+  const PLANET_SCALE = 1.25; // Scale the complete particle planet, including its ring.
   const INTRO_PLANET_MS = 3000, INTRO_MORPH_MS = 1350;
   const TOUCH_COMPATIBILITY_MS = 800;
   const X_RED = 'rgb(224,36,60)';
@@ -431,7 +432,7 @@
         c.fillText('EVO', cx, textY);
         c.lineWidth = line * .65;
         if (c.strokeText) c.strokeText('EVO', cx, textY);
-      });
+      }, PLANET_SCALE);
       if (planetPoints.length <= 40) return false;
     }
 

@@ -747,7 +747,7 @@
       </article>
       </div>
     </details>
-    <section class="projects" id="about"><div class="section-top"><h2>Behind the screen</h2><span class="section-index">02 / ABOUT</span></div><p class="about-copy">Independent builder exploring Android, open software and the systems underneath. Curious about how things work — experimenting, sharing and building useful things in public.</p><div class="tags" role="group" aria-label="Topics"><span class="tag">Android</span><span class="tag">Open source</span><span class="tag">Root &amp; systems</span><span class="tag">AI &amp; automation</span></div></section>
+    <section class="projects" id="about"><div class="section-top"><h2>Behind the screen</h2><span class="section-index">02 / ABOUT</span></div><p class="about-copy">Independent builder exploring Android, open software and the systems underneath. Curious about how things work — experimenting, sharing and building useful things in public.</p></section>
     <section class="projects"><div class="section-top"><h2>Right now</h2><span class="section-index">03 / NOW</span></div><div class="now-grid"><div class="now-row"><span>Learning</span><span>Python &amp; CS</span></div><div class="now-row"><span>Building</span><span>EVO / E<b class="brand-x">x</b>ecuting</span></div><div class="now-row"><span>Exploring</span><span>Android internals</span></div></div></section>
   </div></main>
   <footer><div class="foot-name">EVOREZ</div><span class="foot-copy">© 2026 <span class="brand-name">Evorez</span></span></footer>
@@ -1106,6 +1106,7 @@
   hero.appendChild(canvas);
 
   const SCALE = 1.5;
+  const PLANET_SCALE = 1.25;
   const INTRO_PLANET_MS = 3000, INTRO_MORPH_MS = 1350;
   const TOUCH_COMPATIBILITY_MS = 800;
   let particles = [];
@@ -1266,7 +1267,7 @@
         c.fillText('EVOREZ', cx, textY);
         c.lineWidth = line * .65;
         if (c.strokeText) c.strokeText('EVOREZ', cx, textY);
-      });
+      }, PLANET_SCALE);
       if (planetPoints.length <= 40) return false;
     }
 
