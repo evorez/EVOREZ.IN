@@ -70,7 +70,7 @@ Mobile captures are actual viewport screenshots, not stitched full-page images. 
 
 ## Offline PWA coverage
 
-The PWA suite disables the browser HTTP cache before testing. It verifies that:
+The PWA suite disables the browser HTTP cache and uses a fresh default browser profile (incognito contexts report Chrome's `in-incognito` installability error). It verifies that:
 
 1. Built JavaScript and CSS are present in the service-worker cache.
 2. The manifest and standard 192/512 PNG icons are precached.

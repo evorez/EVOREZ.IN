@@ -7,8 +7,9 @@ if (!executablePath) throw new Error('Set CHROME_PATH to a local Chromium/Chrome
 const url = process.env.TEST_URL || 'http://127.0.0.1:4182/executing/';
 const origin = new URL(url).origin;
 const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox'] });
-const context = await browser.createBrowserContext();
-const page = await context.newPage();
+// Use a fresh default browser context: Chrome reports `in-incognito` as an
+// installability error, while a normal fresh profile can be installed.
+const page = await browser.newPage();
 page.setDefaultTimeout(15000);
 const errors = [];
 let failures = 0;
