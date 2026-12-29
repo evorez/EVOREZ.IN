@@ -97,7 +97,15 @@ jobs:
           done
           curl --fail --silent --show-error http://127.0.0.1:4182/executing/ > /dev/null
           cd executing-app
-          CHROME_PATH="${{ steps.browser.outputs.chrome_path }}" TEST_URL="http://127.0.0.1:4182/executing/" npm run test:pwa
+          if CHROME_PATH="${{ steps.browser.outputs.chrome_path }}" TEST_URL="http://127.0.0.1:4182/executing/" npm run test:pwa > /tmp/executing-pwa-test.log 2>&1; then
+            cat /tmp/executing-pwa-test.log
+          else
+            status=$?
+            cat /tmp/executing-pwa-test.log
+            detail=$(tail -n 40 /tmp/executing-pwa-test.log | tr '\n' ' ' | sed 's/%/%25/g')
+            echo "::error title=PWA acceptance::$detail"
+            exit "$status"
+          fi
 
       - name: Run accessibility acceptance
         run: |
