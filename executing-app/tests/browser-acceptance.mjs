@@ -57,7 +57,7 @@ try {
   await go('overview');
   check(await page.evaluate(() => !document.querySelector('.progress-metric')), 'widget visibility');
   await go('product');
-  check(await page.evaluate(() => [...document.querySelectorAll('a')].every((element) => !element.href.startsWith('https://'))), 'no external redirect links');
+  check(await page.evaluate(() => [...document.querySelectorAll('a')].every((element) => new URL(element.href, location.href).origin === location.origin)), 'no external redirect links');
   check(!(await page.evaluate(() => document.body.innerText)).includes('Get on Google Play'), 'no unverified app-store call to action');
   await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
   await go('overview');
