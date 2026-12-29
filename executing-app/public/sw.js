@@ -1,4 +1,4 @@
-const CACHE = 'executing-web-v3';
+const CACHE = 'executing-web-v5';
 const SHELL = [
   '/executing/',
   '/executing/manifest.webmanifest',

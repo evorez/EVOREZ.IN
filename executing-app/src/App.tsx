@@ -2,8 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Award, BarChart3, BookOpen, CalendarDays, CheckSquare2, ChevronLeft, ChevronRight, Clock3, Flame, LayoutDashboard, LayoutGrid, ListChecks, Menu, Moon, MoreHorizontal, Palette, Search, Settings2, ShieldCheck, Sparkles, Target, Timer, TrendingUp, Trophy, Upload, X, Zap, type LucideIcon } from 'lucide-react';
 import { useDemo } from './store';
+import { useAuth } from './auth';
 import type { ModuleId } from './types';
 import { Button, Logo, Modal } from './components/ui';
+import { AccountControl } from './components/AccountDialog';
+import { CloudRecoveryGate, SignInGate } from './components/AuthGate';
 import { Dashboard } from './modules/Dashboard';
 import { Calendar, Goals, Routines, Tasks, Today } from './modules/Planner';
 import { Focus, Habits, Journal, Trackers } from './modules/Personal';
@@ -30,6 +33,15 @@ const navGroups: NavGroup[] = [
 ];
 const allItems = navGroups.flatMap((group) => group.items);
 
+function useWorkspaceStatus() {
+  const { user } = useAuth();
+  const { syncStatus } = useDemo();
+  if (!user) return { label: 'Sign-in required', detail: 'Google account needed to open the workspace' };
+  if (syncStatus === 'synced') return { label: 'Cloud workspace', detail: 'Supabase sync active' };
+  if (syncStatus === 'error') return { label: 'Cloud sync issue', detail: 'Changes are not synced' };
+  return { label: 'Cloud sync', detail: 'Supabase account workspace' };
+}
+
 function readRoute(): ModuleId {
   const raw = window.location.hash.replace(/^#\/?/, '').split('?')[0] as ModuleId;
   return moduleIds.includes(raw) ? raw : 'overview';
@@ -40,11 +52,13 @@ function NavList({ collapsed = false, route, navigate, onNavigate }: { collapsed
 }
 
 function Sidebar({ route, navigate, collapsed }: { route: ModuleId; navigate: (id: ModuleId) => void; collapsed: boolean }) {
-  return <aside className={collapsed ? 'sidebar is-collapsed' : 'sidebar'}><a className="sidebar-brand" href="#/product" onClick={(event) => { event.preventDefault(); navigate('product'); }} aria-label="EXECUTING product overview"><Logo compact={collapsed} /></a><div className="workspace-label">{collapsed ? '•' : 'PERSONAL WORKSPACE'}</div><NavList collapsed={collapsed} route={route} navigate={navigate} /><div className="sidebar-footer"><span className="local-status"><i />Local demo</span>{!collapsed && <small>Sample data · saved in this browser</small>}</div></aside>;
+  const status = useWorkspaceStatus();
+  return <aside className={collapsed ? 'sidebar is-collapsed' : 'sidebar'}><a className="sidebar-brand" href="#/product" onClick={(event) => { event.preventDefault(); navigate('product'); }} aria-label="EXECUTING product overview"><Logo compact={collapsed} /></a><div className="workspace-label">{collapsed ? '•' : 'PERSONAL WORKSPACE'}</div><NavList collapsed={collapsed} route={route} navigate={navigate} /><div className="sidebar-footer"><span className="local-status"><i />{status.label}</span>{!collapsed && <small>{status.detail}</small>}</div></aside>;
 }
 
 function MobileDrawer({ open, onClose, route, navigate }: { open: boolean; onClose: () => void; route: ModuleId; navigate: (id: ModuleId) => void }) {
-  return <AnimatePresence>{open && <motion.div className="drawer-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}><motion.aside className="mobile-drawer" role="dialog" aria-modal="true" aria-label="All EXECUTING modules" initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }} transition={{ type: 'spring', stiffness: 350, damping: 34 }}><div className="drawer-heading"><Logo /><Button variant="ghost" size="small" className="icon-button" onClick={onClose} aria-label="Close navigation"><X size={19} /></Button></div><NavList route={route} navigate={navigate} onNavigate={onClose} /><div className="drawer-footer"><span className="local-status"><i />Local demo workspace</span></div></motion.aside></motion.div>}</AnimatePresence>;
+  const status = useWorkspaceStatus();
+  return <AnimatePresence>{open && <motion.div className="drawer-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}><motion.aside className="mobile-drawer" role="dialog" aria-modal="true" aria-label="All EXECUTING modules" initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }} transition={{ type: 'spring', stiffness: 350, damping: 34 }}><div className="drawer-heading"><Logo /><Button variant="ghost" size="small" className="icon-button" onClick={onClose} aria-label="Close navigation"><X size={19} /></Button></div><NavList route={route} navigate={navigate} onNavigate={onClose} /><div className="drawer-footer"><span className="local-status"><i />{status.label}</span></div></motion.aside></motion.div>}</AnimatePresence>;
 }
 
 function CommandPalette({ open, onClose, navigate }: { open: boolean; onClose: () => void; navigate: (id: ModuleId) => void }) {
@@ -60,7 +74,8 @@ function MobileBottomNav({ route, navigate, onMore }: { route: ModuleId; navigat
 }
 
 export default function App() {
-  const { state, ready, update } = useDemo();
+  const { state, ready, update, syncStatus, syncError, cloudReady, reloadWorkspace } = useDemo();
+  const { user, ready: authReady, configured: authConfigured } = useAuth();
   const [route, setRoute] = useState<ModuleId>(readRoute);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
@@ -126,12 +141,14 @@ export default function App() {
     }
   };
 
-  if (!ready) return <div className="app-loading"><Logo /><span className="loading-line" /><p>Opening your local workspace…</p></div>;
+  if (!authReady || !ready) return <div className="app-loading"><Logo /><span className="loading-line" /><p>{user ? 'Loading your cloud workspace…' : 'Checking your session…'}</p></div>;
+  if (!user) return <SignInGate />;
+  if (!cloudReady) return <CloudRecoveryGate message={syncError} configured={authConfigured} onRetry={reloadWorkspace} />;
 
   return <div className={state.sidebarCollapsed ? 'app-shell sidebar-is-collapsed' : 'app-shell'}>
     <Sidebar route={route} navigate={navigate} collapsed={state.sidebarCollapsed} />
-    <div className="app-content"><header className="topbar"><div className="topbar-left"><Button variant="ghost" size="small" className="desktop-collapse icon-button" aria-label={state.sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={() => update((current) => ({ ...current, sidebarCollapsed: !current.sidebarCollapsed }))}>{state.sidebarCollapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}</Button><Button variant="ghost" size="small" className="mobile-menu icon-button" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={19} /></Button><div className="breadcrumb"><span>EXECUTING</span><ChevronRight size={13} /><strong>{currentItem.label}</strong></div></div><div className="topbar-actions"><button type="button" className="command-trigger" aria-label="Search modules" onClick={() => setCommandOpen(true)}><Search size={15} /><span>Search modules</span><kbd>⌘ K</kbd></button><span className="demo-badge"><i />Demo</span><Button variant="ghost" size="small" className="icon-button theme-toggle" aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'} onClick={toggleTheme}>{isDark ? <Moon size={17} /> : <Sparkles size={17} />}</Button><button type="button" className="profile-avatar" aria-label="Open demo preferences" title="Demo preferences" onClick={() => navigate('themes')}>A</button></div></header>
-      <main className="app-main"><AnimatePresence mode="wait"><motion.div key={route} data-route={route} className="route-frame" initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduceMotion ? 0 : -5 }} transition={{ duration: reduceMotion ? 0 : 0.2 }}>{renderModule()}</motion.div></AnimatePresence><footer className="app-footer"><span>EXECUTING · Interactive web overview</span><span>Sample data, stored locally <i /> EVOREZ LABS</span></footer></main>
+    <div className="app-content"><header className="topbar"><div className="topbar-left"><Button variant="ghost" size="small" className="desktop-collapse icon-button" aria-label={state.sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={() => update((current) => ({ ...current, sidebarCollapsed: !current.sidebarCollapsed }))}>{state.sidebarCollapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}</Button><Button variant="ghost" size="small" className="mobile-menu icon-button" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={19} /></Button><div className="breadcrumb"><span>EXECUTING</span><ChevronRight size={13} /><strong>{currentItem.label}</strong></div></div><div className="topbar-actions"><button type="button" className="command-trigger" aria-label="Search modules" onClick={() => setCommandOpen(true)}><Search size={15} /><span>Search modules</span><kbd>⌘ K</kbd></button><AccountControl /><span className="demo-badge"><i />Demo</span><Button variant="ghost" size="small" className="icon-button theme-toggle" aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'} onClick={toggleTheme}>{isDark ? <Moon size={17} /> : <Sparkles size={17} />}</Button><button type="button" className="profile-avatar" aria-label="Open demo preferences" title="Demo preferences" onClick={() => navigate('themes')}>A</button></div></header>
+      <main className="app-main"><AnimatePresence mode="wait"><motion.div key={route} data-route={route} className="route-frame" initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduceMotion ? 0 : -5 }} transition={{ duration: reduceMotion ? 0 : 0.2 }}>{renderModule()}</motion.div></AnimatePresence><footer className="app-footer"><span>EXECUTING · Interactive web workspace</span><span>{syncStatus === 'synced' ? 'Cloud workspace synced' : syncStatus === 'error' ? 'Cloud sync needs attention · changes not saved' : syncStatus === 'unconfigured' ? 'Cloud sync not configured' : 'Cloud workspace'} <i /> EVOREZ LABS</span></footer></main>
     </div>
     <MobileBottomNav route={route} navigate={navigate} onMore={() => setMobileOpen(true)} />
     <MobileDrawer open={mobileOpen} onClose={() => setMobileOpen(false)} route={route} navigate={navigate} />

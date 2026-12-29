@@ -3,13 +3,18 @@
 import puppeteer from 'puppeteer-core';
 import { fileURLToPath } from 'node:url';
 
+if (process.env.TEST_AUTHENTICATED !== '1') {
+  console.log('SKIP authenticated accessibility suite: set TEST_AUTHENTICATED=1 with a real Supabase session profile.');
+  process.exit(0);
+}
+
 const executablePath = process.env.CHROME_PATH;
 if (!executablePath) throw new Error('Set CHROME_PATH to a local Chromium/Chrome executable.');
 const url = process.env.TEST_URL || 'http://127.0.0.1:4182/executing/';
 const axePath = fileURLToPath(new URL('../node_modules/axe-core/axe.min.js', import.meta.url));
 const routes = ['overview', 'today', 'tasks', 'habits', 'calendar', 'routines', 'goals', 'journal', 'trackers', 'focus', 'insights', 'score', 'ranks', 'streaks', 'achievements', 'widgets', 'themes', 'backup', 'privacy', 'roadmap', 'product'];
 const accents = [['Crimson', 'crimson'], ['Maroon', 'maroon'], ['Sapphire', 'sapphire'], ['Emerald', 'emerald'], ['Golden', 'golden']];
-const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox'] });
+const browser = await puppeteer.launch({ executablePath, headless: true, ...(process.env.TEST_AUTH_PROFILE ? { userDataDir: process.env.TEST_AUTH_PROFILE } : {}), args: ['--no-sandbox', '--disable-setuid-sandbox'] });
 const context = await browser.createBrowserContext();
 const page = await context.newPage();
 page.setDefaultTimeout(15000);

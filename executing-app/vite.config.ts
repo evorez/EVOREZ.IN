@@ -26,6 +26,8 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 5173,
+    // Arena previews are exposed through a per-session e2b.app hostname.
+    allowedHosts: true,
   },
   preview: {
     host: '0.0.0.0',

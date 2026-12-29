@@ -1,6 +1,31 @@
 # EXECUTING web overview — testing report
 
-## Verification result
+## Mandatory Google auth/cloud validation (local isolated build; not deployed)
+
+The current mandatory-auth working tree was checked against an isolated static build with public Supabase browser configuration only:
+
+| Check | Result |
+| --- | --- |
+| `npm run typecheck` | Pass |
+| `npm test` | **11/11 tests passed** (6 demo tests + 5 cloud helper tests) |
+| Isolated Vite production build | Pass; **2,456 modules transformed** |
+| `npm run test:auth` | **12/12 checks passed** |
+| `npm run test:pwa` | **9/9 checks passed** after the v5 cache update, in both configured and unconfigured isolated builds |
+| Authenticated browser/interaction/responsive/accessibility suites | **Not run:** require a real Supabase session profile; without `TEST_AUTHENTICATED=1` they report an explicit `SKIP` |
+
+The signed-out browser checks verified that direct hash routes cannot open the workspace, the Google login method is visible, the local fallback is disabled, signed-out IndexedDB opens are **0**, legal pages remain public, and the mobile gate has no horizontal overflow. The Google button was captured requesting Supabase's real `/auth/v1/authorize?provider=google` endpoint with the current app redirect; the request was aborted rather than completing a login. Desktop and mobile login renders were visually reviewed, with no browser page errors. An unconfigured isolated build also passed the gate/accessibility/mobile checks and explicitly skipped OAuth capture because public Supabase configuration was absent.
+
+The `demo_workspaces` migration has four owner-scoped RLS policies. The workspace provider now loads cloud data before rendering an authenticated workspace and does not use IndexedDB as a local fallback. Initial cloud-load failures show a retry/sign-out recovery screen; later write failures are reported as unsynced changes.
+
+**Provider configuration:** Google is enabled in Supabase Auth. A real Google login, OAuth callback, authenticated cloud read/write, and cross-account RLS isolation still require an interactive browser test and have not been verified. Production deployment does not replace that real-account validation.
+
+**Security follow-up:** the invalid guessed preview origin was removed from the Supabase redirect allow-list; `https://evorez.in/executing/` remains allowed. The auth-configuration connector exposed a Google client secret, whose value is intentionally not recorded here; rotate it in the owner-controlled Google Cloud settings. The connector auth update also returned unrelated captcha/SMS/session/rate-limit fields as null/default. The owner should restore the prior values (`security_captcha_provider=hcaptcha`, `sms_provider=twilio`, `rate_limit_email_sent=2`, `sessions_inactivity_timeout=0`, and `sessions_timebox=0`) through the Supabase dashboard or Management API.
+
+## MyNooks reference review
+
+The public `https://app.mynooks.app/` page exposed the landing copy “Your life, organised — and private” and device/encrypted-backup messaging, but not a complete UI or Java implementation for a line-by-line comparison. The current EXECUTING implementation remains original React + TypeScript with original styling and assets; no MyNooks code, screenshots, or proprietary assets were copied. Java/Android files were not modified.
+
+## Earlier staged-production baseline (e15b4b7)
 
 The final staged production build passes type checking, unit tests, the production build, browser interaction suites, responsive checks, offline PWA checks, and automated accessibility checks.
 
@@ -18,7 +43,9 @@ The final staged production build passes type checking, unit tests, the producti
 
 The final Vite output contains the hashed application, charts, Motion, React vendor, and CSS chunks. The generated site is in `../executing/`; the Cloudflare staging copy is regenerated with `node scripts/stage.mjs`.
 
-## Browser interaction coverage
+## Earlier browser interaction coverage (pre-auth baseline)
+
+The sections below describe the earlier pre-auth baseline, not the current mandatory-auth build. The current authenticated suites require a real session profile as described above.
 
 The browser suites cover:
 
@@ -111,10 +138,15 @@ From `executing-app`:
 ```bash
 export CHROME_PATH=/path/to/chrome
 export TEST_URL=http://127.0.0.1:4182/executing/
+npm run test:auth
+npm run test:pwa
+
+# Full workspace suites require an existing real Supabase session profile:
+export TEST_AUTHENTICATED=1
+export TEST_AUTH_PROFILE=/path/to/chrome-profile
 npm run test:browser
 npm run test:interactions
 npm run test:responsive
-npm run test:pwa
 npm run test:a11y
 ```
 
@@ -124,7 +156,7 @@ To regenerate the screenshots:
 npm run screenshots
 ```
 
-The GitHub Actions workflow `.github/workflows/executing-overview.yml` runs the same build and test sequence in CI using the Chrome already included on the Ubuntu runner. Remote run [`52512719086`](https://github.com/evorez/EVOREZ.IN/actions/runs/52512719086) completed successfully for commit `d9c78af3bd7fa471d7170bedb50f7d518aa404a4`, including the browser server startup, all browser suites, and production artifact upload.
+The GitHub Actions workflow `.github/workflows/executing-overview.yml` runs the build, signed-out auth gate, and PWA shell in unauthenticated CI; authenticated workspace suites report SKIP unless a real session profile is supplied. The workflow uses Chrome already included on the Ubuntu runner. The earlier remote run [`52512719086`](https://github.com/evorez/EVOREZ.IN/actions/runs/52512719086) is a historical pre-auth baseline, not validation of this mandatory-auth change.
 
 ## Product/source verification notes
 
@@ -132,4 +164,4 @@ The GitHub Actions workflow `.github/workflows/executing-overview.yml` runs the 
 - The inspected public release had no downloadable release assets, so the overview does not invent a direct APK link.
 - A Google Play listing was not verified; the unverified Play Store CTA was removed in favor of the verified GitHub source link.
 - Android capabilities and upcoming/verification-pending items are labeled separately. The web demo does not modify or claim to be the native Android app.
-- Dashboard numbers are realistic sample data and calculations from the local demo, not real user statistics, reviews, downloads, or user counts.
+- Dashboard numbers are realistic sample data and calculations from the signed-in cloud workspace, not real user statistics, reviews, downloads, or user counts.

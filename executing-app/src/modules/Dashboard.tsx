@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowUpRight, CalendarDays, Check, ChevronRight, Clock3, Flame, ListChecks, Play, Plus, Sparkles, Target, TrendingUp, Trophy, Zap } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useDemo } from '../store';
+import { useAuth } from '../auth';
 import { calculateDailyProgress, calculateScore, currentRank, formatMinutes, formatTime, getGreeting, getWeeklyData, habitStreak, todayKey } from '../demo';
 import type { ModuleId } from '../types';
 import { Badge, Button, Card, PageHeader, ProgressBar, ProgressRing, SectionTitle } from '../components/ui';
@@ -10,7 +11,16 @@ import { Heatmap } from '../components/Heatmap';
 import { TaskForm } from '../components/TaskForm';
 
 export function Dashboard({ navigate }: { navigate: (id: ModuleId) => void }) {
-  const { state, update, notify } = useDemo();
+  const { state, update, notify, syncStatus } = useDemo();
+  const { user } = useAuth();
+  const displayName = user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email?.split('@')[0] || 'Alex';
+  const workspaceDescription = !user
+    ? 'A calm place for the day ahead. Your sample workspace updates as you explore.'
+    : syncStatus === 'synced'
+      ? 'A calm place for the day ahead. Your cloud-synced workspace updates as you explore.'
+      : syncStatus === 'error'
+        ? 'A calm place for the day ahead. Your local copy is available while cloud sync needs attention.'
+        : 'A calm place for the day ahead. Your local copy is available while cloud sync is being prepared.';
   const [formOpen, setFormOpen] = useState(false);
   const today = todayKey();
   const progress = calculateDailyProgress(state, today);
@@ -31,7 +41,7 @@ export function Dashboard({ navigate }: { navigate: (id: ModuleId) => void }) {
   const recentSessions = [...state.sessions].sort((a, b) => b.startedAt.localeCompare(a.startedAt)).slice(0, 3);
 
   return <div className="module dashboard-module">
-    <PageHeader eyebrow={`${new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} · Demo workspace`} title={<>{getGreeting()}, <span className="accent-text">Alex</span></>} description="A calm place for the day ahead. Your sample workspace updates as you explore." actions={<><Button variant="secondary" onClick={() => setFormOpen(true)}><Plus size={16} />Add task</Button><Button variant="primary" onClick={() => navigate('focus')}><Play size={15} fill="currentColor" />Start focus</Button></>} />
+    <PageHeader eyebrow={`${new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} · Demo workspace`} title={<>{getGreeting()}, <span className="accent-text">{displayName}</span></>} description={workspaceDescription} actions={<><Button variant="secondary" onClick={() => setFormOpen(true)}><Plus size={16} />Add task</Button><Button variant="primary" onClick={() => navigate('focus')}><Play size={15} fill="currentColor" />Start focus</Button></>} />
 
     <div className="metric-grid">
       {show('progress') && <Card className="metric-card progress-metric"><div><Badge tone="success"><span className="live-dot" />Today's progress</Badge><h2>{progress.completed} <span>of {progress.total}</span></h2><p>{progress.total - progress.completed ? `${progress.total - progress.completed} small steps left` : 'Everything is complete. Nice work.'}</p></div><ProgressRing value={progress.percent} label={`${progress.percent}%`} caption="complete" size={124} /></Card>}
@@ -46,10 +56,10 @@ export function Dashboard({ navigate }: { navigate: (id: ModuleId) => void }) {
       {show('heatmap') && <Card className="dashboard-card heatmap-card"><SectionTitle title="Activity heatmap" meta="Last 12 weeks" action={<Button variant="ghost" size="small" onClick={() => navigate('streaks')}>Explore <ChevronRight size={14} /></Button>} /><Heatmap state={state} compact /><div className="heatmap-caption"><span><span className="caption-dot" />Consistency, not perfection</span><strong>{state.habits.reduce((sum, habit) => sum + habitStreak(habit), 0)} total streak days</strong></div></Card>}
       {show('goals') && <Card className="dashboard-card goals-card"><SectionTitle title="Upcoming goals" meta={`${state.goals.length} in motion`} action={<Button variant="ghost" size="small" onClick={() => navigate('goals')}>View goals <ChevronRight size={14} /></Button>} /><div className="goal-mini-list">{state.goals.slice(0, 3).map((goal) => { const done = goal.milestones.filter((milestone) => milestone.done).length; const percent = goal.milestones.length ? Math.round(done / goal.milestones.length * 100) : 0; return <button type="button" className="goal-mini" key={goal.id} onClick={() => navigate('goals')}><span className="goal-icon"><Target size={17} /></span><span><strong>{goal.title}</strong><small>{done}/{goal.milestones.length} milestones</small><ProgressBar value={percent} label={`${goal.title} milestone progress`} /></span><ChevronRight size={15} /></button>; })}</div></Card>}
       {show('focus') && <Card className="dashboard-card focus-card"><div className="focus-card-glow" /><SectionTitle title="Focus session" meta="Protect your attention" /><div className="focus-mini-content"><div className="focus-mini-icon"><Clock3 size={24} /></div><div><strong>Make room for deep work</strong><p>Start a countdown or Pomodoro session linked to your next task.</p></div><Button variant="primary" onClick={() => navigate('focus')}><Play size={14} fill="currentColor" />Begin</Button></div><div className="focus-presets"><span>10 min</span><span>25 min</span><span>50 min</span></div></Card>}
-      {show('activity') && <Card className="dashboard-card activity-card"><SectionTitle title="Recent activity" meta="Your local demo trail" /><div className="activity-list">{recentSessions.map((session) => <div className="activity-item" key={session.id}><span className="activity-icon"><Zap size={15} /></span><div><strong>Focus session · {formatMinutes(session.minutes)}</strong><span>{formatTime(session.startedAt)}</span></div><Badge>{session.mode}</Badge></div>)}{state.tasks.filter((task) => task.completed).slice(0, 2).map((task) => <div className="activity-item" key={task.id}><span className="activity-icon activity-check"><Check size={14} /></span><div><strong>{task.title}</strong><span>Completed · {task.date}</span></div></div>)}</div></Card>}
+      {show('activity') && <Card className="dashboard-card activity-card"><SectionTitle title="Recent activity" meta="Your cloud workspace trail" /><div className="activity-list">{recentSessions.map((session) => <div className="activity-item" key={session.id}><span className="activity-icon"><Zap size={15} /></span><div><strong>Focus session · {formatMinutes(session.minutes)}</strong><span>{formatTime(session.startedAt)}</span></div><Badge>{session.mode}</Badge></div>)}{state.tasks.filter((task) => task.completed).slice(0, 2).map((task) => <div className="activity-item" key={task.id}><span className="activity-icon activity-check"><Check size={14} /></span><div><strong>{task.title}</strong><span>Completed · {task.date}</span></div></div>)}</div></Card>}
       {show('insight') && <Card className="dashboard-card insight-card"><div className="insight-icon"><Sparkles size={20} /></div><Badge tone="accent">A useful nudge</Badge><h3>{progress.percent >= 70 ? 'You are building real momentum.' : 'One thing at a time.'}</h3><p>{progress.percent >= 70 ? 'Your next focus block can carry the rest of the day forward.' : 'Pick the task that would make today feel lighter, then give it your full attention.'}</p><button type="button" className="text-link" onClick={() => navigate('insights')}>See your insights <ArrowUpRight size={14} /></button></Card>}
     </div>
-    <div className="demo-footnote"><CalendarDays size={14} /><span>This is an interactive web demo with sample data. Android capabilities are identified separately in the product overview.</span><button type="button" onClick={() => navigate('product')}>About this demo <ChevronRight size={13} /></button></div>
+    <div className="demo-footnote"><CalendarDays size={14} /><span>This is an interactive web workspace with sample data and account-scoped cloud sync. Android capabilities are identified separately in the product overview.</span><button type="button" onClick={() => navigate('product')}>About this demo <ChevronRight size={13} /></button></div>
     <TaskForm open={formOpen} onClose={() => setFormOpen(false)} />
   </div>;
 }

@@ -2,10 +2,15 @@
 // CHROME_PATH=/path/to/chrome TEST_URL=http://127.0.0.1:4182/executing/ npm run test:browser
 import puppeteer from 'puppeteer-core';
 
+if (process.env.TEST_AUTHENTICATED !== '1') {
+  console.log('SKIP authenticated workspace suite: set TEST_AUTHENTICATED=1 with a real Supabase session profile.');
+  process.exit(0);
+}
+
 const executablePath = process.env.CHROME_PATH;
 if (!executablePath) throw new Error('Set CHROME_PATH to a local Chromium/Chrome executable.');
 const url = process.env.TEST_URL || 'http://127.0.0.1:4182/executing/';
-const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox'] });
+const browser = await puppeteer.launch({ executablePath, headless: true, ...(process.env.TEST_AUTH_PROFILE ? { userDataDir: process.env.TEST_AUTH_PROFILE } : {}), args: ['--no-sandbox', '--disable-setuid-sandbox'] });
 const page = await browser.newPage();
 page.setDefaultTimeout(12000);
 const errors = [];
@@ -33,9 +38,9 @@ try {
   await go('journal');
   await clickText('New entry');
   await page.type('.note-title-input', 'Persistent note');
-  await page.type('.note-body-input', 'Saved in IndexedDB.');
+  await page.type('.note-body-input', 'Saved in cloud workspace.');
   await new Promise((resolve) => setTimeout(resolve, 900));
-  check((await page.$eval('.save-status', (element) => element.textContent)).includes('Saved locally'), 'journal autosave');
+  check((await page.$eval('.save-status', (element) => element.textContent)).includes('Saved in workspace'), 'journal autosave');
   await go('focus');
   await clickText('10 min');
   await clickText('Start focus');

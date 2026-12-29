@@ -33,29 +33,51 @@ The build writes the deployable static site to `../executing/`. Existing hand-wr
 - **Calendar & Scheduling** — month navigation and day-specific task scheduling.
 - **Routines** — sequential routine runner and reset.
 - **Goals & Milestones** — goal creation and milestone progress.
-- **Journal & Notebooks** — local notebook entries with autosave.
+- **Journal & Notebooks** — cloud-synced notebook entries with autosave.
 - **Personal Trackers** — adjustable values and custom trackers.
-- **Focus Timer** — countdown, Pomodoro, and stopwatch modes with local session history.
+- **Focus Timer** — countdown, Pomodoro, and stopwatch modes with workspace session history.
 - **Insights & Statistics** — dynamic charts and range controls.
 - **Execution Score** — transparent task/habit/focus weighting.
 - **Discipline Ranks** — score-based rank path.
 - **Streaks & Heatmaps** — selectable activity days and planner handoff.
-- **Achievements** — badges calculated from local demo activity.
+- **Achievements** — badges calculated from cloud workspace activity.
 - **Widgets Gallery** — dashboard widget visibility controls.
 - **Themes & Customization** — dark/light/system appearance, accents, typography, reduced motion, and sidebar preference.
 - **Backup & Restore Overview** — JSON export, validated import, and confirmed reset.
-- **Privacy & Security** — local-storage explanation and official document links.
+- **Privacy & Security** — authentication, cloud storage, and official document links.
 - **Upcoming Features / Roadmap** — source-verified capabilities separated from verification-pending items.
 - **Product Showcase** — original EXECUTING branding, Android source/release links, walkthrough cards, release notes, FAQ, and EVOREZ LABS links.
 
-Hash routes are available at `/executing/#/<module>` (for example, `/executing/#/focus`). The command palette supports `Ctrl/Cmd+K`, `/`, Enter to open the first result, and Escape to close.
+After Google sign-in, hash routes are available at `/executing/#/<module>` (for example, `/executing/#/focus`). Signed-out visits, including direct hash links, open the authentication gate instead of a local workspace. The command palette supports `Ctrl/Cmd+K`, `/`, Enter to open the first result, and Escape to close.
 
-## Local data and PWA
+## Supabase auth and cloud sync
 
-- Demo state is stored in **IndexedDB** (`executing-web-overview`); theme preferences also use local storage.
-- No account, analytics, advertising, or automatic upload is used by the web demo.
-- JSON backups stay on the device unless the user explicitly downloads or imports a file.
-- The production service worker (`public/sw.js`, cache `executing-web-v2`) precaches the HTML, legal pages, manifest, icons, logo, and hashed Vite bundles. After the first successful online production visit, the overview and hash routes work offline. An online first visit is required to install the PWA shell.
+The web workspace requires **Google sign-in through Supabase Auth** and uses account-scoped cloud sync. It does not implement email/password or magic-link sign-in. The signed-out IndexedDB local demo is disabled; direct workspace routes open the login gate instead.
+
+To configure a deployment, copy `.env.example` to `.env.local` and set only the public browser values:
+
+```bash
+VITE_SUPABASE_URL=https://your-project-ref.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+```
+
+Never put a service-role or secret API key in a Vite variable. Apply `../supabase/migrations/20261229133617_create_demo_workspaces.sql` to the Supabase project.
+
+Google sign-in also requires OAuth client credentials; they are intentionally not stored in this repository or in chat:
+
+1. In Google Cloud Console, create a **Web application** OAuth client. Add Supabase's callback as an authorized redirect URI: `https://your-project-ref.supabase.co/auth/v1/callback`.
+2. In Supabase Dashboard → **Authentication → Sign In / Providers → Google**, enable the provider and paste that client's ID and secret.
+3. Confirm the Supabase site URL and redirect allow-list include the deployed app URL (and the local development URL when testing locally).
+
+When signed in, the workspace loads the current user's `demo_workspaces` row, writes changes after a short debounce, and offers **Sync now** in the account dialog. A new account receives a real cloud row containing the initial sample workspace. Row Level Security policies restrict each row to its owner. If the initial cloud load fails, a recovery screen offers retry/sign-out; no browser-only workspace is shown as a fallback. If a later write fails, the UI reports that changes are not synced.
+
+## Cloud data and PWA
+
+- Workspace state is stored in **Supabase** for the signed-in account. The workspace provider does not read or write the legacy IndexedDB demo as a fallback.
+- The small `executing-web-theme` preference may be cached in local storage for the login screen; it is not a workspace data fallback.
+- No analytics or advertising is used by the web workspace. Cloud upload happens only for the authenticated account.
+- Exported JSON files are device downloads. Importing or resetting a validated workspace updates the signed-in cloud copy after the normal sync debounce.
+- The production service worker (`public/sw.js`, cache `executing-web-v5`) precaches the HTML, legal pages, manifest, icons, logo, and hashed Vite bundles. The signed-out login shell and legal pages can work offline after the first successful visit. Opening or changing the cloud workspace requires an online Supabase connection.
 
 ## Browser and automated tests
 
@@ -71,14 +93,26 @@ Then, from `executing-app`, with a local Chrome/Chromium executable:
 export CHROME_PATH=/path/to/chrome
 export TEST_URL=http://127.0.0.1:4182/executing/
 
-npm run test:browser       # core interactions and all routes
-npm run test:interactions  # creation, backup/import/reset, and mobile overflow
-npm run test:responsive    # phone/tablet/desktop layouts and navigation
-npm run test:pwa           # offline shell with the HTTP cache disabled
-npm run test:a11y          # WCAG 2.1 A/AA route/theme/accent audits
+npm run test:auth          # signed-out gate, local-fallback block, and real OAuth request
+npm run test:pwa           # offline login shell with the HTTP cache disabled
+npm run test:browser       # core interactions and all routes (authenticated only)
+npm run test:interactions  # creation, backup/import/reset, and mobile overflow (authenticated only)
+npm run test:responsive    # phone/tablet/desktop layouts and navigation (authenticated only)
+npm run test:a11y          # WCAG 2.1 A/AA route/theme/accent audits (authenticated only)
 ```
 
-`CHROME_PATH` is required because this project intentionally uses `puppeteer-core`, not a downloaded browser runtime. The GitHub Actions workflow uses the Chrome already included on its Ubuntu runner and runs the same suites against the production build. See `TESTING.md` for the verification report.
+`CHROME_PATH` is required because this project intentionally uses `puppeteer-core`, not a downloaded browser runtime. The four authenticated workspace suites deliberately print `SKIP` unless `TEST_AUTHENTICATED=1`; they do not substitute a mock login. To run them, use a persistent Chrome profile that already contains a valid Supabase session:
+
+```bash
+export TEST_AUTHENTICATED=1
+export TEST_AUTH_PROFILE=/path/to/chrome-profile
+npm run test:browser
+npm run test:interactions
+npm run test:responsive
+npm run test:a11y
+```
+
+Do not put session tokens, passwords, or service-role keys in the repository, test files, or chat. The GitHub Actions workflow runs the signed-out auth gate and PWA shell in unauthenticated CI; when public Supabase configuration is absent, the auth suite explicitly skips OAuth request capture. Full authenticated browser coverage requires the real-session profile above. See `TESTING.md` for the verification report.
 
 ## Deployment
 
@@ -116,9 +150,10 @@ The public `v1.0.0` release was inspected and had no downloadable release assets
 
 ```text
 src/App.tsx                 hash router, navigation, palette, themes, PWA registration
+src/auth.tsx, src/store.tsx Google session and account-scoped cloud workspace state
 src/modules/               dashboard and all feature modules
-src/components/            shared UI, task form/list, and heatmap
-src/demo.ts, src/db.ts     realistic seed data, selectors, and IndexedDB persistence
+src/components/            shared UI, authentication gate, task form/list, and heatmap
+src/demo.ts                realistic seed data and selectors
 src/styles.css             original responsive visual system
 public/                    manifest, icons, and offline service worker
 tests/                     reproducible browser, responsive, PWA, and accessibility suites

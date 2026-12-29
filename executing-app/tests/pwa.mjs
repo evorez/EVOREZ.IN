@@ -1,4 +1,5 @@
-// Offline PWA smoke test with the browser HTTP cache disabled.
+// Offline PWA shell test with the browser HTTP cache disabled. The workspace
+// itself requires an online cloud load; the signed-out login shell stays cached.
 // Start the staged site first, then run with CHROME_PATH and TEST_URL.
 import puppeteer from 'puppeteer-core';
 
@@ -20,7 +21,7 @@ const check = (ok, label, detail) => { console.log(ok ? 'PASS' : 'FAIL', label, 
 try {
   await page.setCacheEnabled(false);
   await page.goto(url, { waitUntil: 'networkidle0' });
-  await page.waitForSelector('.dashboard-module');
+  await page.waitForSelector('.auth-gate');
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await page.waitForFunction(async () => {
     const keys = await caches.keys();
@@ -48,11 +49,12 @@ try {
 
   await page.setOfflineMode(true);
   await page.reload({ waitUntil: 'domcontentloaded', timeout: 15000 });
-  await page.waitForSelector('.dashboard-module');
-  check((await page.title()).includes('EXECUTING'), 'offline overview reload');
+  await page.waitForSelector('.auth-gate');
+  check((await page.title()).includes('EXECUTING'), 'offline login shell reload');
+  check((await page.evaluate(() => document.body.innerText)).includes('Sign in to open EXECUTING'), 'offline signed-out gate remains available');
   await page.evaluate(() => { location.hash = '#/tasks'; });
-  await page.waitForSelector('[data-route="tasks"]');
-  check((await page.evaluate(() => document.body.innerText)).includes('Tasks'), 'offline hash-route navigation');
+  await page.waitForFunction(() => location.hash === '#/tasks' && !document.querySelector('[data-route="tasks"]'));
+  check(await page.evaluate(() => Boolean(document.querySelector('.auth-gate'))), 'offline hash route remains behind authentication');
   await page.goto(`${origin}/executing/privacy/`, { waitUntil: 'domcontentloaded', timeout: 15000 });
   await page.waitForSelector('article');
   check((await page.evaluate(() => document.body.innerText)).length > 100, 'offline cached legal page');

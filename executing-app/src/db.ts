@@ -1,3 +1,5 @@
+// Legacy IndexedDB helpers are retained only for migration reference. The
+// authenticated workspace provider intentionally does not import this module.
 import type { DemoState } from './types';
 
 const DB_NAME = 'executing-web-overview';

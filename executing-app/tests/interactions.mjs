@@ -2,12 +2,17 @@
 import puppeteer from 'puppeteer-core';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 
+if (process.env.TEST_AUTHENTICATED !== '1') {
+  console.log('SKIP authenticated interaction suite: set TEST_AUTHENTICATED=1 with a real Supabase session profile.');
+  process.exit(0);
+}
+
 const executablePath = process.env.CHROME_PATH;
 if (!executablePath) throw new Error('Set CHROME_PATH to a local Chromium/Chrome executable.');
 const url = process.env.TEST_URL || 'http://127.0.0.1:4182/executing/';
 const downloadDir = '/tmp/executing-demo-downloads';
 rmSync(downloadDir, { recursive: true, force: true }); mkdirSync(downloadDir, { recursive: true });
-const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox'] });
+const browser = await puppeteer.launch({ executablePath, headless: true, ...(process.env.TEST_AUTH_PROFILE ? { userDataDir: process.env.TEST_AUTH_PROFILE } : {}), args: ['--no-sandbox', '--disable-setuid-sandbox'] });
 const page = await browser.newPage(); page.setDefaultTimeout(12000);
 const errors = []; let failures = 0;
 page.on('pageerror', (error) => errors.push(error.message)); page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
@@ -25,8 +30,12 @@ try {
   await page.type('input[placeholder="What needs to happen?"]', 'Dashboard quick task'); await page.click('.modal button[type="submit"]'); await page.waitForFunction(() => !document.querySelector('.modal-backdrop'));
   check((await bodyText()).includes('Dashboard quick task'), 'dashboard quick task is saved');
   // Sidebar collapse and restore.
-  await page.click('button[aria-label="Collapse sidebar"]'); check(await page.evaluate(() => document.querySelector('.sidebar').classList.contains('is-collapsed')), 'desktop sidebar collapses');
-  await page.click('button[aria-label="Expand sidebar"]'); check(await page.evaluate(() => !document.querySelector('.sidebar').classList.contains('is-collapsed')), 'desktop sidebar expands');
+  await page.click('button[aria-label="Collapse sidebar"]');
+  await page.waitForFunction(() => document.querySelector('.sidebar')?.classList.contains('is-collapsed'));
+  check(await page.evaluate(() => document.querySelector('.sidebar')?.classList.contains('is-collapsed')), 'desktop sidebar collapses');
+  await page.click('button[aria-label="Expand sidebar"]');
+  await page.waitForFunction(() => !document.querySelector('.sidebar')?.classList.contains('is-collapsed'));
+  check(await page.evaluate(() => !document.querySelector('.sidebar')?.classList.contains('is-collapsed')), 'desktop sidebar expands');
   // Task deletion.
   await go('tasks');
   const deleted = await page.evaluate(() => { const item = [...document.querySelectorAll('.task-item')].find((element) => element.textContent?.includes('Read 20 pages')); if (!item) return false; item.querySelector('.delete-button').click(); return true; }); await settle();
@@ -57,7 +66,7 @@ try {
   await page.click('button[aria-label="Reduced motion"]');
   // Backup export, valid import, invalid import and reset confirmation.
   const cdp = await page.createCDPSession(); await cdp.send('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: downloadDir });
-  await go('backup'); await clickText('Export demo data');
+  await go('backup'); await clickText('Export workspace data');
   let exportFile = '';
   for (let i = 0; i < 20; i += 1) { const files = readdirSync(downloadDir).filter((file) => file.endsWith('.json')); if (files.length) { exportFile = `${downloadDir}/${files[0]}`; break; } await settle(100); }
   check(Boolean(exportFile && existsSync(exportFile)), 'JSON backup export downloads', exportFile);
@@ -68,7 +77,7 @@ try {
     await go('tasks'); check((await bodyText()).includes('Imported backup task'), 'valid JSON backup restores');
     await go('backup'); const invalidFile = '/tmp/executing-invalid-import.json'; writeFileSync(invalidFile, '{bad json'); const invalidInput = await page.$('input[type="file"]'); await invalidInput.uploadFile(invalidFile); await settle(250);
     check((await page.$eval('.form-message', (element) => element.textContent)).includes('valid JSON'), 'invalid backup is rejected safely');
-    await clickText('Reset demo'); await page.waitForSelector('.modal-backdrop'); await clickText('Reset demo', '.modal button'); await settle(400); await go('tasks');
+    await clickText('Reset workspace'); await page.waitForSelector('.modal-backdrop'); await clickText('Reset workspace', '.modal button'); await settle(400); await go('tasks');
     check(!(await bodyText()).includes('Imported backup task'), 'reset restores original sample data');
   }
   // Legal pages remain available outside the SPA.

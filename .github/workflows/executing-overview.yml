@@ -62,6 +62,10 @@ jobs:
           export CHROME_PATH="${{ steps.browser.outputs.chrome_path }}"
           export TEST_URL="http://127.0.0.1:4182/executing/"
           cd executing-app
+          # The signed-out auth gate and PWA shell run in unauthenticated CI.
+          # Full workspace suites require TEST_AUTHENTICATED=1 and a real
+          # Supabase session profile; they report SKIP otherwise, not a mock pass.
+          npm run test:auth
           npm run test:browser
           npm run test:interactions
           npm run test:responsive

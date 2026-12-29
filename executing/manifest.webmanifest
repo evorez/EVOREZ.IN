@@ -1,7 +1,7 @@
 {
   "name": "EXECUTING — Interactive overview",
   "short_name": "EXECUTING",
-  "description": "A local-first interactive productivity demo by EVOREZ LABS.",
+  "description": "An account-scoped interactive productivity workspace by EVOREZ LABS.",
   "start_url": "/executing/",
   "scope": "/executing/",
   "display": "standalone",
