@@ -1041,7 +1041,7 @@
 (() => {
   // Home adaptation of the Executing particle engine: depth bands, liquid
   // viscosity, gooey trails, pointer tilt and tap/drag impulse physics.
-  // Home keeps its particles-only CSS mode; no autoplay or shape gallery.
+  // Home keeps its particles-only CSS mode; one planet intro, no shape gallery.
   const hero = document.getElementById('evzHero');
   if (!hero || !window.HTMLCanvasElement) return;
   const word = hero.querySelector('.evz-word');
@@ -1057,6 +1057,7 @@
   hero.appendChild(canvas);
 
   const SCALE = 1.5;
+  const INTRO_PLANET_MS = 1250, INTRO_MORPH_MS = 1350;
   const TOUCH_COMPATIBILITY_MS = 800;
   let particles = [];
   let textPoints = [];
@@ -1066,6 +1067,7 @@
   const pointer = { x: 0, y: 0, inside: false, down: false, vx: 0, vy: 0, lx: 0, ly: 0 };
   let tiltX = 0, tiltY = 0, targetRX = 0, targetRY = 0;
   let heroStarted = false, fontLoaded = false, canvasFontLoaded = false, fontStartTimer = 0;
+  let introStage = 'off', introStartedAt = 0;
   let lastTouchPointerAt = 0;
 
   // Match Executing: ignore only compatibility mouse events in the same
@@ -1132,7 +1134,7 @@
     const off = document.createElement('canvas');
     off.width = SW;
     off.height = SH;
-    const octx = off.getContext('2d');
+    const octx = off.getContext('2d', { willReadFrequently: true });
     if (!octx) return false;
     const sample = (draw, scale = 1) => {
       octx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1173,14 +1175,66 @@
     });
     if (textPoints.length <= 40) return false;
 
+    // The intro is a ringed planet with EVOREZ across its face. A clear
+    // strip keeps the ring from cutting through the lettering.
+    let planetPoints = [];
+    if (introStage === 'planet') {
+      const radius = Math.min(SH * .48, SW * .24);
+      planetPoints = sample((c, sw, sh) => {
+        const cx = sw / 2, cy = sh / 2;
+        const line = Math.max(3, gap * SS * 1.1);
+        c.strokeStyle = '#000';
+        c.fillStyle = '#000';
+        c.lineWidth = line;
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+        let fs = radius * .52;
+        const setFont = () => { c.font = '400 ' + fs + 'px "Anthropic Serif Text", Georgia, "Times New Roman", serif'; };
+        setFont();
+        try { c.letterSpacing = '0.04em'; } catch {}
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        const maxW = radius * 1.65;
+        const inkW = c.measureText ? c.measureText('EVOREZ').width : maxW;
+        if (inkW > maxW) { fs *= maxW / inkW; setFont(); }
+        const textY = cy + fs * .05;
+        c.save();
+        c.translate(cx, cy);
+        c.rotate(-.16);
+        c.beginPath();
+        c.ellipse(0, 0, radius * 1.28, radius * .30, 0, 0, Math.PI * 2);
+        c.stroke();
+        c.restore();
+        // Keep the ring behind the wordmark rather than through its letters.
+        c.globalCompositeOperation = 'destination-out';
+        c.fillRect(cx - maxW * .58, textY - fs * .62, maxW * 1.16, fs * 1.24);
+        c.globalCompositeOperation = 'source-over';
+        c.lineWidth = line;
+        c.beginPath();
+        c.arc(cx, cy, radius, 0, Math.PI * 2);
+        c.stroke();
+        c.fillText('EVOREZ', cx, textY);
+        c.lineWidth = line * .65;
+        if (c.strokeText) c.strokeText('EVOREZ', cx, textY);
+      });
+      if (planetPoints.length <= 40) return false;
+    }
+
     const cap = lite ? 1200 : (W < 500 ? 2200 : 3600);
     const count = Math.min(cap, textPoints.length);
+    const intro = introStage === 'planet';
     particles = [];
     for (let i = 0; i < count; i++) {
-      const q = targetFor(textPoints, i, count);
+      const finalTarget = targetFor(textPoints, i, count);
+      const startTarget = intro ? targetFor(planetPoints, i, count) : finalTarget;
+      const angle = hash01(i + 3001) * Math.PI * 2;
+      const radius = Math.min(W, H) * (.12 + hash01(i + 4001) * .24);
       particles.push({
-        hx: q.x, hy: q.y, hz: q.z,
-        x: q.x, y: q.y, z: q.z,
+        hx: startTarget.x, hy: startTarget.y, hz: startTarget.z,
+        fx: finalTarget.x, fy: finalTarget.y, fz: finalTarget.z,
+        x: intro ? W / 2 + Math.cos(angle) * radius : finalTarget.x,
+        y: intro ? H / 2 + Math.sin(angle) * radius * .65 : finalTarget.y,
+        z: intro ? (hash01(i + 5001) - .5) * 2 : finalTarget.z,
         vx: 0, vy: 0, vz: 0, s: .93 + Math.random() * .14
       });
     }
@@ -1215,17 +1269,43 @@
   }
   function ensureLoop() {
     if (!heroStarted || reduced.matches) {
+      if (reduced.matches && introStage !== 'off') { finishIntro(true); draw(); }
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
       return;
     }
-    if (!raf && window.requestAnimationFrame) {
+    if (!window.requestAnimationFrame) {
+      if (introStage !== 'off') finishIntro(true);
+      draw();
+      return;
+    }
+    if (!raf) {
       last = performance.now();
       raf = requestAnimationFrame(frame);
     }
   }
   function frame(now) {
-    if (!heroStarted || reduced.matches) { raf = 0; return; }
+    if (!heroStarted) { raf = 0; return; }
+    if (reduced.matches) {
+      if (introStage !== 'off') { finishIntro(true); draw(); }
+      raf = 0;
+      return;
+    }
+    if (introStage === 'planet' && now - introStartedAt >= INTRO_PLANET_MS) {
+      for (const p of particles) { p.hx = p.fx; p.hy = p.fy; p.hz = p.fz; }
+      introStage = 'morph';
+      introStartedAt = now;
+      hero.dataset.evzStage = 'morph';
+      hero.dataset.evzMorph = 'morph';
+      hero.dataset.evzPlaying = 'true';
+    } else if (introStage === 'morph' && now - introStartedAt >= INTRO_MORPH_MS) {
+      finishIntro(true);
+      draw();
+      hero.style.setProperty('--evz-rx', '0deg');
+      hero.style.setProperty('--evz-ry', '0deg');
+      raf = 0;
+      return;
+    }
     const dt = Math.min(50, Math.max(0, now - last)) / 16.7;
     last = now;
     const s = Math.max(dt, .2);
@@ -1290,7 +1370,7 @@
     tiltY += (targetRY - tiltY) * ease;
     hero.style.setProperty('--evz-rx', tiltX.toFixed(2) + 'deg');
     hero.style.setProperty('--evz-ry', tiltY.toFixed(2) + 'deg');
-    if (!pointer.inside && maxDisp < .6 && maxSpeed < .08 && Math.abs(tiltX) < .02 && Math.abs(tiltY) < .02) {
+    if (introStage === 'off' && !pointer.inside && maxDisp < .6 && maxSpeed < .08 && Math.abs(tiltX) < .02 && Math.abs(tiltY) < .02) {
       raf = 0;
       for (const p of particles) { p.x = p.hx; p.y = p.hy; p.z = p.hz; p.vx = p.vy = p.vz = 0; }
       hero.style.setProperty('--evz-rx', '0deg');
@@ -1320,24 +1400,50 @@
   }
   function bump() { hero.dataset.bursts = String((+hero.dataset.bursts || 0) + 1); }
 
+  function finishIntro(snap) {
+    introStage = 'off';
+    introStartedAt = 0;
+    for (const p of particles) {
+      if (Number.isFinite(p.fx)) { p.hx = p.fx; p.hy = p.fy; p.hz = p.fz; }
+      if (snap) { p.x = p.hx; p.y = p.hy; p.z = p.hz; p.vx = p.vy = p.vz = 0; }
+    }
+    hero.dataset.evzStage = 'text';
+    hero.dataset.evzMorph = 'text';
+    hero.dataset.evzPlaying = 'false';
+  }
   function startHero() {
     if (heroStarted) return;
+    if (reduced.matches) { canvas.remove(); return; }
     heroStarted = true;
+    introStage = 'planet';
     if (!build()) {
       canvas.remove();
       heroStarted = false;
+      introStage = 'off';
       return;
     }
     canvasFontLoaded = fontLoaded;
     hero.classList.add('particles-on');
-    hero.dataset.evzPlaying = 'false';
+    hero.dataset.evzPlaying = 'true';
     hero.dataset.evzShapeCount = '0';
-    hero.dataset.evzMorph = 'text';
-    hero.dataset.evzStage = 'text';
+    hero.dataset.evzMorph = 'planet';
+    hero.dataset.evzStage = 'planet';
+    introStartedAt = performance.now();
     draw();
+    ensureLoop();
   }
   function rebuild() {
-    if (!heroStarted || !build()) return false;
+    if (!heroStarted) return false;
+    const restartingIntro = introStage !== 'off';
+    if (restartingIntro) introStage = 'planet';
+    if (!build()) {
+      if (restartingIntro) { finishIntro(true); draw(); ensureLoop(); }
+      return false;
+    }
+    hero.dataset.evzStage = restartingIntro ? 'planet' : 'text';
+    hero.dataset.evzMorph = restartingIntro ? 'planet' : 'text';
+    hero.dataset.evzPlaying = restartingIntro ? 'true' : 'false';
+    if (restartingIntro) introStartedAt = performance.now();
     draw();
     ensureLoop();
     return true;
@@ -1377,6 +1483,7 @@
     const touchManual = e.pointerType === 'touch';
     if (touchManual) lastTouchPointerAt = e.timeStamp || performance.now();
     else if (isCompatibilityMouseEvent(e)) return;
+    if (introStage !== 'off') finishIntro(true);
     const p = rel(e);
     pointer.x = p.x; pointer.y = p.y; pointer.lx = p.x; pointer.ly = p.y;
     pointer.vx = 0; pointer.vy = 0;
@@ -1404,12 +1511,14 @@
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       if (reduced.matches) return;
+      if (introStage !== 'off') finishIntro(true);
       bump();
       impulse(W / 2, H / 2);
     }
   });
   window.__evzBurst = (x, y) => {
     if (reduced.matches) return;
+    if (introStage !== 'off') finishIntro(true);
     bump();
     impulse(x ?? W / 2, y ?? H / 2);
   };
