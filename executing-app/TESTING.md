@@ -124,7 +124,7 @@ To regenerate the screenshots:
 npm run screenshots
 ```
 
-The GitHub Actions workflow `.github/workflows/executing-overview.yml` runs the same build and test sequence in CI using the Chrome already included on the Ubuntu runner. Remote run [`52509203957`](https://github.com/evorez/EVOREZ.IN/actions/runs/52509203957) completed successfully for commit `a058d186cb651fe77283fd5da47e7a6ad9016196`, including the browser server startup, all browser suites, and production artifact upload.
+The GitHub Actions workflow `.github/workflows/executing-overview.yml` runs the same build and test sequence in CI using the Chrome already included on the Ubuntu runner. Remote run [`52512719086`](https://github.com/evorez/EVOREZ.IN/actions/runs/52512719086) completed successfully for commit `d9c78af3bd7fa471d7170bedb50f7d518aa404a4`, including the browser server startup, all browser suites, and production artifact upload.
 
 ## Product/source verification notes
 
