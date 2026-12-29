@@ -78,7 +78,7 @@ npm run test:pwa           # offline shell with the HTTP cache disabled
 npm run test:a11y          # WCAG 2.1 A/AA route/theme/accent audits
 ```
 
-`CHROME_PATH` is required because this project intentionally uses `puppeteer-core`, not a downloaded browser runtime. The GitHub Actions workflow installs a free Chrome for Testing headless shell and runs the same suites against the production build. See `TESTING.md` for the verification report.
+`CHROME_PATH` is required because this project intentionally uses `puppeteer-core`, not a downloaded browser runtime. The GitHub Actions workflow uses the Chrome already included on its Ubuntu runner and runs the same suites against the production build. See `TESTING.md` for the verification report.
 
 ## Deployment
 
