@@ -177,6 +177,6 @@ The GitHub Actions workflow `.github/workflows/executing-overview.yml` runs the 
 
 - The public Android source and `v1.0.0` release history were inspected.
 - The inspected public release had no downloadable release assets, so the overview does not invent a direct APK link.
-- A Google Play listing was not verified; the unverified Play Store CTA was removed in favor of the verified GitHub source link.
+- A Google Play listing was not verified; the unverified Play Store CTA and external source redirect were removed.
 - Android capabilities and upcoming/verification-pending items are labeled separately. The web workspace does not modify or claim to be the native Android app.
 - Dashboard numbers are calculated from the signed-in user’s own workspace; new accounts start blank and legacy sample records are cleaned.
