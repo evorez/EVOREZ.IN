@@ -1,0 +1,70 @@
+name: EXECUTING web overview
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: executing-app/package-lock.json
+
+      - name: Install overview dependencies
+        working-directory: executing-app
+        run: npm ci
+
+      - name: Typecheck
+        working-directory: executing-app
+        run: npm run typecheck
+
+      - name: Run unit tests
+        working-directory: executing-app
+        run: npm test
+
+      - name: Build production overview
+        working-directory: executing-app
+        run: npm run build
+
+      - name: Install a free headless browser
+        run: npx browsers install chrome-headless-shell@stable --path /tmp/executing-browser
+
+      - name: Resolve browser executable
+        id: browser
+        run: |
+          CHROME_PATH="$(find /tmp/executing-browser -type f -name chrome-headless-shell | head -n 1)"
+          if [ -z "$CHROME_PATH" ]; then
+            echo "Chrome executable was not found" >&2
+            exit 1
+          fi
+          echo "chrome_path=$CHROME_PATH" >> "$GITHUB_OUTPUT"
+
+      - name: Serve staged overview and run browser suites
+        run: |
+          python3 -m http.server 4182 --bind 127.0.0.1 > /tmp/executing-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID"' EXIT
+          export CHROME_PATH="${{ steps.browser.outputs.chrome_path }}"
+          export TEST_URL="http://127.0.0.1:4182/executing/"
+          cd executing-app
+          npm run test:browser
+          npm run test:interactions
+          npm run test:responsive
+          npm run test:pwa
+          npm run test:a11y
+
+      - name: Upload production overview
+        uses: actions/upload-artifact@v4
+        with:
+          name: executing-overview-production
+          path: executing/
+          if-no-files-found: error

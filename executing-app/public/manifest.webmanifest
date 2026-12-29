@@ -1,0 +1,17 @@
+{
+  "name": "EXECUTING — Interactive overview",
+  "short_name": "EXECUTING",
+  "description": "A local-first interactive productivity demo by EVOREZ LABS.",
+  "start_url": "/executing/",
+  "scope": "/executing/",
+  "display": "standalone",
+  "background_color": "#0b0b0d",
+  "theme_color": "#0b0b0d",
+  "icons": [
+    { "src": "/executing/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/executing/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/executing/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/executing/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/executing/icons/executing-logo.webp", "sizes": "any", "type": "image/webp", "purpose": "any" }
+  ]
+}
