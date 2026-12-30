@@ -1281,14 +1281,13 @@
       const finalTarget = targetFor(textPoints, i, count, .42);
       // Small planet lettering needs less jitter to stay legible on mobile.
       const startTarget = intro ? targetFor(planetPoints, i, count, .18) : finalTarget;
-      const angle = hash01(i + 3001) * Math.PI * 2;
-      const radius = Math.min(W, H) * (.12 + hash01(i + 4001) * .24);
+      // Start the planet formed so its lettering is readable from frame one.
       particles.push({
         hx: startTarget.x, hy: startTarget.y, hz: startTarget.z,
         fx: finalTarget.x, fy: finalTarget.y, fz: finalTarget.z,
-        x: intro ? W / 2 + Math.cos(angle) * radius : finalTarget.x,
-        y: intro ? H / 2 + Math.sin(angle) * radius * .65 : finalTarget.y,
-        z: intro ? (hash01(i + 5001) - .5) * 2 : finalTarget.z,
+        x: intro ? startTarget.x : finalTarget.x,
+        y: intro ? startTarget.y : finalTarget.y,
+        z: intro ? startTarget.z : finalTarget.z,
         vx: 0, vy: 0, vz: 0, s: .93 + Math.random() * .14
       });
     }
