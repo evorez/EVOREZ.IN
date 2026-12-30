@@ -1156,10 +1156,10 @@
     const v = Math.sin(n) * 43758.5453;
     return v - Math.floor(v);
   }
-  function targetFor(pts, i, count) {
+  function targetFor(pts, i, count, spreadScale) {
     if (!pts.length) return { x: W / 2, y: H / 2, z: 0 };
     const q = pts[Math.floor(i * pts.length / count) % pts.length] || pts[0];
-    const spread = pts.length < count ? gap * .9 : gap * .42;
+    const spread = gap * (spreadScale ?? (pts.length < count ? .9 : .42));
     return {
       x: q.x + (hash01(i + 1) - .5) * spread,
       y: q.y + (hash01(i + 1009) - .5) * spread,
@@ -1272,12 +1272,15 @@
     }
 
     const cap = lite ? 1200 : (W < 500 ? 2200 : 3600);
-    const count = Math.min(cap, textPoints.length);
+    // Do not drop planet samples when the final wordmark has fewer points.
+    const count = Math.min(cap, Math.max(textPoints.length, planetPoints.length));
     const intro = introStage === 'planet';
     particles = [];
     for (let i = 0; i < count; i++) {
-      const finalTarget = targetFor(textPoints, i, count);
-      const startTarget = intro ? targetFor(planetPoints, i, count) : finalTarget;
+      // Keep the final wordmark crisp when the intro uses extra particles.
+      const finalTarget = targetFor(textPoints, i, count, .42);
+      // Small planet lettering needs less jitter to stay legible on mobile.
+      const startTarget = intro ? targetFor(planetPoints, i, count, .18) : finalTarget;
       const angle = hash01(i + 3001) * Math.PI * 2;
       const radius = Math.min(W, H) * (.12 + hash01(i + 4001) * .24);
       particles.push({
